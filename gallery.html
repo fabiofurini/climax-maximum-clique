@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery — CliMax</title>
+<meta name="description" content="The 455 benchmark graphs of CliMax, one card each, with the value and the status of the clique under the three problems.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="method.html">Method</a>
+      <a href="gallery.html" aria-current="page">Gallery</a>
+      <a href="viewer.html">Viewer</a>
+      <a href="instances.html">Instances</a>
+      <a class="nav-box" href="paper.html">Paper and code<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html">← Home</a>
+  <p class="eyebrow">Gallery</p>
+  <h1>The benchmark graphs, <em>one by one.</em></h1>
+  <p class="lead"><span data-n="graphs">13</span> graphs, each under the three problems. A card gives the value of the best clique on this site and its status: <em>optimal</em> when a CliMax run proved it, <em>best found</em> when the run stopped at its time limit first, <em>open</em> when no clique is on the site yet.</p>
+</section>
+<section class="wrap section" style="padding-top:44px">
+  <div class="filters">
+    <h3 id="count" aria-live="polite"></h3>
+    <div class="ctl">
+      <div class="field">Problem<div class="seg" id="prob" role="group" aria-label="Problem"><button type="button" data-p="u" aria-pressed="true">U · MCP</button><button type="button" data-p="v" aria-pressed="false">V · MWCP</button><button type="button" data-p="e" aria-pressed="false">E · EWMCP</button></div></div>
+      <label class="field">Family<select id="family"><option value="">All families</option></select></label>
+      <label class="field">Density<select id="density"><option value="">Any density</option><option value="0-0.3">below 0.3</option><option value="0.3-0.6">0.3 to 0.6</option><option value="0.6-0.8">0.6 to 0.8</option><option value="0.8-1.01">0.8 and above</option></select></label>
+      <label class="field">Status<select id="status"><option value="">Any status</option><option value="optimal">optimal</option><option value="best">best found</option><option value="open">open</option></select></label>
+      <label class="field">Graph<input type="search" id="q" placeholder="e.g. brock" autocomplete="off"></label>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <p class="note" id="gnote"></p>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>CliMax, an exact solver suite for maximum clique problems, by S. Coniglio, F. Furini, J. Laserna and P. San Segundo. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and random graphs of the CliMax generator.</p>
+    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+  </div>
+</footer>
+<script src="data/links.js"></script>
+<script src="data/site-data.js"></script>
+<script src="data/thumbs.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/gallery.js"></script>
+</body>
+</html>

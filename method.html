@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method — CliMax</title>
+<meta name="description" content="How CliMax finds a maximum clique and proves that no larger one exists: a pruned set from a colouring, MaxSAT reasoning, and two ways to walk the search.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="method.html" aria-current="page">Method</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="viewer.html">Viewer</a>
+      <a href="instances.html">Instances</a>
+      <a class="nav-box" href="paper.html">Paper and code<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html">← Home</a>
+  <p class="eyebrow">The method</p>
+  <h1>How to be sure a clique is <em>the largest.</em></h1>
+  <p class="lead">Finding a large clique is a matter of searching well. Proving that no larger clique exists is a different task: it means accounting for every group of vertices of the graph without listing them. This page explains how CliMax does it, from the idea to the details.</p>
+  <nav class="toc" aria-label="On this page"><a href="#problem">The problem</a><a href="#bb">Branch and bound</a><a href="#colours">Counting with colours</a><a href="#logic">Colours as logic</a><a href="#weights">With weights</a><a href="#schemes">Two ways to search</a><a href="#bits">Sets as bits</a></nav>
+</section>
+
+<section class="wrap section prose" id="problem" style="padding-top:56px">
+  <p class="eyebrow">01 / The problem</p>
+  <h2 style="margin-top:0">Many groups, few cliques.</h2>
+  <p>A clique of a graph is a set of vertices joined pairwise by edges. The maximum clique problem asks for one of largest size; that size is the <em>clique number</em> ω(G). A graph with 200 vertices has more groups of 12 vertices than there are seconds in the age of the universe, and the problem is NP-hard: no method is known that is fast on every graph. Exact solvers therefore do not enumerate the groups. They search, and they cut away large parts of the search with arguments that are cheap to compute and always valid.</p>
+  <p>CliMax solves three versions of the problem, with one solver each. They share the search and differ only in what a clique is worth.</p>
+  <table class="data">
+    <thead><tr><th>Problem</th><th>Solver</th><th>Value of a clique K</th><th>Rule on the benchmark</th></tr></thead>
+    <tbody>
+      <tr><td>Maximum clique (MCP)</td><td>CliMax-u</td><td>the number of vertices of K</td><td>no weights</td></tr>
+      <tr><td>Vertex-weighted (MWCP)</td><td>CliMax-v</td><td>the sum of the weights of its vertices</td><td>w(i) = (i mod 200) + 1</td></tr>
+      <tr><td>Edge-weighted (EWMCP)</td><td>CliMax-e</td><td>the sum of the weights of its edges</td><td>c(i, j) = ((i + j) mod 200) + 1, vertices weigh 0</td></tr>
+    </tbody>
+  </table>
+  <p>The weights are not stored in the graph files. They are computed from the vertex numbers of the file, counted from 1, with the rules used in the literature on these problems, so that every solver sees the same weights.</p>
+  <figure class="fig-block">
+    <div class="frame"><img src="assets/figures/figu01_example.svg" alt="A graph on 9 vertices and 20 edges whose maximum clique is the four vertices 1, 3, 7 and 8, drawn with thick edges" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 01</span><span>A small example, 9 vertices and 20 edges. The four highlighted vertices 1, 3, 7 and 8 are pairwise joined: they form a clique, and no clique of five vertices exists, so ω = 4.</span></figcaption>
+  </figure>
+</section>
+
+<section class="alt">
+<div class="wrap section prose" id="bb">
+  <p class="eyebrow">02 / Branch and bound</p>
+  <h2 style="margin-top:0">Grow a clique, and stop early.</h2>
+  <p>CliMax builds cliques one vertex at a time. At any moment it holds a clique K and its <em>candidates</em>: the vertices joined to every vertex of K, the only ones that can still be added. Choosing a candidate gives a larger clique and fewer candidates; this is the <em>branching</em>. The best clique found so far, the <em>incumbent</em>, is kept throughout.</p>
+  <p>The <em>bound</em> is what makes the search finish. At each step CliMax asks whether the candidates could possibly lead to a clique better than the incumbent. If they cannot, the whole branch is closed without being explored. When every branch is closed, the incumbent is optimal, and the search itself is the proof.</p>
+  <p>CliMax refines this idea: instead of a yes-or-no answer for all the candidates, it splits them in two.</p>
+  <ul>
+    <li>a <strong>pruned set P</strong>: candidates that, on their own, cannot give a clique better than the incumbent;</li>
+    <li>a <strong>branching set B</strong>: the others. Any better clique must take at least one vertex of B.</li>
+  </ul>
+  <p>So CliMax only branches on the vertices of B, and a step with B empty is closed. Everything that follows is about making P as large as possible, at a low cost.</p>
+</div>
+</section>
+
+<section class="wrap section prose" id="colours">
+  <p class="eyebrow">03 / Counting with colours</p>
+  <h2 style="margin-top:0">A clique needs a colour per vertex.</h2>
+  <p>Colour the candidates so that two joined vertices never share a colour; the vertices of one colour form a <em>colour class</em>, and no two of them are joined. A clique can take at most one vertex from each class. So if a set of candidates is covered by three classes, it holds no clique of more than three vertices.</p>
+  <p>CliMax colours the candidates greedily, one class after the other. Suppose the current clique K must still gain κ vertices to beat the incumbent. The first κ classes cannot hold κ + 1 vertices of a clique, so they form a valid pruned set; the vertices left without a class form the branching set.</p>
+  <figure class="fig-block">
+    <div class="frame"><img src="assets/figures/figu02_node.svg" alt="A node of the search: the clique K is vertex 7, two colour classes {1, 5} and {3} form the pruned set, and vertex 6 is left over as the branching set" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 02</span><span>One step of the search on the example of FIG. 01. The incumbent has 3 vertices and K = {7}, so κ = 2 more vertices would only tie it. Two classes are built, {1, 5} and {3}, and they hold no clique of three vertices. A better clique, four vertices with 7 among them, must therefore use vertex 6: B = {6}.</span></figcaption>
+  </figure>
+</section>
+
+<section class="wrap section prose" id="logic" style="padding-top:0">
+  <p class="eyebrow">04 / Colours as logic</p>
+  <h2 style="margin-top:0">When the count is too optimistic.</h2>
+  <p>The colour count assumes that every class can contribute a vertex. Often they cannot all do it at once. CliMax reads each class as a logical clause, "at most one of these vertices is in the clique", and each missing edge as "these two vertices are not both in it". Then it reasons as a satisfiability solver would, with <em>unit propagation</em>: assume a vertex is in the clique, remove from every class the vertices not joined to it, and follow the consequences. If a class ends up empty, the assumption fails.</p>
+  <p>Each such <em>conflict</em> proves that the classes involved cannot all contribute a vertex, so the bound drops by one, and a vertex of B can be moved into P. This is <em>MaxSAT reasoning</em>, and it is where most of the pruning comes from on hard graphs. At a step whose branching set is a single colour class, a <em>filtering</em> phase goes further and removes such vertices from the whole part of the search below that step, not only from the step itself.</p>
+  <figure class="fig-block">
+    <div class="frame"><img src="assets/figures/figu04_propagation.svg" alt="Unit propagation: with two classes {a, b} and {c, d}, vertex v of B is adjacent to a, c and d, and a is adjacent to neither c nor d, so assuming v empties the second class" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 03</span><span>Unit propagation at one step. Assume v is in the clique: b is not joined to v and leaves its class, so a is forced; a is joined to neither c nor d, so the second class empties. No clique with one vertex per class contains v, and v moves from B to P.</span></figcaption>
+  </figure>
+</section>
+
+<section class="alt">
+<div class="wrap section prose" id="weights">
+  <p class="eyebrow">05 / With weights</p>
+  <h2 style="margin-top:0">Count weights instead of vertices.</h2>
+  <p>With weights, a colour class no longer contributes one vertex but at most the weight of one of its vertices. For vertex weights a class is worth at most its heaviest vertex, and CliMax-v sharpens this by spreading the weight of each vertex over several classes; the pruned set grows as long as the classes together cannot reach the incumbent. For CliMax-e each candidate carries the weight of the edges that join it to the current clique, and the edges among the candidates still have to be paid for. The conflicts of the reasoning step then lower the bound by a weight, not by one.</p>
+  <figure class="fig-block">
+    <div class="frame"><img src="assets/figures/fig02_theta.svg" alt="Edge weights after choosing vertex 2: candidates 1, 5 and 3 with shifted weights 9, 1 and 7, and the edge 1-3 of weight 8 still to be paid" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 04</span><span>Edge weights, on another small example. After choosing vertex 2, the candidates are its neighbours 1, 3 and 5, and each carries the weight θ of its edge to the clique. The edge between 1 and 3 is still to be paid: taking both is worth θ(1) + θ(3) + 8 = 24.</span></figcaption>
+  </figure>
+  <p>The three solvers are one search with three bounds: each bound is written once, and the rest of the machinery serves all three problems.</p>
+</div>
+</section>
+
+<section class="wrap section prose" id="schemes">
+  <p class="eyebrow">06 / Two ways to search</p>
+  <h2 style="margin-top:0">Upward and downward.</h2>
+  <p>The vertices are first sorted in a fixed order, which puts the densest part of the graph where it helps the bounds most. Then CliMax can walk the search in two ways, and every problem runs under both.</p>
+  <ul>
+    <li>The <strong>upward</strong> scheme solves one subproblem per vertex, the clique ending at that vertex, among its earlier neighbours. Each subproblem inherits bounds from the ones already solved, so many are closed before they start.</li>
+    <li>The <strong>downward</strong> scheme starts from the whole graph and works down, rebuilding the pruned and the branching sets at every step.</li>
+  </ul>
+  <p>Both are exact: in each, every pair of joined vertices is offered to exactly one branch, so no clique is missed. On top of them run two drivers that use several processor cores: a <strong>bidirectional</strong> driver runs the two schemes at once, one thread each, until they meet in the middle; a <strong>parallel</strong> driver lets any number of threads claim branches near the root, and hands work to threads that run out.</p>
+</section>
+
+<section class="wrap section prose" id="bits" style="padding-top:0">
+  <p class="eyebrow">07 / Sets as bits</p>
+  <h2 style="margin-top:0">One machine word, sixty-four vertices.</h2>
+  <p>Every set of the search, the candidates, the classes, the pruned and the branching sets, is stored as a row of bits, one per vertex. Intersecting the candidates with the neighbours of a vertex is then a single AND over machine words, sixty-four vertices at a time, and nothing is allocated while the search runs. This is why CliMax is called bit-parallel.</p>
+  <div class="panel">
+    <div class="sym">✓</div>
+    <div><h3>Checking is easy, proving is not.</h3><p>Anyone can check a clique: test every pair. The <a href="viewer.html" style="text-decoration:underline;color:var(--red)">viewer</a> does it in your browser for every clique on this site. What the search adds is the proof that no better clique exists, and that is why a clique is marked <em>optimal</em> only when a run of CliMax completed that proof.</p></div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>CliMax, an exact solver suite for maximum clique problems, by S. Coniglio, F. Furini, J. Laserna and P. San Segundo. Figures from the CliMax documentation.</p>
+    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+  </div>
+</footer>
+<script src="data/links.js"></script>
+<script src="data/site-data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

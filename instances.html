@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instances — CliMax</title>
+<meta name="description" content="The 455 benchmark graphs of CliMax: DIMACS and BHOSLIB graphs to download, and the recipe that regenerates the 350 random graphs byte for byte.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav id="nav" aria-label="Main">
+      <a href="method.html">Method</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="viewer.html">Viewer</a>
+      <a href="instances.html" aria-current="page">Instances</a>
+      <a class="nav-box" href="paper.html">Paper and code<span>→</span></a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="wrap page-head">
+  <a class="back" href="index.html">← Home</a>
+  <p class="eyebrow">Instances</p>
+  <h1>The benchmark, <em>to download.</em></h1>
+  <p class="lead"><span data-n="graphs">13</span> graphs: <span data-n="dimacs">9</span> from the DIMACS challenge, <span data-n="bhoslib">1</span> from BHOSLIB and <span data-n="random">3</span> random graphs. Each graph is used for the three problems, <span data-n="instances">39</span> instances in all.</p>
+  <nav class="toc" aria-label="On this page"><a href="#format">Format and weights</a><a href="#dimacs">DIMACS</a><a href="#bhoslib">BHOSLIB</a><a href="#random">Random graphs</a><a href="#solutions">The cliques</a></nav>
+</section>
+
+<section class="wrap section prose" id="format" style="padding-top:56px">
+  <p class="eyebrow">Format and weights</p>
+  <h2 style="margin-top:0">One file per graph, three problems.</h2>
+  <p>Every graph is a text file in the DIMACS format: a line <code>p edge n m</code> with the number of vertices and of edges, then one line <code>e u v</code> per edge, with the vertices numbered from 1. Lines that start with <code>c</code> are comments. The files on this site are compressed with gzip: <code>gzip -d brock200_2.clq.gz</code> gives <code>brock200_2.clq</code>, and the <a href="viewer.html" style="text-decoration:underline;color:var(--red)">viewer</a> reads the compressed file directly.</p>
+  <p>No weight is stored. The weighted problems compute them from the vertex numbers, with the rules of the literature: for the vertex-weighted problem w(i) = (i mod 200) + 1, for the edge-weighted problem c(i, j) = ((i + j) mod 200) + 1, with vertex weights zero.</p>
+</section>
+
+<section class="alt">
+<div class="wrap section prose" id="dimacs">
+  <p class="eyebrow">DIMACS · <span data-n="dimacs">9</span> graphs</p>
+  <h2 style="margin-top:0">The classic test set.</h2>
+  <p>The graphs of the Second DIMACS Implementation Challenge on cliques, colouring and satisfiability (Johnson and Trick 1996), the standard benchmark of exact clique solvers for thirty years. They come from coding theory (hamming, johnson), from fault diagnosis (c-fat), from Keller's conjecture on tilings (keller), from Steiner triple problems (MANN), and from generators that hide a large clique (brock, gen, san) or vary the degree spread (p_hat), together with random graphs (C, dsjc, sanr).</p>
+  <details class="help"><summary><span>The <span data-n="dimacs">9</span> files</span></summary><div><table class="data" id="tDimacs"></table></div></details>
+</div>
+</section>
+
+<section class="wrap section prose" id="bhoslib">
+  <p class="eyebrow">BHOSLIB · <span data-n="bhoslib">1</span> graphs</p>
+  <h2 style="margin-top:0">Hard graphs with a hidden answer.</h2>
+  <p>Ke Xu's Benchmarks with Hidden Optimum Solutions, built from forced-satisfiable instances of Model RB. A graph <code>frbN-d-k</code> has N·d vertices and contains a clique of N vertices placed by the generator, which is a maximum clique: ω = N is known. They are hard for exact solvers all the same, and with weights their optimum is not known. The benchmark uses the <span data-n="bhoslib">25</span> graphs from frb30 to frb50, in their clique form.</p>
+  <details class="help"><summary><span>The <span data-n="bhoslib">1</span> files</span></summary><div><table class="data" id="tBhoslib"></table></div></details>
+</div>
+</section>
+
+<section class="alt">
+<div class="wrap section prose" id="random">
+  <p class="eyebrow">Random graphs · <span data-n="random">3</span> graphs</p>
+  <h2 style="margin-top:0">Regenerate them, byte for byte.</h2>
+  <p>Erdős–Rényi graphs G(n, p): every pair of the n vertices is joined with probability p, independently. There are <span data-n="cells">35</span> combinations of n and p, ten graphs each with seeds 1 to 10. Graph <code>er-n&lt;n&gt;-p&lt;100p&gt;-s&lt;seed&gt;</code>, with the seed on two digits, is the graph of that combination and seed: <code>er-n200-p90-s03</code> has 200 vertices, p = 0.9, seed 3.</p>
+  <p>Together they take <span data-n="random-mb">635</span> MB compressed, so they are not served by this site. They do not need to be: each is fixed by its three numbers, and anyone can generate it again.</p>
+  <h3>The generator</h3>
+  <ol>
+    <li>Start from the 64-bit state <code>s = seed · 0xD1B54A32D192ED03 + n · 0x9E3779B97F4A7C15 + round(p · 10<sup>6</sup>) · 0x94D049BB133111EB</code>, modulo 2<sup>64</sup>.</li>
+    <li>For u = 1 to n and, inside, v = u + 1 to n: advance the state with one step of SplitMix64, <code>s ← splitmix64(s)</code>; the edge (u, v) is present when s / 2<sup>64</sup> &lt; p, the division done in double precision.</li>
+    <li>Write the comment line <code>c random ER instance n=&lt;n&gt; p=&lt;p with six decimals&gt; seed=&lt;seed&gt;</code>, the line <code>p edge n m</code>, and the edges as <code>e u v</code> in the order they were drawn.</li>
+  </ol>
+  <p>Here <code>splitmix64(x)</code> adds 0x9E3779B97F4A7C15 to x and mixes the sum, z = x; z = (z ⊕ (z ≫ 30)) · 0xBF58476D1CE4E5B9; z = (z ⊕ (z ≫ 27)) · 0x94D049BB133111EB; z ⊕ (z ≫ 31), all modulo 2<sup>64</sup>. The generator program and the script that checks the files will be released with the code.</p>
+  <h3>Check your copy</h3>
+  <p>The manifest <a href="data/random_manifest.csv" style="text-decoration:underline;color:var(--red)">random_manifest.csv</a> gives, for each of the <span data-n="random">3</span> graphs, its n, p, seed, number of edges and the SHA-256 of the uncompressed <code>.clq</code> file. A regenerated file is the right one when its hash matches: <code>sha256sum er-n200-p90-s03.clq</code>. The viewer accepts the file, plain or compressed, and checks the clique of the site on it.</p>
+  <details class="help"><summary><span>The <span data-n="cells">35</span> combinations of n and p</span></summary><div><table class="data" id="tCells"></table></div></details>
+</div>
+</section>
+
+<section class="wrap section prose" id="solutions">
+  <p class="eyebrow">The cliques</p>
+  <h2 style="margin-top:0">All the solutions in one file.</h2>
+  <p><a href="data/solutions.csv" style="text-decoration:underline;color:var(--red)">solutions.csv</a> lists, for every graph and problem, the value and the status of the clique on the site (optimal, best found, or open), its vertices, and the known optimal or best value with its status. <a href="data/site-data.json" style="text-decoration:underline;color:var(--red)">site-data.json</a> has the same data, with the sources of the known values, as the pages use it.</p>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>CliMax, an exact solver suite for maximum clique problems, by S. Coniglio, F. Furini, J. Laserna and P. San Segundo. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and random graphs of the CliMax generator.</p>
+    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+  </div>
+</footer>
+<script src="data/links.js"></script>
+<script src="data/site-data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(() => {
+  const D = window.CLIMAX_DATA; if (!D) return;
+  const head = '<thead><tr><th>Graph</th><th class="num">Vertices</th><th class="num">Edges</th><th class="num">Density</th><th class="num">ω known</th><th>File</th></tr></thead>';
+  for (const [fam, id] of [['dimacs', 'tDimacs'], ['bhoslib', 'tBhoslib']]) {
+    const rows = D.graphs.filter(g => g.family === fam).map(g => `<tr><td><a href="viewer.html?instance=${encodeURIComponent(g.name)}&problem=u">${g.name}</a></td><td class="num">${fmt(g.n)}</td><td class="num">${fmt(g.m)}</td><td class="num">${g.density.toFixed(3)}</td><td class="num">${g.u && g.u.known ? g.u.known.value + (g.u.known.status === 'optimum' ? '' : '*') : '—'}</td><td><a href="${g.file}" download style="text-decoration:underline;color:var(--red)">${g.name}.clq.gz</a></td></tr>`);
+    document.getElementById(id).innerHTML = head + '<tbody>' + rows.join('') + '</tbody>';
+  }
+  document.getElementById('tDimacs').insertAdjacentHTML('afterend', '<p class="small muted">* best known value, optimality not proved.</p>');
+  const cells = D.cells.map(c => { const gs = D.graphs.filter(g => g.family === 'random' && g.n === c.n && Math.abs(g.p - c.p) < 1e-9); const avg = gs.reduce((s, g) => s + g.m, 0) / Math.max(1, gs.length); return `<tr><td>n = ${fmt(c.n)}</td><td class="num">${c.p.toFixed(1)}</td><td class="num">${gs.length}</td><td class="num">${fmt(Math.round(avg))}</td></tr>`; });
+  document.getElementById('tCells').innerHTML = '<thead><tr><th>Vertices</th><th class="num">p</th><th class="num">Graphs</th><th class="num">Edges, mean</th></tr></thead><tbody>' + cells.join('') + '</tbody>';
+})();
+</script>
+</body>
+</html>

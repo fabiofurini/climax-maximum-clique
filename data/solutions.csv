@@ -1,0 +1,40 @@
+instance,family,problem,value,status,clique_size,clique,known_value,known_status,from
+C125.9,dimacs,u,34,optimal,34,1 5 7 9 11 13 19 25 29 34 40 44 49 52 54 55 66 68 70 77 79 80 93 96 98 99 103 104 110 111 114 117 122 125,34,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+C125.9,dimacs,v,2529,optimal,30,2 23 29 35 42 48 49 68 71 72 74 77 84 86 91 92 93 98 99 104 108 110 111 112 114 118 119 121 124 125,2529,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+C125.9,dimacs,e,66248,optimal,33,2 17 23 31 44 45 46 48 49 54 61 62 65 67 71 74 77 78 82 84 85 86 92 96 98 104 106 108 110 113 114 118 125,66248,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+C4000.5,dimacs,u,,open,,,18,best_known,
+C4000.5,dimacs,v,,open,,,,,
+C4000.5,dimacs,e,,open,,,,,
+MANN_a27,dimacs,u,,open,,,126,optimum,
+MANN_a27,dimacs,v,,open,,,12283,optimum,
+MANN_a27,dimacs,e,,open,,,,,
+brock200_2,dimacs,u,12,optimal,12,27 48 55 70 105 120 121 135 145 149 158 183,12,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+brock200_2,dimacs,v,1428,optimal,9,77 107 145 151 170 182 192 197 198,1428,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+brock200_2,dimacs,e,6542,optimal,12,27 48 55 70 105 120 121 135 145 149 158 183,6542,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+hamming6-2,dimacs,u,32,optimal,32,2 3 5 8 9 12 14 15 17 20 22 23 26 27 29 32 33 36 38 39 42 43 45 48 50 51 53 56 57 60 62 63,32,optimum,"CliMax, final campaign (30 s)"
+hamming6-2,dimacs,v,1072,optimal,32,2 3 5 8 9 12 14 15 17 20 22 23 26 27 29 32 33 36 38 39 42 43 45 48 50 51 53 56 57 60 62 63,1072,optimum,"CliMax, final campaign (30 s)"
+hamming6-2,dimacs,e,32736,optimal,32,2 3 5 8 9 12 14 15 17 20 22 23 26 27 29 32 33 36 38 39 42 43 45 48 50 51 53 56 57 60 62 63,32736,optimum,"CliMax, final campaign (30 s)"
+johnson8-2-4,dimacs,u,4,optimal,4,10 13 17 22,4,optimum,"CliMax, final campaign (30 s)"
+johnson8-2-4,dimacs,v,66,optimal,4,10 13 17 22,66,optimum,"CliMax, final campaign (30 s)"
+johnson8-2-4,dimacs,e,192,optimal,4,10 13 17 22,192,optimum,"CliMax, final campaign (30 s)"
+keller4,dimacs,u,11,optimal,11,19 24 35 40 63 109 111 119 136 137 171,11,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+keller4,dimacs,v,1153,optimal,11,36 37 48 56 61 133 142 147 149 166 167,1153,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+keller4,dimacs,e,6745,optimal,11,27 35 40 45 50 56 137 141 143 153 162,6745,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+p_hat300-3,dimacs,u,36,optimal,36,4 18 21 28 33 40 48 49 56 76 89 98 138 139 149 159 166 174 176 190 199 205 219 221 226 235 239 245 247 252 255 273 290 293 298 299,36,optimum,"CliMax, final campaign (30 s)"
+p_hat300-3,dimacs,v,3774,optimal,29,40 56 75 135 149 153 159 160 161 162 165 170 172 177 179 180 181 182 190 192 197 200 245 255 268 272 281 290 299,3774,optimum,"CliMax, final campaign (30 s)"
+p_hat300-3,dimacs,e,63390,best,36,4 18 21 28 33 40 49 56 76 89 98 138 139 149 159 166 174 176 190 199 205 219 221 226 235 239 245 247 252 255 273 290 293 297 298 299,63390,optimum,"CliMax, final campaign (30 s)"
+san200_0.9_1,dimacs,u,70,optimal,70,1 2 5 7 8 11 15 16 21 22 23 24 26 27 32 33 38 39 40 43 48 53 54 56 60 61 62 68 69 71 77 80 92 93 94 104 108 109 110 119 120 121 125 136 142 146 147 151 155 158 159 160 162 163 164 165 167 170 171 172 173 176 183 186 187 189 193 195 198 200,70,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+san200_0.9_1,dimacs,v,6825,optimal,70,1 2 5 7 8 11 15 16 21 22 23 24 26 27 32 33 38 39 40 43 48 53 54 56 60 61 62 68 69 71 77 80 92 93 94 104 108 109 110 119 120 121 125 136 142 146 147 151 155 158 159 160 162 163 164 165 167 170 171 172 173 176 183 186 187 189 193 195 198 200,6825,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+san200_0.9_1,dimacs,e,242710,optimal,70,1 2 5 7 8 11 15 16 21 22 23 24 26 27 32 33 38 39 40 43 48 53 54 56 60 61 62 68 69 71 77 80 92 93 94 104 108 109 110 119 120 121 125 136 142 146 147 151 155 158 159 160 162 163 164 165 167 170 171 172 173 176 183 186 187 189 193 195 198 200,242710,optimum,"CliMax, smoke test of 3 December 2026 (10 s)"
+er-n150-p90-s01,random,u,37,optimal,37,6 8 11 18 23 29 38 39 40 41 45 48 49 50 56 60 65 66 72 77 81 85 87 88 92 95 97 99 101 102 109 112 128 130 145 146 150,37,optimum,"CliMax, final campaign (30 s)"
+er-n150-p90-s01,random,v,3452,optimal,33,18 20 35 48 56 64 72 81 87 92 94 99 103 106 107 108 110 113 114 116 124 127 128 129 132 134 135 136 141 144 147 149 150,3452,optimum,"CliMax, final campaign (30 s)"
+er-n150-p90-s01,random,e,77482,optimal,37,8 11 29 30 37 38 39 40 41 45 46 48 49 50 56 60 65 66 72 77 81 82 85 87 88 97 99 101 102 107 109 112 128 130 145 146 150,77482,optimum,"CliMax, final campaign (30 s)"
+er-n200-p50-s01,random,u,11,optimal,11,20 63 65 90 100 109 161 165 171 182 193,,,"CliMax, final campaign (30 s)"
+er-n200-p50-s01,random,v,1482,optimal,10,28 86 142 146 167 173 174 178 188 190,,,"CliMax, final campaign (30 s)"
+er-n200-p50-s01,random,e,6925,optimal,11,11 71 76 88 90 95 97 99 109 171 180,,,"CliMax, final campaign (30 s)"
+er-n10000-p10-s01,random,u,,open,,,7,optimum,
+er-n10000-p10-s01,random,v,,open,,,1184,optimum,
+er-n10000-p10-s01,random,e,,open,,,3123,optimum,
+frb30-15-1,bhoslib,u,,open,,,30,optimum,
+frb30-15-1,bhoslib,v,,open,,,2990,optimum,
+frb30-15-1,bhoslib,e,,open,,,,,

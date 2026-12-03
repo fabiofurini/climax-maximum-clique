@@ -1,0 +1,89 @@
+// Shared by all pages: mobile menu, number formatting, statuses and the card thumbnails.
+(() => {
+  const b = document.querySelector('.menu-toggle'), nav = document.querySelector('.site-header nav');
+  if (b && nav) b.addEventListener('click', () => { const o = nav.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
+})();
+const fmt = x => Number(x).toLocaleString('en-US');
+const PROBLEMS = ['u', 'v', 'e'];
+const PINFO = {
+  u: {short: 'U', name: 'MCP', solver: 'CliMax-u', what: 'maximum clique', unit: 'vertices', sym: 'ω'},
+  v: {short: 'V', name: 'MWCP', solver: 'CliMax-v', what: 'maximum vertex-weighted clique', unit: 'weight', sym: 'w(K)'},
+  e: {short: 'E', name: 'EWMCP', solver: 'CliMax-e', what: 'maximum edge-weighted clique', unit: 'weight', sym: 'c(K)'}
+};
+const STATUS = {optimal: 'optimal', best: 'best found', open: 'open'};
+const FAMILY = {dimacs: 'DIMACS', bhoslib: 'BHOSLIB', random: 'Random'};
+// The weight rules of the benchmark, on one-based labels.
+const vw = i => (i % 200) + 1;
+const ew = (i, j) => ((i + j) % 200) + 1;
+function cliqueValue(K, p){
+  if (p === 'u') return K.length;
+  let s = 0;
+  if (p === 'v') { for (const i of K) s += vw(i); return s; }
+  for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) s += ew(K[a], K[b]);
+  return s;
+}
+function statusBadge(s){ return `<span class="st ${s}">${STATUS[s]}</span>`; }
+
+// Card thumbnail: the clique of problem p on an inner circle with all its chords (the K5 of the logo, at the size of
+// the clique), a sample of the other vertices on an outer circle, and a sample of the edges among the drawn vertices.
+function thumbOrder(t, p){
+  const N = t.s.length, K = (t[p] || []), inK = new Set(K), rest = [...Array(N).keys()].filter(v => !inK.has(v));
+  const pos = new Int32Array(N); K.forEach((v, i) => pos[v] = i); rest.forEach((v, i) => pos[v] = i);
+  return {pos, K, inK, rest};
+}
+function thumbXY(t, p, S, c){
+  const {pos, K, inK, rest} = thumbOrder(t, p), N = t.s.length, X = new Float64Array(N), Y = new Float64Array(N);
+  const R = S * 0.44, r = K.length ? S * (K.length <= 6 ? 0.2 : K.length <= 16 ? 0.25 : 0.28) : 0;
+  for (let i = 0; i < N; i++) {
+    const k = inK.has(i), a = k ? -Math.PI / 2 + 2 * Math.PI * pos[i] / K.length : -Math.PI / 2 + 2 * Math.PI * (pos[i] + 0.5) / Math.max(1, rest.length);
+    X[i] = c + (k ? r : R) * Math.cos(a); Y[i] = c + (k ? r : R) * Math.sin(a);
+  }
+  return {X, Y, K, inK};
+}
+function drawThumb(canvas, t, p){
+  const dpr = window.devicePixelRatio || 1, S = canvas.clientWidth || 220;
+  canvas.width = S * dpr; canvas.height = S * dpr;
+  const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
+  if (!t) return;
+  const c = S / 2, {X, Y, K, inK} = thumbXY(t, p, S, c), N = t.s.length, m = t.ed.length / 2;
+  g.strokeStyle = '#222923'; g.lineWidth = 0.6; g.globalAlpha = Math.min(0.4, Math.max(0.06, 5 / Math.sqrt(m + 1)));
+  g.beginPath();
+  for (let i = 0; i < t.ed.length; i += 2) {
+    const a = t.ed[i], b = t.ed[i + 1];
+    g.moveTo(X[a], Y[a]);
+    if (inK.has(a) || inK.has(b)) g.lineTo(X[b], Y[b]); else g.quadraticCurveTo(c, c, X[b], Y[b]);
+  }
+  g.stroke(); g.globalAlpha = 1;
+  if (K.length > 1) {
+    g.strokeStyle = '#992d43'; g.lineWidth = K.length > 16 ? 0.5 : K.length > 8 ? 0.9 : 1.4; g.globalAlpha = Math.min(0.95, Math.max(0.35, 9 / K.length));
+    g.beginPath();
+    for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) { g.moveTo(X[K[a]], Y[K[a]]); g.lineTo(X[K[b]], Y[K[b]]); }
+    g.stroke(); g.globalAlpha = 1;
+  }
+  for (let i = 0; i < N; i++) {
+    const k = inK.has(i);
+    g.fillStyle = k ? '#992d43' : '#9d9a8c';
+    g.beginPath(); g.arc(X[i], Y[i], k ? (K.length > 24 ? 2 : 3) : 1.8, 0, 7); g.fill();
+  }
+}
+// Numbers marked data-n are written by tools/build_data.py; fill them again from the data in case the page is older.
+function fillNumbers(D){
+  if (!D) return;
+  const c = D.counts, f = D.families;
+  const n = {graphs: c.graphs, instances: c.instances, dimacs: f.dimacs, bhoslib: f.bhoslib, random: f.random, cells: D.cells.length,
+    cliques: c.cliques, optimal: c.optimal, best: c.best, open: c.open, served: c.served, known: c.known, generated: D.generated};
+  for (const p of PROBLEMS) for (const k of ['cliques', 'optimal', 'best', 'open']) n[`${p}-${k}`] = D.problems[p][k];
+  document.querySelectorAll('[data-n]').forEach(el => { const k = el.dataset.n; if (k in n) el.textContent = typeof n[k] === 'number' ? fmt(n[k]) : n[k]; });
+}
+fillNumbers(window.CLIMAX_DATA);
+// Paper and code links (data/links.js): fill them when they exist.
+(() => {
+  const L = window.CLIMAX_LINKS || {};
+  document.querySelectorAll('[data-link]').forEach(el => {
+    const url = L[el.dataset.link]; if (!url) return;
+    const a = document.createElement('a'); a.href = url; a.textContent = (el.dataset.link === 'paper' && L.paperLabel) || url;
+    a.style.textDecoration = 'underline'; a.style.color = 'var(--red)'; el.replaceChildren(a);
+  });
+  const box = document.querySelector('.site-header .nav-box');
+  if (box && L.paper) { box.href = L.paper; box.innerHTML = 'Paper<span>↗</span>'; }
+})();

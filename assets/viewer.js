@@ -1,0 +1,476 @@
+// Clique viewer: reads a DIMACS graph (plain or gzip), checks that a clique is one, computes its value under the
+// problem's weights, and draws the graph with the clique highlighted.
+{
+const D = window.CLIMAX_DATA || {graphs: []}, T = window.CLIMAX_THUMBS || {};
+const $ = id => document.getElementById(id);
+const cv = $('cv'), fig = $('fig'), tip = $('tip');
+const RED = '#992d43', INK = '#222923', EDGE = '#9d9a8c', MUTE = '#686d65';
+const st = {n: 0, eu: null, ev: null, deg: null, name: '', inst: null, K: [], Ktext: '', Kname: '', prob: 'u', view: 'circle',
+  edges: true, hi: -1, x: null, y: null, sample: null, missing: [], bad: 0, cnt: null, info: '', fromThumb: false};
+
+// ---------- reading ----------
+function parseGraph(text){
+  let n = 0; const us = [], vs = [];
+  const L = text.length; let i = 0;
+  const num = () => { while (i < L && (text.charCodeAt(i) === 32 || text.charCodeAt(i) === 9)) i++; let v = 0, d = 0; while (i < L) { const c = text.charCodeAt(i); if (c < 48 || c > 57) break; v = v * 10 + c - 48; i++; d++; } return d ? v : NaN; };
+  while (i < L) {
+    const c = text[i];
+    if (c === 'e') { i++; const a = num(), b = num(); if (a !== b && a > 0 && b > 0) { us.push(Math.min(a, b) - 1); vs.push(Math.max(a, b) - 1); } }
+    else if (c === 'p') { const end = text.indexOf('\n', i); const t = text.slice(i, end < 0 ? L : end).trim().split(/\s+/); n = parseInt(t[2]); i = end < 0 ? L : end; }
+    const nl = text.indexOf('\n', i); i = nl < 0 ? L : nl + 1;
+  }
+  if (!(n > 0)) throw new Error('no "p edge n m" line');
+  const keys = new Float64Array(us.length);
+  for (let k = 0; k < us.length; k++) { if (vs[k] >= n) throw new Error(`edge with vertex ${vs[k] + 1} above n = ${n}`); keys[k] = us[k] * n + vs[k]; }
+  keys.sort();
+  let m = 0; for (let k = 0; k < keys.length; k++) if (k === 0 || keys[k] !== keys[k - 1]) keys[m++] = keys[k];
+  const eu = new Int32Array(m), ev = new Int32Array(m);
+  for (let k = 0; k < m; k++) { eu[k] = Math.floor(keys[k] / n); ev[k] = keys[k] - eu[k] * n; }
+  const deg = new Int32Array(n); for (let k = 0; k < m; k++) { deg[eu[k]]++; deg[ev[k]]++; }
+  return {n, eu, ev, deg};
+}
+function parseClique(text){
+  const out = [];
+  for (const line of text.split(/\r?\n/)) {
+    let l = line.trim(); if (!l) continue;
+    if (/^clique:/i.test(l)) l = l.slice(7);
+    else if (/^[a-zA-Z#%]/.test(l)) continue;
+    for (const t of l.split(/[\s,;]+/)) if (/^\d+$/.test(t)) out.push(parseInt(t));
+  }
+  return out;
+}
+async function bytesToText(buf){
+  const b = new Uint8Array(buf);
+  if (b[0] === 0x1f && b[1] === 0x8b) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot decompress gzip; load the unpacked .clq');
+    const s = new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(s).text();
+  }
+  return new TextDecoder().decode(b);
+}
+async function fetchBytes(url, label){
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const total = +r.headers.get('content-length') || 0, reader = r.body.getReader(), parts = []; let got = 0;
+  for (;;) {
+    const {done, value} = await reader.read(); if (done) break;
+    parts.push(value); got += value.length;
+    say('wait', `Loading ${label}: ${(got / 1048576).toFixed(1)}${total ? ' of ' + (total / 1048576).toFixed(1) : ''} MB`);
+  }
+  return await new Blob(parts).arrayBuffer();
+}
+
+// ---------- analysis ----------
+function analyse(){
+  const {n, eu, ev, K} = st;
+  st.missing = []; st.bad = 0; st.cnt = null;
+  if (!n) return;
+  const pos = new Int32Array(n).fill(-1), seen = new Set(), Kin = [];
+  for (const v of K) { if (v < 1 || v > n || seen.has(v)) { st.bad++; continue; } seen.add(v); pos[v - 1] = Kin.length; Kin.push(v); }
+  st.Kok = Kin;                                        // distinct labels in range, one-based
+  const k = Kin.length, have = new Uint8Array(k * k), cnt = new Int32Array(n);
+  for (let e = 0; e < eu.length; e++) {
+    const a = pos[eu[e]], b = pos[ev[e]];
+    if (a >= 0 && b >= 0) { have[a * k + b] = have[b * k + a] = 1; }
+    else if (a >= 0) cnt[ev[e]]++;
+    else if (b >= 0) cnt[eu[e]]++;
+  }
+  for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) if (!have[a * k + b]) st.missing.push([Kin[a], Kin[b]]);
+  for (const v of Kin) cnt[v - 1] = -1;               // -1 marks the clique
+  st.cnt = cnt; st.inK = pos;
+}
+
+// ---------- layouts ----------
+function rng(seed){ let s = seed % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function normalise(x, y, idx){
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const i of idx) { x0 = Math.min(x0, x[i]); x1 = Math.max(x1, x[i]); y0 = Math.min(y0, y[i]); y1 = Math.max(y1, y[i]); }
+  const s = Math.max(x1 - x0, y1 - y0) || 1;
+  for (const i of idx) { x[i] = 0.5 + (x[i] - (x0 + x1) / 2) / s; y[i] = 0.5 + (y[i] - (y0 + y1) / 2) / s; }
+}
+function layoutForce(){
+  const {n, eu, ev} = st, x = new Float64Array(n), y = new Float64Array(n), r = rng(20261203);
+  for (let i = 0; i < n; i++) { x[i] = r(); y[i] = r(); }
+  const k = Math.sqrt(1 / n), dx = new Float64Array(n), dy = new Float64Array(n); let t = 0.1;
+  const iters = n <= 200 ? 400 : n <= 500 ? 250 : 150;
+  for (let it = 0; it < iters; it++) {
+    dx.fill(0); dy.fill(0);
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const ax = x[i] - x[j], ay = y[i] - y[j], d2 = Math.max(ax * ax + ay * ay, 1e-6), f = k * k / d2;
+      dx[i] += ax * f; dy[i] += ay * f; dx[j] -= ax * f; dy[j] -= ay * f;
+    }
+    for (let e = 0; e < eu.length; e++) {
+      const u = eu[e], v = ev[e], ax = x[u] - x[v], ay = y[u] - y[v], f = Math.sqrt(ax * ax + ay * ay) / k;
+      dx[u] -= ax * f; dy[u] -= ay * f; dx[v] += ax * f; dy[v] += ay * f;
+    }
+    for (let i = 0; i < n; i++) {
+      dx[i] += (0.5 - x[i]) * k * 2; dy[i] += (0.5 - y[i]) * k * 2;
+      const l = Math.hypot(dx[i], dy[i]) || 1, mv = Math.min(l, t) / l;
+      x[i] += dx[i] * mv; y[i] += dy[i] * mv;
+    }
+    t *= 0.985;
+  }
+  normalise(x, y, [...Array(n).keys()]);
+  return {x, y, drawn: null};
+}
+// every vertex on a circle, the clique spread evenly as a regular polygon
+function layoutCircle(){
+  const {n} = st, K = (st.Kok || []).map(v => v - 1), slot = new Int32Array(n).fill(-1), x = new Float64Array(n), y = new Float64Array(n);
+  const inK = new Uint8Array(n); K.forEach(v => inK[v] = 1);
+  K.forEach((v, i) => { slot[Math.round(i * n / K.length) % n] = v; });
+  let r = 0; for (let i = 0; i < n; i++) if (slot[i] < 0) { while (inK[r]) r++; slot[i] = r++; }
+  for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + 2 * Math.PI * i / n; x[slot[i]] = 0.5 + 0.5 * Math.cos(a); y[slot[i]] = 0.5 + 0.5 * Math.sin(a); }
+  return {x, y, drawn: null};
+}
+// the clique on an inner circle, and the vertices with most neighbours in it on rings around it
+function layoutNbr(){
+  const {n, cnt} = st, K = (st.Kok || []).map(v => v - 1), k = K.length;
+  const want = Math.max(0, Math.min(n - k, 140 - Math.min(k, 60)));
+  const r = rng(7 + n);
+  const others = [];
+  for (let v = 0; v < n; v++) if (!cnt || cnt[v] >= 0) others.push(v);
+  const key = new Float64Array(n); for (const v of others) key[v] = (cnt ? cnt[v] : 0) + r() * 0.5;
+  others.sort((a, b) => key[b] - key[a]);
+  const nb = others.slice(0, want);
+  const x = new Float64Array(n), y = new Float64Array(n);
+  K.forEach((v, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / Math.max(1, k); x[v] = 0.5 + 0.26 * Math.cos(a); y[v] = 0.5 + 0.26 * Math.sin(a); });
+  nb.forEach((v, i) => {
+    const frac = k ? Math.max(0, cnt[v]) / k : 0, a = -Math.PI / 2 + 2 * Math.PI * (i + 0.5) / Math.max(1, nb.length) + 0.13;
+    const rad = 0.5 - 0.14 * frac;
+    x[v] = 0.5 + rad * Math.cos(a); y[v] = 0.5 + rad * Math.sin(a);
+  });
+  const drawn = new Uint8Array(n); K.forEach(v => drawn[v] = 1); nb.forEach(v => drawn[v] = 1);
+  return {x, y, drawn, nb: nb.length};
+}
+function layout(){
+  if (!st.n) return;
+  if (st.view === 'graph' && st.n > 1000) st.view = 'circle';
+  const L = st.view === 'graph' ? layoutForce() : st.view === 'nbr' ? layoutNbr() : layoutCircle();
+  st.x = L.x; st.y = L.y; st.drawn = L.drawn; st.nbN = L.nb || 0;
+}
+
+// ---------- drawing ----------
+function draw(){
+  const W = fig.clientWidth, H = fig.clientHeight, dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  ['vGraph', 'vCircle', 'vNbr', 'vMat'].forEach(id => $(id).setAttribute('aria-pressed', {vGraph: 'graph', vCircle: 'circle', vNbr: 'nbr', vMat: 'matrix'}[id] === st.view));
+  $('vGraph').disabled = st.n > 1000;
+  if (st.fromThumb) return drawThumbView(g, W, H);
+  if (!st.n) return;
+  if (st.view === 'matrix') drawMatrix(g, W, H); else drawGraph(g, W, H);
+}
+function kStyle(){
+  // the logo's convention: CliMax-v shows weight by the size of a vertex, CliMax-e by the width of an edge
+  const K = st.Kok || [], k = K.length, p = st.prob;
+  const base = k <= 12 ? 9 : k <= 30 ? 6 : k <= 100 ? 4 : 2.5;
+  return {
+    r: v => p === 'v' && k <= 100 ? base * (0.55 + 0.9 * vw(v) / 200) : base,
+    w: (a, b) => p === 'e' && k <= 40 ? 0.6 + 4.2 * ew(a, b) / 200 : k <= 12 ? 2.6 : k <= 40 ? 1.6 : k <= 150 ? 0.7 : 0.35,
+    alpha: k <= 150 ? 0.95 : 0.5
+  };
+}
+function drawGraph(g, W, H){
+  const {n, eu, ev, x, y, drawn, hi} = st, M = 26, m = eu.length;
+  const px = i => M + x[i] * (W - 2 * M), py = i => M + y[i] * (H - 2 * M);
+  const inK = st.inK || new Int32Array(n).fill(-1);
+  let hint = '';
+  if (st.edges && m) {
+    const cap = drawn ? 400000 : 300000, step = drawn ? 1 : Math.max(1, Math.ceil(m / cap));
+    g.strokeStyle = EDGE; g.lineWidth = 1;
+    let shown = 0;
+    const list = [];
+    for (let e = 0; e < m; e += step) {
+      const a = eu[e], b = ev[e];
+      if (drawn && !(drawn[a] && drawn[b])) continue;
+      if (inK[a] >= 0 && inK[b] >= 0) continue;
+      list.push(e); shown++;
+    }
+    g.globalAlpha = hi >= 0 ? 0.04 : Math.min(0.45, Math.max(0.012, 5 / Math.sqrt(shown + 1)));
+    g.beginPath();
+    for (const e of list) { g.moveTo(px(eu[e]), py(eu[e])); g.lineTo(px(ev[e]), py(ev[e])); }
+    g.stroke();
+    if (hi >= 0) {
+      g.globalAlpha = 0.5; g.beginPath();
+      for (const e of list) if (eu[e] === hi || ev[e] === hi) { g.moveTo(px(eu[e]), py(eu[e])); g.lineTo(px(ev[e]), py(ev[e])); }
+      g.stroke();
+    }
+    if (step > 1) hint = `Showing 1 edge in ${step}`;
+  }
+  // the clique
+  const K = st.Kok || [], ks = kStyle();
+  g.globalAlpha = ks.alpha; g.strokeStyle = RED; g.lineCap = 'round';
+  for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) {
+    const u = K[a] - 1, v = K[b] - 1;
+    g.globalAlpha = hi >= 0 && u !== hi && v !== hi ? 0.18 : ks.alpha;
+    g.lineWidth = ks.w(K[a], K[b]); g.beginPath(); g.moveTo(px(u), py(u)); g.lineTo(px(v), py(v)); g.stroke();
+  }
+  // missing pairs: dashed
+  g.globalAlpha = 1; g.setLineDash([5, 4]); g.strokeStyle = RED; g.lineWidth = 2;
+  g.beginPath(); for (const [a, b] of st.missing.slice(0, 5000)) { g.moveTo(px(a - 1), py(a - 1)); g.lineTo(px(b - 1), py(b - 1)); } g.stroke();
+  g.setLineDash([]);
+  // vertices
+  const r = n <= 60 ? 7 : n <= 250 ? 4.5 : n <= 1500 ? 3 : 1.8;
+  for (let v = 0; v < n; v++) {
+    if (drawn && !drawn[v]) continue;
+    if (inK[v] >= 0) continue;
+    g.globalAlpha = hi >= 0 && v !== hi ? 0.3 : 1;
+    g.beginPath(); g.arc(px(v), py(v), drawn ? 3.6 : r, 0, 7);
+    g.fillStyle = drawn && st.cnt ? shade(st.cnt[v] / Math.max(1, K.length)) : '#c9c5b6'; g.fill();
+    if ((drawn ? 3.6 : r) > 3) { g.lineWidth = 0.8; g.strokeStyle = MUTE; g.stroke(); }
+  }
+  for (const v1 of K) {
+    const v = v1 - 1;
+    g.globalAlpha = hi >= 0 && v !== hi ? 0.35 : 1;
+    const rr = Math.max(r, ks.r(v1));
+    g.beginPath(); g.arc(px(v), py(v), rr, 0, 7); g.fillStyle = RED; g.fill();
+    if (rr > 3) { g.lineWidth = 1.2; g.strokeStyle = INK; g.stroke(); }
+    if (rr >= 8 && K.length <= 20) { g.fillStyle = '#fff'; g.font = '600 10px Inter, Helvetica Neue, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(v1), px(v), py(v) + 0.5); }
+  }
+  g.globalAlpha = 1;
+  $('hint').textContent = hint;
+}
+function shade(f){ const a = [214, 210, 198], b = [120, 112, 100]; f = Math.max(0, Math.min(1, f)); return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * f)).join(',')})`; }
+function drawMatrix(g, W, H){
+  const {n, eu, ev} = st, K = st.Kok || [], inK = st.inK, cnt = st.cnt;
+  const order = [...Array(n).keys()].sort((a, b) => {
+    const ka = inK && inK[a] >= 0 ? 1e9 - inK[a] : (cnt ? cnt[a] : 0), kb = inK && inK[b] >= 0 ? 1e9 - inK[b] : (cnt ? cnt[b] : 0);
+    return kb - ka || a - b;
+  });
+  const rank = new Int32Array(n); order.forEach((v, p) => rank[v] = p); st.rank = rank; st.order = order;
+  const S = Math.floor(Math.min(W, H) - 28), ox = Math.floor((W - S) / 2), oy = Math.floor((H - S) / 2);
+  const P = Math.max(1, Math.min(Math.floor(S * (window.devicePixelRatio || 1)), 2400));
+  const off = document.createElement('canvas'); off.width = P; off.height = P;
+  const og = off.getContext('2d'), img = og.createImageData(P, P), d = img.data;
+  const put = (a, b, rgb, al) => {
+    const x0 = Math.floor(a * P / n), x1 = Math.max(x0 + 1, Math.floor((a + 1) * P / n)), y0 = Math.floor(b * P / n), y1 = Math.max(y0 + 1, Math.floor((b + 1) * P / n));
+    for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { const o = (yy * P + xx) * 4; if (d[o + 3] === 255 && d[o] === 153) continue; d[o] = rgb[0]; d[o + 1] = rgb[1]; d[o + 2] = rgb[2]; d[o + 3] = al; }
+  };
+  const ink = [34, 41, 35], red = [153, 45, 67];
+  for (let e = 0; e < eu.length; e++) {
+    const a = rank[eu[e]], b = rank[ev[e]], both = inK && inK[eu[e]] >= 0 && inK[ev[e]] >= 0;
+    put(a, b, both ? red : ink, both ? 255 : 200); put(b, a, both ? red : ink, both ? 255 : 200);
+  }
+  og.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true; g.drawImage(off, ox, oy, S, S);
+  g.strokeStyle = '#dfdfd4'; g.lineWidth = 1; g.strokeRect(ox - 0.5, oy - 0.5, S + 1, S + 1);
+  if (K.length) { const b = K.length * S / n; g.strokeStyle = RED; g.lineWidth = 1.5; g.strokeRect(ox - 0.5, oy - 0.5, Math.max(2, b) + 1, Math.max(2, b) + 1); }
+  st.mat = {ox, oy, S};
+  $('hint').textContent = 'Clique first: its rows and columns form the full red square in the corner. Then the other vertices, by number of neighbours in the clique.';
+}
+function drawThumbView(g, W, H){
+  const t = st.thumb, p = st.prob;
+  if (!t) return;
+  const S = Math.min(W, H), ox = (W - S) / 2, oy = (H - S) / 2, {X, Y, K, inK} = thumbXY(t, p, S, S / 2);
+  const px = i => ox + X[i], py = i => oy + Y[i];
+  g.strokeStyle = EDGE; g.lineWidth = 1; g.globalAlpha = 0.35; g.beginPath();
+  for (let i = 0; i < t.ed.length; i += 2) { g.moveTo(px(t.ed[i]), py(t.ed[i])); g.lineTo(px(t.ed[i + 1]), py(t.ed[i + 1])); }
+  g.stroke(); g.globalAlpha = 0.9; g.strokeStyle = RED; g.lineWidth = K.length > 20 ? 0.7 : 1.8; g.beginPath();
+  for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) { g.moveTo(px(K[a]), py(K[a])); g.lineTo(px(K[b]), py(K[b])); }
+  g.stroke(); g.globalAlpha = 1;
+  for (let i = 0; i < t.s.length; i++) { g.beginPath(); g.arc(px(i), py(i), inK.has(i) ? 6 : 3.5, 0, 7); g.fillStyle = inK.has(i) ? RED : '#c9c5b6'; g.fill(); }
+  $('hint').textContent = 'The sample of the gallery card: the graph itself is not loaded.';
+}
+// ---------- text ----------
+function say(cls, text){ const vd = $('verdict'); vd.className = 'status' + (cls ? ' ' + cls : ''); vd.textContent = text; }
+const curK = () => st.n ? (st.Kok || []) : st.K;
+function contrib(v){
+  const p = st.prob, K = curK();
+  if (p === 'u') return 1;
+  if (p === 'v') return vw(v);
+  let s = 0; for (const u of K) if (u !== v) s += ew(u, v); return s;
+}
+function setText(){
+  const p = st.prob, K = curK(), k = K.length, pairs = k * (k - 1) / 2;
+  const val = cliqueValue(K, p);
+  document.querySelectorAll('#prob button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
+  $('pinfo').textContent = p === 'u' ? 'Value: the number of vertices.' : p === 'v' ? 'Value: the sum of w(i) = (i mod 200) + 1 over the vertices.' : 'Value: the sum of c(i, j) = ((i + j) mod 200) + 1 over the pairs; vertices weigh 0.';
+  const f = [['Vertices', st.n ? fmt(st.n) : (st.inst ? fmt(st.inst.n) : '0')], ['Edges', st.n ? fmt(st.eu.length) : (st.inst ? fmt(st.inst.m) : '0')]];
+  if (st.K.length) f.push(['Clique vertices', fmt(k)], [p === 'u' ? 'Value (size)' : 'Value (weight)', fmt(val)]);
+  if (st.K.length && st.n) f.push(['Pairs checked', fmt(pairs)], ['Missing edges', fmt(st.missing.length + st.bad)]);
+  $('figs').innerHTML = f.map(([l, v], i) => `<div class="${i === 5 && v !== '0' ? 'bad' : ''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  const rec = st.inst && st.inst[p], recK = rec && rec.clique ? rec.clique.join(' ') : '';
+  const isRec = st.inst && recK && recK === [...st.K].sort((a, b) => a - b).join(' ');
+  if (st.fromThumb) {
+    say('wait', st.thumbMsg || 'The graph file is not loaded.');
+  } else if (!st.n) say('wait', 'No graph loaded');
+  else if (!st.K.length) say('wait', st.inst && rec && rec.status === 'open' ? 'No clique on the site for this graph and problem yet: the graph is drawn in grey.' : 'No clique loaded: the graph is drawn in grey.');
+  else if (!st.missing.length && !st.bad) {
+    say('', `A clique: all ${fmt(pairs)} pairs of its ${fmt(k)} vertices are edges of the graph, checked in your browser. Value under ${PINFO[p].name}: ${fmt(val)}.` + (isRec ? (val === rec.value ? ' It is the value recorded for this graph.' : ` The recorded value is ${fmt(rec.value)}.`) : ''));
+    if (isRec && val !== rec.value) $('verdict').className = 'status bad';
+  } else {
+    const parts = [];
+    if (st.missing.length) parts.push(`${fmt(st.missing.length)} of ${fmt(pairs)} pairs are not edges (for example ${st.missing[0][0]} and ${st.missing[0][1]}, dashed in red)`);
+    if (st.bad) parts.push(`${st.bad} repeated or out-of-range vert${st.bad > 1 ? 'ices' : 'ex'}`);
+    say('bad', 'Not a clique: ' + parts.join('; '));
+  }
+  $('names').textContent = st.info || [st.name, st.Kname].filter(Boolean).join(' with ');
+  // what is known about this graph and problem
+  const kn = $('known');
+  if (st.inst && rec) {
+    const bits = [];
+    if (rec.status === 'optimal') bits.push(`${statusBadge('optimal')} The clique on the site was proved optimal by ${PINFO[p].solver}: no clique of ${PINFO[p].name} value above ${fmt(rec.value)} exists in this graph.`);
+    else if (rec.status === 'best') bits.push(`${statusBadge('best')} The best clique ${PINFO[p].solver} found, value ${fmt(rec.value)}; the run stopped before it could prove that no better clique exists` + (rec.upper_bound ? `. It proved an upper bound of ${fmt(rec.upper_bound)}.` : '.'));
+    else bits.push(`${statusBadge('open')} No clique for this graph and problem on the site yet.`);
+    if (rec.known) bits.push(`<strong>${rec.known.status === 'optimum' ? 'Known optimum' : 'Best known value'}: ${fmt(rec.known.value)}</strong>. Source: ${rec.known.source}.`);
+    kn.innerHTML = bits.map(b => `<p style="margin:0 0 6px">${b}</p>`).join(''); kn.hidden = false;
+  } else kn.hidden = true;
+  // the parts of the solution: the vertices of the clique
+  const box = $('classes'); box.innerHTML = '';
+  const show = K.slice(0, 400), big = Math.max(1, ...show.map(contrib));
+  for (const v of show) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cls' + (st.hi === v - 1 ? ' on' : '');
+    const c = contrib(v);
+    b.innerHTML = `<span class="sw" style="background:${RED};border-radius:50%"></span><span><span class="t"></span><span class="meter"><i></i></span></span><span class="n w"></span>`;
+    b.querySelector('.t').textContent = `vertex ${v}` + (st.n ? ` · degree ${fmt(st.deg[v - 1])}` : '');
+    b.querySelector('i').style.width = (100 * c / big) + '%';
+    b.querySelector('.n').textContent = p === 'u' ? '1' : p === 'v' ? `w = ${c}` : `Σc = ${fmt(c)}`;
+    b.onclick = () => { st.hi = st.hi === v - 1 ? -1 : v - 1; setText(); draw(); };
+    box.appendChild(b);
+  }
+  $('clsInfo').textContent = !k ? 'Load a clique to list its vertices.' :
+    (p === 'u' ? `${fmt(k)} vertices, each counting 1.` : p === 'v' ? `${fmt(k)} vertices with their weights w(i); the value is their sum.` : `${fmt(k)} vertices, each with the sum of the weights of its ${fmt(k - 1)} edges inside the clique. Every edge is counted at both ends, so the value is half the total.`)
+    + (K.length > show.length ? ` The first ${show.length} are listed.` : '') + ' Select a vertex to highlight it.';
+  const mode = $('mode');
+  if (st.fromThumb) mode.textContent = `Sample of ${st.thumb ? st.thumb.s.length : 0} vertices`;
+  else if (st.view === 'nbr' && st.n) mode.textContent = k ? `The clique and the ${fmt(st.nbN)} vertices with most neighbours in it, of ${fmt(st.n)}` : `A sample of ${fmt(st.nbN)} of the ${fmt(st.n)} vertices`;
+  else if (st.view === 'graph') mode.textContent = 'Whole graph, force-directed layout';
+  else if (st.view === 'circle') mode.textContent = 'Whole graph, vertices on a circle';
+  else mode.textContent = '';
+}
+
+// ---------- loading ----------
+function setGraph(text, name){
+  Object.assign(st, parseGraph(text)); st.name = name || 'graph'; st.fromThumb = false; st.hi = -1;
+}
+function setClique(list, name){ st.K = list; st.Kname = name || ''; st.hi = -1; }
+function defaultView(){
+  const n = st.n, dens = n > 1 ? 2 * st.eu.length / (n * (n - 1)) : 0;
+  st.view = n <= 250 && dens < 0.45 ? 'graph' : n <= 700 && st.eu.length <= 20000 ? 'circle' : 'nbr';
+}
+function refresh(relayout = true){ analyse(); if (relayout) layout(); setText(); draw(); }
+function fail(msg){ say('bad', msg); }
+
+async function openInstance(name, p){
+  const g = D.graphs.find(x => x.name === name); if (!g) return;
+  st.inst = g; st.prob = p; $('gal').value = name;
+  const rec = g[p];
+  setClique(rec && rec.clique ? rec.clique.slice() : [], rec && rec.clique ? `the ${PINFO[p].name} clique of the site` : '');
+  st.info = `${name} · ${FAMILY[g.family]} · ${fmt(g.n)} vertices · ${fmt(g.m)} edges · density ${g.density.toFixed(3)}`;
+  try { history.replaceState(null, '', `?instance=${encodeURIComponent(name)}&problem=${p}`); } catch (e) {}
+  if (st.n && st.loaded === name) { refresh(); return; }
+  st.n = 0; st.eu = null; st.loaded = null; st.thumb = T[name]; st.fromThumb = true;
+  if (!g.served) {
+    st.thumbMsg = `This random graph is not served by the site (the ${fmt(D.families.random || 0)} random graphs take ${D.random_mb || '?'} MB compressed). Load your copy of ${name}.clq or ${name}.clq.gz with the Graph button to check the clique; see Instances for how to regenerate it. Meanwhile the drawing is the sample of its gallery card.`;
+    setText(); draw(); return;
+  }
+  setText(); draw();
+  try {
+    const buf = await fetchBytes(g.file, name + '.clq.gz');
+    say('wait', `Decompressing ${name}.clq.gz in the browser`);
+    const text = await bytesToText(buf);
+    if (st.inst !== g) return;
+    say('wait', `Reading ${fmt(g.m)} edges`);
+    await new Promise(r => setTimeout(r, 20));
+    setGraph(text, name + '.clq'); st.loaded = name; defaultView(); refresh();
+  } catch (e) {
+    st.thumbMsg = location.protocol === 'file:'
+      ? `Opened from a file, this page cannot read ${g.file} by itself: load that file with the Graph button. Meanwhile the drawing is the sample of the gallery card.`
+      : `Cannot load ${g.file}: ${e.message}. Meanwhile the drawing is the sample of the gallery card.`;
+    st.fromThumb = true; setText(); draw();
+  }
+}
+async function loadGraphFile(file){
+  try {
+    say('wait', `Reading ${file.name}`);
+    const text = await bytesToText(await file.arrayBuffer());
+    setGraph(text, file.name);
+    const base = file.name.replace(/\.(clq|col|txt)(\.gz)?$/i, '').replace(/\.gz$/i, '');
+    if (st.inst && base === st.inst.name) { st.loaded = st.inst.name; }
+    else if (st.inst) { st.inst = null; st.info = ''; $('gal').value = ''; setClique([], ''); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+    defaultView(); refresh();
+  } catch (e) { fail('Cannot read the file: ' + e.message); }
+}
+$('fGraph').onchange = e => { if (e.target.files[0]) loadGraphFile(e.target.files[0]); };
+$('fSol').onchange = async e => { const f = e.target.files[0]; if (!f) return; setClique(parseClique(await f.text()), f.name); refresh(); };
+$('bPaste').onclick = () => {
+  try {
+    if ($('tGraph').value.trim()) { setGraph($('tGraph').value, 'pasted graph'); st.inst = null; st.info = ''; $('gal').value = ''; defaultView(); }
+    setClique(parseClique($('tSol').value), $('tSol').value.trim() ? 'pasted clique' : ''); refresh();
+  } catch (e) { fail('Cannot read the pasted graph: ' + e.message); }
+};
+$('bEx').onclick = () => {
+  const H = D.hero; if (!H) return; const E = H.edges;
+  st.inst = null; st.info = 'The graph of FIG. 01 on the home page'; $('gal').value = '';
+  setGraph(`p edge ${H.n} ${E.length}\n` + E.map(([a, b]) => `e ${a} ${b}`).join('\n'), 'fig01.clq');
+  setClique(H.clique.slice(), 'its K5'); st.view = 'graph'; refresh();
+};
+$('bCopy').onclick = async () => {
+  if (!st.K.length) return;
+  try { await navigator.clipboard.writeText(st.K.join(' ')); $('bCopy').textContent = 'Copied'; } catch { $('bCopy').textContent = 'Copy refused'; }
+  setTimeout(() => $('bCopy').textContent = 'Copy clique', 1500);
+};
+document.querySelectorAll('#prob button').forEach(b => b.onclick = () => {
+  const p = b.dataset.p;
+  if (st.inst) openInstance(st.inst.name, p);
+  else { st.prob = p; refresh(false); }
+});
+const setView = v => { if (st.fromThumb) return; st.view = v; layout(); setText(); draw(); };
+$('vGraph').onclick = () => setView('graph');
+$('vCircle').onclick = () => setView('circle');
+$('vNbr').onclick = () => setView('nbr');
+$('vMat').onclick = () => setView('matrix');
+$('vEdges').onclick = () => { st.edges = !st.edges; $('vEdges').setAttribute('aria-pressed', st.edges); draw(); };
+$('gal').onchange = e => { if (e.target.value) openInstance(e.target.value, st.prob); };
+
+fig.addEventListener('dragover', e => { e.preventDefault(); fig.classList.add('over'); });
+fig.addEventListener('dragleave', () => fig.classList.remove('over'));
+fig.addEventListener('drop', async e => {
+  e.preventDefault(); fig.classList.remove('over');
+  const files = [...e.dataTransfer.files].slice(0, 2);
+  for (const f of files) {
+    const head = new Uint8Array(await f.slice(0, 4096).arrayBuffer());
+    const gz = head[0] === 0x1f && head[1] === 0x8b, txt = new TextDecoder().decode(head);
+    if (gz || /^\s*p\s+(edge|col)\s/m.test(txt)) await loadGraphFile(f);
+    else { setClique(parseClique(await f.text()), f.name); refresh(); }
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!st.n || st.fromThumb) return;
+  const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
+  let txt = '';
+  const desc = v => `vertex ${v + 1}, degree ${fmt(st.deg[v])}` + (st.inK && st.inK[v] >= 0 ? ', in the clique' : st.cnt && st.Kok && st.Kok.length ? `, ${st.cnt[v]} of ${st.Kok.length} clique vertices adjacent` : '') + (st.prob === 'v' ? `, w = ${vw(v + 1)}` : '');
+  if (st.view === 'matrix' && st.mat) {
+    const {ox, oy, S} = st.mat, a = Math.floor((mx - ox) / S * st.n), c = Math.floor((my - oy) / S * st.n);
+    if (a >= 0 && c >= 0 && a < st.n && c < st.n) txt = `row: vertex ${st.order[c] + 1} · column: vertex ${st.order[a] + 1}`;
+  } else if (st.x) {
+    const W = fig.clientWidth, H = fig.clientHeight, M = 26;
+    let best = -1, bd = 144;
+    for (let v = 0; v < st.n; v++) { if (st.drawn && !st.drawn[v]) continue; const dx = M + st.x[v] * (W - 2 * M) - mx, dy = M + st.y[v] * (H - 2 * M) - my, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = v; } }
+    if (best >= 0) txt = desc(best);
+  }
+  tip.style.display = txt ? 'block' : 'none'; tip.textContent = txt;
+  tip.style.left = Math.max(4, Math.min(mx + 14, fig.clientWidth - tip.offsetWidth - 4)) + 'px'; tip.style.top = (my + 14) + 'px';
+});
+cv.addEventListener('pointerleave', () => tip.style.display = 'none');
+new ResizeObserver(() => draw()).observe(fig);
+
+// ---------- start ----------
+(() => {
+  const sel = $('gal');
+  const groups = [['dimacs', 'DIMACS'], ['bhoslib', 'BHOSLIB']];
+  for (const n of [...new Set(D.graphs.filter(g => g.family === 'random').map(g => g.n))]) groups.push(['random:' + n, `Random, n = ${fmt(n)} (file not served)`]);
+  for (const [key, label] of groups) {
+    const og = document.createElement('optgroup'); og.label = label;
+    for (const g of D.graphs.filter(x => key.startsWith('random:') ? x.family === 'random' && x.n === +key.slice(7) : x.family === key)) {
+      const o = document.createElement('option'); o.value = g.name; o.textContent = `${g.name} (${fmt(g.n)} vertices)`; og.appendChild(o);
+    }
+    sel.appendChild(og);
+  }
+  const q = new URLSearchParams(location.search), inst = q.get('instance'), p = PROBLEMS.includes(q.get('problem')) ? q.get('problem') : 'u';
+  st.prob = p;
+  if (inst && D.graphs.some(g => g.name === inst)) openInstance(inst, p);
+  else if (D.graphs.some(g => g.name === 'brock200_2')) openInstance('brock200_2', p);
+  else { setText(); }
+})();
+}
