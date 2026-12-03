@@ -10,12 +10,13 @@ const st = {n: 0, eu: null, ev: null, deg: null, name: '', inst: null, K: [], Kt
 
 // ---------- reading ----------
 function parseGraph(text){
-  let n = 0; const us = [], vs = [];
+  let n = 0; const us = [], vs = [], ws = [], nv = [];
   const L = text.length; let i = 0;
   const num = () => { while (i < L && (text.charCodeAt(i) === 32 || text.charCodeAt(i) === 9)) i++; let v = 0, d = 0; while (i < L) { const c = text.charCodeAt(i); if (c < 48 || c > 57) break; v = v * 10 + c - 48; i++; d++; } return d ? v : NaN; };
   while (i < L) {
     const c = text[i];
-    if (c === 'e') { i++; const a = num(), b = num(); if (a !== b && a > 0 && b > 0) { us.push(Math.min(a, b) - 1); vs.push(Math.max(a, b) - 1); } }
+    if (c === 'e') { i++; const a = num(), b = num(), w = num(); if (a !== b && a > 0 && b > 0) { us.push(Math.min(a, b) - 1); vs.push(Math.max(a, b) - 1); ws.push(w); } }
+    else if (c === 'n') { i++; const v = num(), w = num(); if (v > 0 && Number.isFinite(w)) nv.push([v, w]); }
     else if (c === 'p') { const end = text.indexOf('\n', i); const t = text.slice(i, end < 0 ? L : end).trim().split(/\s+/); n = parseInt(t[2]); i = end < 0 ? L : end; }
     const nl = text.indexOf('\n', i); i = nl < 0 ? L : nl + 1;
   }
@@ -27,7 +28,11 @@ function parseGraph(text){
   const eu = new Int32Array(m), ev = new Int32Array(m);
   for (let k = 0; k < m; k++) { eu[k] = Math.floor(keys[k] / n); ev[k] = keys[k] - eu[k] * n; }
   const deg = new Int32Array(n); for (let k = 0; k < m; k++) { deg[eu[k]]++; deg[ev[k]]++; }
-  return {n, eu, ev, deg};
+  // weights carried by the file, as CliMax reads them: "n i w" vertex lines, "e i j c" edge lines
+  let fileVW = null, fileEW = null;
+  if (nv.length) { fileVW = new Float64Array(n); for (const [v, w] of nv) if (v <= n) fileVW[v - 1] = w; }
+  if (ws.some(Number.isFinite)) { fileEW = new Map(); for (let k = 0; k < us.length; k++) if (Number.isFinite(ws[k])) fileEW.set(us[k] * n + vs[k], ws[k]); }
+  return {n, eu, ev, deg, fileVW, fileEW, wsrc: fileVW || fileEW ? 'file' : 'rule'};
 }
 function parseClique(text){
   const out = [];
@@ -58,6 +63,18 @@ async function fetchBytes(url, label){
     say('wait', `Loading ${label}: ${(got / 1048576).toFixed(1)}${total ? ' of ' + (total / 1048576).toFixed(1) : ''} MB`);
   }
   return await new Blob(parts).arrayBuffer();
+}
+
+// ---------- weights ----------
+const fileW = () => st.wsrc === 'file' && (st.fileVW || st.fileEW);
+const VW = i => fileW() ? (st.fileVW ? st.fileVW[i - 1] || 0 : 0) : vw(i);
+const EW = (a, b) => { if (!fileW()) return ew(a, b); if (!st.fileEW) return 0; const u = Math.min(a, b) - 1, v = Math.max(a, b) - 1; return st.fileEW.get(u * st.n + v) || 0; };
+function value(K, p){
+  if (p === 'u') return K.length;
+  let s = 0;
+  if (p === 'v' || fileW()) for (const i of K) s += VW(i);
+  if (p === 'e') for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) s += EW(K[a], K[b]);
+  return s;
 }
 
 // ---------- analysis ----------
@@ -163,10 +180,12 @@ function draw(){
 function kStyle(){
   // the logo's convention: CliMax-v shows weight by the size of a vertex, CliMax-e by the width of an edge
   const K = st.Kok || [], k = K.length, p = st.prob;
+  st.wmaxV = Math.max(1e-9, ...K.slice(0, 100).map(VW)); st.wmaxE = 1e-9;
+  if (p === 'e' && k <= 40) for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) st.wmaxE = Math.max(st.wmaxE, EW(K[a], K[b]));
   const base = k <= 12 ? 9 : k <= 30 ? 6 : k <= 100 ? 4 : 2.5;
   return {
-    r: v => p === 'v' && k <= 100 ? base * (0.55 + 0.9 * vw(v) / 200) : base,
-    w: (a, b) => p === 'e' && k <= 40 ? 0.6 + 4.2 * ew(a, b) / 200 : k <= 12 ? 2.6 : k <= 40 ? 1.6 : k <= 150 ? 0.7 : 0.35,
+    r: v => p === 'v' && k <= 100 ? base * (0.55 + 0.9 * VW(v) / st.wmaxV) : base,
+    w: (a, b) => p === 'e' && k <= 40 ? 0.6 + 4.2 * EW(a, b) / st.wmaxE : k <= 12 ? 2.6 : k <= 40 ? 1.6 : k <= 150 ? 0.7 : 0.35,
     alpha: k <= 150 ? 0.95 : 0.5
   };
 }
@@ -200,7 +219,9 @@ function drawGraph(g, W, H){
   // the clique
   const K = st.Kok || [], ks = kStyle();
   g.globalAlpha = ks.alpha; g.strokeStyle = RED; g.lineCap = 'round';
+  const miss = new Set(st.missing.map(([x, y]) => Math.min(x, y) * 1e7 + Math.max(x, y)));
   for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) {
+    if (miss.size && miss.has(Math.min(K[a], K[b]) * 1e7 + Math.max(K[a], K[b]))) continue;
     const u = K[a] - 1, v = K[b] - 1;
     g.globalAlpha = hi >= 0 && u !== hi && v !== hi ? 0.18 : ks.alpha;
     g.lineWidth = ks.w(K[a], K[b]); g.beginPath(); g.moveTo(px(u), py(u)); g.lineTo(px(v), py(v)); g.stroke();
@@ -277,20 +298,26 @@ const curK = () => st.n ? (st.Kok || []) : st.K;
 function contrib(v){
   const p = st.prob, K = curK();
   if (p === 'u') return 1;
-  if (p === 'v') return vw(v);
-  let s = 0; for (const u of K) if (u !== v) s += ew(u, v); return s;
+  if (p === 'v') return VW(v);
+  let s = 0; for (const u of K) if (u !== v) s += EW(u, v); return s;
 }
 function setText(){
   const p = st.prob, K = curK(), k = K.length, pairs = k * (k - 1) / 2;
-  const val = cliqueValue(K, p);
+  const val = value(K, p);
   document.querySelectorAll('#prob button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
-  $('pinfo').textContent = p === 'u' ? 'Value: the number of vertices.' : p === 'v' ? 'Value: the sum of w(i) = (i mod 200) + 1 over the vertices.' : 'Value: the sum of c(i, j) = ((i + j) mod 200) + 1 over the pairs; vertices weigh 0.';
+  const hasFile = !!(st.n && (st.fileVW || st.fileEW));
+  $('wbox').hidden = !hasFile;
+  document.querySelectorAll('#wsrc button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === st.wsrc));
+  const conv = ' Weights of the benchmark: the convention of the literature for these graphs; CliMax accepts any weights, read from the file.';
+  $('pinfo').textContent = p === 'u' ? 'Value: the number of vertices.'
+    : fileW() ? (p === 'v' ? 'Value: the sum of the vertex weights of the file.' : 'Value: the sum of the edge weights of the file, plus its vertex weights.')
+    : p === 'v' ? 'Value: the sum of the vertex weights, here w(i) = (i mod 200) + 1.' + conv : 'Value: the sum of the edge weights, here c(i, j) = ((i + j) mod 200) + 1, vertices weighing 0.' + conv;
   const f = [['Vertices', st.n ? fmt(st.n) : (st.inst ? fmt(st.inst.n) : '0')], ['Edges', st.n ? fmt(st.eu.length) : (st.inst ? fmt(st.inst.m) : '0')]];
   if (st.K.length) f.push(['Clique vertices', fmt(k)], [p === 'u' ? 'Value (size)' : 'Value (weight)', fmt(val)]);
   if (st.K.length && st.n) f.push(['Pairs checked', fmt(pairs)], ['Missing edges', fmt(st.missing.length + st.bad)]);
   $('figs').innerHTML = f.map(([l, v], i) => `<div class="${i === 5 && v !== '0' ? 'bad' : ''}"><b>${v}</b><span>${l}</span></div>`).join('');
   const rec = st.inst && st.inst[p], recK = rec && rec.clique ? rec.clique.join(' ') : '';
-  const isRec = st.inst && recK && recK === [...st.K].sort((a, b) => a - b).join(' ');
+  const isRec = st.inst && recK && !fileW() && recK === [...st.K].sort((a, b) => a - b).join(' ');
   if (st.fromThumb) {
     say('wait', st.thumbMsg || 'The graph file is not loaded.');
   } else if (!st.n) say('wait', 'No graph loaded');
@@ -311,7 +338,7 @@ function setText(){
     const bits = [];
     if (rec.status === 'optimal') bits.push(`${statusBadge('optimal')} The clique on the site was proved optimal by ${PINFO[p].solver}: no clique of ${PINFO[p].name} value above ${fmt(rec.value)} exists in this graph.`);
     else if (rec.status === 'best') bits.push(`${statusBadge('best')} The best clique ${PINFO[p].solver} found, value ${fmt(rec.value)}; the run stopped before it could prove that no better clique exists` + (rec.upper_bound ? `. It proved an upper bound of ${fmt(rec.upper_bound)}.` : '.'));
-    else bits.push(`${statusBadge('open')} No clique for this graph and problem on the site yet.`);
+    else bits.push(`${statusBadge('open')} No clique for this graph and problem on the site yet: it will come from the final campaign.`);
     if (rec.known) bits.push(`<strong>${rec.known.status === 'optimum' ? 'Known optimum' : 'Best known value'}: ${fmt(rec.known.value)}</strong>. Source: ${rec.known.source}.`);
     kn.innerHTML = bits.map(b => `<p style="margin:0 0 6px">${b}</p>`).join(''); kn.hidden = false;
   } else kn.hidden = true;
@@ -324,12 +351,12 @@ function setText(){
     b.innerHTML = `<span class="sw" style="background:${RED};border-radius:50%"></span><span><span class="t"></span><span class="meter"><i></i></span></span><span class="n w"></span>`;
     b.querySelector('.t').textContent = `vertex ${v}` + (st.n ? ` · degree ${fmt(st.deg[v - 1])}` : '');
     b.querySelector('i').style.width = (100 * c / big) + '%';
-    b.querySelector('.n').textContent = p === 'u' ? '1' : p === 'v' ? `w = ${c}` : `Σc = ${fmt(c)}`;
+    b.querySelector('.n').textContent = p === 'u' ? '1' : p === 'v' ? `w = ${fmt(c)}` : `Σc = ${fmt(c)}` + (fileW() && st.fileVW ? ` · w = ${fmt(VW(v))}` : '');
     b.onclick = () => { st.hi = st.hi === v - 1 ? -1 : v - 1; setText(); draw(); };
     box.appendChild(b);
   }
   $('clsInfo').textContent = !k ? 'Load a clique to list its vertices.' :
-    (p === 'u' ? `${fmt(k)} vertices, each counting 1.` : p === 'v' ? `${fmt(k)} vertices with their weights w(i); the value is their sum.` : `${fmt(k)} vertices, each with the sum of the weights of its ${fmt(k - 1)} edges inside the clique. Every edge is counted at both ends, so the value is half the total.`)
+    (p === 'u' ? `${fmt(k)} vertices, each counting 1.` : p === 'v' ? `${fmt(k)} vertices with their weights w(i); the value is their sum.` : `${fmt(k)} vertices, each with the sum of the weights of its ${fmt(k - 1)} edges inside the clique. Every edge is counted at both ends, so the edge part of the value is half the total.`)
     + (K.length > show.length ? ` The first ${show.length} are listed.` : '') + ' Select a vertex to highlight it.';
   const mode = $('mode');
   if (st.fromThumb) mode.textContent = `Sample of ${st.thumb ? st.thumb.s.length : 0} vertices`;
@@ -421,6 +448,7 @@ $('vCircle').onclick = () => setView('circle');
 $('vNbr').onclick = () => setView('nbr');
 $('vMat').onclick = () => setView('matrix');
 $('vEdges').onclick = () => { st.edges = !st.edges; $('vEdges').setAttribute('aria-pressed', st.edges); draw(); };
+document.querySelectorAll('#wsrc button').forEach(b => b.onclick = () => { st.wsrc = b.dataset.w; setText(); draw(); });
 $('gal').onchange = e => { if (e.target.value) openInstance(e.target.value, st.prob); };
 
 fig.addEventListener('dragover', e => { e.preventDefault(); fig.classList.add('over'); });
@@ -439,7 +467,7 @@ cv.addEventListener('pointermove', e => {
   if (!st.n || st.fromThumb) return;
   const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
   let txt = '';
-  const desc = v => `vertex ${v + 1}, degree ${fmt(st.deg[v])}` + (st.inK && st.inK[v] >= 0 ? ', in the clique' : st.cnt && st.Kok && st.Kok.length ? `, ${st.cnt[v]} of ${st.Kok.length} clique vertices adjacent` : '') + (st.prob === 'v' ? `, w = ${vw(v + 1)}` : '');
+  const desc = v => `vertex ${v + 1}, degree ${fmt(st.deg[v])}` + (st.inK && st.inK[v] >= 0 ? ', in the clique' : st.cnt && st.Kok && st.Kok.length ? `, ${st.cnt[v]} of ${st.Kok.length} clique vertices adjacent` : '') + (st.prob === 'v' ? `, w = ${VW(v + 1)}` : '');
   if (st.view === 'matrix' && st.mat) {
     const {ox, oy, S} = st.mat, a = Math.floor((mx - ox) / S * st.n), c = Math.floor((my - oy) / S * st.n);
     if (a >= 0 && c >= 0 && a < st.n && c < st.n) txt = `row: vertex ${st.order[c] + 1} · column: vertex ${st.order[a] + 1}`;
@@ -469,6 +497,15 @@ new ResizeObserver(() => draw()).observe(fig);
   }
   const q = new URLSearchParams(location.search), inst = q.get('instance'), p = PROBLEMS.includes(q.get('problem')) ? q.get('problem') : 'u';
   st.prob = p;
+  const gurl = q.get('graph'), cl = q.get('clique');
+  if (gurl) {
+    // viewer.html?graph=URL&clique=v1,v2,...&problem=e : a graph served by the same site, and a clique to check
+    (async () => {
+      try { const nm = gurl.startsWith('data:') ? 'the graph of the link' : gurl.split('/').pop(); setGraph(await bytesToText(await fetchBytes(gurl, nm)), nm); setClique(cl ? parseClique(cl) : [], cl ? 'the clique of the link' : ''); defaultView(); refresh(); }
+      catch (e) { fail('Cannot load ' + gurl + ': ' + e.message); }
+    })();
+    return;
+  }
   if (inst && D.graphs.some(g => g.name === inst)) openInstance(inst, p);
   else if (D.graphs.some(g => g.name === 'brock200_2')) openInstance('brock200_2', p);
   else { setText(); }

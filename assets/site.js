@@ -10,7 +10,7 @@ const PINFO = {
   v: {short: 'V', name: 'MWCP', solver: 'CliMax-v', what: 'maximum vertex-weighted clique', unit: 'weight', sym: 'w(K)'},
   e: {short: 'E', name: 'EWMCP', solver: 'CliMax-e', what: 'maximum edge-weighted clique', unit: 'weight', sym: 'c(K)'}
 };
-const STATUS = {optimal: 'optimal', best: 'best found', open: 'open'};
+const STATUS = {optimal: 'optimal', best: 'best found', open: 'not yet on the site'};
 const FAMILY = {dimacs: 'DIMACS', bhoslib: 'BHOSLIB', random: 'Random'};
 // The weight rules of the benchmark, on one-based labels.
 const vw = i => (i % 200) + 1;

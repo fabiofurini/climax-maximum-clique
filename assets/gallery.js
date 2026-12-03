@@ -16,7 +16,10 @@
   if (qs.get('family')) fam.value = qs.get('family');
 
   const valText = (g, p) => { const s = g[p]; return s && s.value != null ? fmt(s.value) : '—'; };
-  const cards = D.graphs.map(g => {
+  // graphs with a clique on the site first, within each family
+  const FO = {dimacs: 0, bhoslib: 1, random: 2}, has = g => PROBLEMS.some(p => g[p] && g[p].clique) ? 0 : 1;
+  const order = D.graphs.map((g, i) => [g, i]).sort((a, b) => FO[a[0].family] - FO[b[0].family] || has(a[0]) - has(b[0]) || a[1] - b[1]).map(x => x[0]);
+  const cards = order.map(g => {
     const a = document.createElement('a'); a.className = 'card';
     a.dataset.name = g.name.toLowerCase();
     a.innerHTML = `<div class="card-top"><strong></strong><em>${FAMILY[g.family]}</em></div><canvas aria-hidden="true"></canvas>`
@@ -47,7 +50,7 @@
     document.querySelectorAll('#prob button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === prob));
     cards.forEach(c => { if (!c.hidden && drawn.has(c) && drawn.get(c) !== prob) paint(c); });
     const P = D.problems[prob];
-    $('gnote').textContent = `${PINFO[prob].name} (${PINFO[prob].solver}): ${fmt(P.cliques)} cliques on the site, ${fmt(P.optimal)} proved optimal, ${fmt(P.best)} best found and not proved, ${fmt(P.open)} graphs open. The cards draw at most ${48} vertices besides the cliques and a sample of their edges.`;
+    $('gnote').textContent = `${PINFO[prob].name} (${PINFO[prob].solver}): ${fmt(P.cliques)} cliques on the site, ${fmt(P.optimal)} proved optimal, ${fmt(P.best)} best found and not proved, ${fmt(P.open)} graphs not yet on the site. The cards draw at most ${48} vertices besides the cliques and a sample of their edges.`;
     try { const u = new URLSearchParams(); if (prob !== 'u') u.set('problem', prob); if (f) u.set('family', f); history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : '')); } catch (e) {}
   };
   document.querySelectorAll('#prob button').forEach(b => b.onclick = () => { prob = b.dataset.p; apply(); });

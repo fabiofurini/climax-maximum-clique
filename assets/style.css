@@ -299,3 +299,9 @@ table.data td:first-child{font-family:var(--serif);font-size:16px}
 .tabs{flex-wrap:wrap}
 .prose .eyebrow,.project .eyebrow{color:var(--red);font-size:12px;line-height:1.5}
 .authors li .aff{display:block;font-family:var(--sans);font-size:13px;line-height:1.55;color:var(--muted);margin:2px 0 14px}
+a.author{text-decoration:underline;text-decoration-color:#d2c3c6;text-underline-offset:4px}
+a.author:hover{color:var(--red);text-decoration-color:var(--red)}
+.strip-inner strong{flex-shrink:0}
+.strip-inner>div{gap:12px}
+.strip-inner div span{max-width:165px}
+[hidden]{display:none!important}

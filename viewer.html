@@ -35,6 +35,7 @@
     <div class="side">
       <label class="field">Benchmark graph<select id="gal"><option value="">Choose a graph</option></select></label>
       <div class="field">Problem<div class="seg" id="prob" role="group" aria-label="Problem"><button type="button" data-p="u" aria-pressed="true">U · MCP</button><button type="button" data-p="v" aria-pressed="false">V · MWCP</button><button type="button" data-p="e" aria-pressed="false">E · EWMCP</button></div><span class="pinfo" id="pinfo"></span></div>
+      <div class="field" id="wbox" hidden>Weights<div class="seg" id="wsrc" role="group" aria-label="Weights"><button type="button" data-w="file" aria-pressed="true">from the file</button><button type="button" data-w="rule" aria-pressed="false">benchmark</button></div></div>
       <p class="field" style="margin-bottom:8px">Or load your own files</p>
       <div class="files">
         <label class="file">Graph (.clq, .clq.gz)<input type="file" id="fGraph" accept=".clq,.gz,.col,.txt,.dimacs,text/plain,application/gzip"></label>
@@ -66,21 +67,21 @@
     <summary>Formats and options</summary>
     <div>
       <p>Graph: DIMACS format, <code>p edge n m</code> then one line <code>e u v</code> per edge, vertices numbered from 1; plain or compressed with gzip (<code>.clq.gz</code>, decompressed in the browser). Clique: the vertex numbers, from 1, separated by spaces, commas or new lines; a line <code>clique: v1 v2 ...</code> as CliMax prints it with <code>--print-clique</code> also works. Files dropped on the drawing are recognised by their content.</p>
-      <p>Weights, on the vertex numbers of the file: U counts the vertices; V adds w(i) = (i mod 200) + 1 over the vertices; E adds c(i, j) = ((i + j) mod 200) + 1 over the pairs, with vertex weights zero. These are the rules of the benchmark (<code>--weights vertex-dimacs</code> for CliMax-v, <code>--weights dimacs</code> for CliMax-e).</p>
+      <p>Weights: U counts the vertices; V adds the vertex weights; E adds the edge weights, and the vertex weights if the file has any. A file can carry its own weights, as CliMax reads them: lines <code>n i w</code> for vertex weights (as in <code>.wclq</code> files) and lines <code>e i j c</code> for edge weights (as in <code>.ewclq</code> files); the viewer then offers <em>from the file</em> next to <em>benchmark convention</em>. The benchmark convention is the one of the literature for these graphs: w(i) = (i mod 200) + 1, c(i, j) = ((i + j) mod 200) + 1, with vertex weights zero for E.</p>
       <p>Views: <em>Graph</em> lays out the whole graph with a force-directed method (up to 1,000 vertices); <em>Circle</em> puts every vertex on a circle, with the clique spread out as a regular polygon; <em>Neighbourhood</em> draws the clique and the vertices with the most neighbours in it, closer to the clique the more neighbours they have; <em>Matrix</em> is the adjacency matrix with the clique first, so that the clique is the full square in the corner.</p>
       <p><button class="button secondary" type="button" id="bCopy">Copy clique</button> <button class="button secondary" type="button" id="bEx">Example: the graph of FIG. 01</button></p>
       <p>Paste text instead of loading files:</p>
       <p><textarea id="tGraph" aria-label="Graph in DIMACS format" rows="6" style="width:100%;font-family:var(--mono)" placeholder="p edge 4 5&#10;e 1 2&#10;e 1 3&#10;e 2 3&#10;e 3 4&#10;e 2 4"></textarea></p>
       <p><textarea id="tSol" aria-label="Clique" rows="2" style="width:100%;font-family:var(--mono)" placeholder="2 3 4"></textarea></p>
       <p><button class="button secondary" type="button" id="bPaste">Show pasted graph and clique</button></p>
-      <p>Links: <code>viewer.html?instance=NAME&amp;problem=u</code> (or <code>v</code>, <code>e</code>) opens a benchmark graph with its clique for that problem.</p>
+      <p>Links: <code>viewer.html?instance=NAME&amp;problem=u</code> (or <code>v</code>, <code>e</code>) opens a benchmark graph with its clique for that problem; <code>viewer.html?graph=URL&amp;clique=v1,v2,...&amp;problem=e</code> opens a graph file served by the same site and checks the clique given in the link.</p>
     </div>
   </details>
 </div>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>CliMax, an exact solver suite for maximum clique problems, by S. Coniglio, F. Furini, J. Laserna and P. San Segundo. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and random graphs of the CliMax generator.</p>
+    <p>CliMax, an exact solver suite for maximum clique problems, by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and random graphs of the CliMax generator.</p>
     <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
   </div>
 </footer>

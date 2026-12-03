@@ -38,14 +38,14 @@
   <p>A clique of a graph is a set of vertices joined pairwise by edges. The maximum clique problem asks for one of largest size; that size is the <em>clique number</em> ω(G). A graph with 200 vertices has more groups of 12 vertices than there are seconds in the age of the universe, and the problem is NP-hard: no method is known that is fast on every graph. Exact solvers therefore do not enumerate the groups. They search, and they cut away large parts of the search with arguments that are cheap to compute and always valid.</p>
   <p>CliMax solves three versions of the problem, with one solver each. They share the search and differ only in what a clique is worth.</p>
   <table class="data">
-    <thead><tr><th>Problem</th><th>Solver</th><th>Value of a clique K</th><th>Rule on the benchmark</th></tr></thead>
+    <thead><tr><th>Problem</th><th>Solver</th><th>Value of a clique K</th></tr></thead>
     <tbody>
-      <tr><td>Maximum clique (MCP)</td><td>CliMax-u</td><td>the number of vertices of K</td><td>no weights</td></tr>
-      <tr><td>Vertex-weighted (MWCP)</td><td>CliMax-v</td><td>the sum of the weights of its vertices</td><td>w(i) = (i mod 200) + 1</td></tr>
-      <tr><td>Edge-weighted (EWMCP)</td><td>CliMax-e</td><td>the sum of the weights of its edges</td><td>c(i, j) = ((i + j) mod 200) + 1, vertices weigh 0</td></tr>
+      <tr><td>Maximum clique (MCP)</td><td>CliMax-u</td><td>the number of vertices of K</td></tr>
+      <tr><td>Vertex-weighted (MWCP)</td><td>CliMax-v</td><td>the sum of the weights of its vertices</td></tr>
+      <tr><td>Edge-weighted (EWMCP)</td><td>CliMax-e</td><td>the sum of the weights of its edges, plus the weights of its vertices if they have any</td></tr>
     </tbody>
   </table>
-  <p>The weights are not stored in the graph files. They are computed from the vertex numbers of the file, counted from 1, with the rules used in the literature on these problems, so that every solver sees the same weights.</p>
+  <p>The weights can be any non-negative integers, read from the graph file: a line <code>n i w</code> gives vertex i the weight w, a line <code>e i j c</code> gives the edge between i and j the weight c. In the tests on this site, the weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges. These benchmark files carry no weights; the solvers compute them from the vertex numbers, counted from 1.</p>
   <figure class="fig-block">
     <div class="frame"><img src="assets/figures/figu01_example.svg" alt="A graph on 9 vertices and 20 edges whose maximum clique is the four vertices 1, 3, 7 and 8, drawn with thick edges" loading="lazy"></div>
     <figcaption><span class="fig-no">FIG. 01</span><span>A small example, 9 vertices and 20 edges. The four highlighted vertices 1, 3, 7 and 8 are pairwise joined: they form a clique, and no clique of five vertices exists, so ω = 4.</span></figcaption>
@@ -125,7 +125,7 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>CliMax, an exact solver suite for maximum clique problems, by S. Coniglio, F. Furini, J. Laserna and P. San Segundo. Figures from the CliMax documentation.</p>
+    <p>CliMax, an exact solver suite for maximum clique problems, by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Figures from the CliMax documentation.</p>
     <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
   </div>
 </footer>
