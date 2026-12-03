@@ -18,9 +18,9 @@ CliMax finds on them, and checks every clique in the browser.
   of vertex numbers). `viewer.html?instance=NAME&problem=u`
   (or `v`, `e`) opens a benchmark graph.
 - [`method.html`](method.html), [`instances.html`](instances.html), [`paper.html`](paper.html).
-- [`instances/`](instances): the DIMACS and BHOSLIB graphs (`.clq.gz`). The random graphs are not served;
-  `instances.html` explains how to regenerate them, and
-  [`data/random_manifest.csv`](data/random_manifest.csv) gives the SHA-256 of each.
+- [`instances/`](instances): the DIMACS and BHOSLIB graphs (`.clq.gz`). The random graphs (664 MB compressed) are not served:
+  they will be released with the code and the paper; [`data/random_manifest.csv`](data/random_manifest.csv)
+  gives n, p, seed, edges and the SHA-256 of each.
 - [`data/solutions.csv`](data/solutions.csv): every graph and problem with the value, status and vertices of
   its clique, the known value and where the clique comes from. [`data/site-data.json`](data/site-data.json):
   the same data as the pages use it (also as `data/site-data.js`, so that the pages work from `file://`).

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instances — CliMax</title>
-<meta name="description" content="The 455 benchmark graphs of CliMax: DIMACS and BHOSLIB graphs to download, and the recipe that regenerates the 350 random graphs byte for byte.">
+<meta name="description" content="The 455 benchmark graphs of CliMax: DIMACS and BHOSLIB graphs to download, and the 350 random graphs.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -59,18 +59,9 @@
 <section class="alt">
 <div class="wrap section prose" id="random">
   <p class="eyebrow">Random graphs · <span data-n="random">350</span> graphs</p>
-  <h2 style="margin-top:0">Regenerate them, byte for byte.</h2>
+  <h2 style="margin-top:0">Erdős–Rényi graphs, ten per combination.</h2>
   <p>Erdős–Rényi graphs G(n, p): every pair of the n vertices is joined with probability p, independently. There are <span data-n="cells">35</span> combinations of n and p, ten graphs each with seeds 1 to 10. Graph <code>er-n&lt;n&gt;-p&lt;100p&gt;-s&lt;seed&gt;</code>, with the seed on two digits, is the graph of that combination and seed: <code>er-n200-p90-s03</code> has 200 vertices, p = 0.9, seed 3.</p>
-  <p>Together they take <span data-n="random-mb">664</span> MB compressed, so they are not served by this site. They do not need to be: each is fixed by its three numbers, and anyone can generate it again.</p>
-  <h3>The generator</h3>
-  <ol>
-    <li>Start from the 64-bit state <code>s = seed · 0xD1B54A32D192ED03 + n · 0x9E3779B97F4A7C15 + round(p · 10<sup>6</sup>) · 0x94D049BB133111EB</code>, modulo 2<sup>64</sup>.</li>
-    <li>For u = 1 to n and, inside, v = u + 1 to n: advance the state with one step of SplitMix64, <code>s ← splitmix64(s)</code>; the edge (u, v) is present when s / 2<sup>64</sup> &lt; p, the division done in double precision.</li>
-    <li>Write the comment line <code>c random ER instance n=&lt;n&gt; p=&lt;p with six decimals&gt; seed=&lt;seed&gt;</code>, the line <code>p edge n m</code>, and the edges as <code>e u v</code> in the order they were drawn.</li>
-  </ol>
-  <p>Here <code>splitmix64(x)</code> adds 0x9E3779B97F4A7C15 to x and mixes the sum, z = x; z = (z ⊕ (z ≫ 30)) · 0xBF58476D1CE4E5B9; z = (z ⊕ (z ≫ 27)) · 0x94D049BB133111EB; z ⊕ (z ≫ 31), all modulo 2<sup>64</sup>. The generator program and the script that checks the files will be released with the code.</p>
-  <h3>Check your copy</h3>
-  <p>The manifest <a href="data/random_manifest.csv" style="text-decoration:underline;color:var(--red)">random_manifest.csv</a> gives, for each of the <span data-n="random">350</span> graphs, its n, p, seed, number of edges and the SHA-256 of the uncompressed <code>.clq</code> file. A regenerated file is the right one when its hash matches: <code>sha256sum er-n200-p90-s03.clq</code>. The viewer accepts the file, plain or compressed, and checks the clique of the site on it.</p>
+  <p>Together they take <span data-n="random-mb">664</span> MB compressed, so they are not served by this site; they will be released with the code and the paper. The manifest <a href="data/random_manifest.csv" style="text-decoration:underline;color:var(--red)">random_manifest.csv</a> gives, for each of the <span data-n="random">350</span> graphs, its n, p, seed, number of edges and the SHA-256 of the uncompressed <code>.clq</code> file. The viewer accepts a file, plain or compressed, and checks the clique of the site on it.</p>
   <details class="help"><summary><span>The <span data-n="cells">35</span> combinations of n and p</span></summary><div><table class="data" id="tCells"></table></div></details>
 </div>
 </section>
