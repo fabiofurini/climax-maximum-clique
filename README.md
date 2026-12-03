@@ -40,22 +40,13 @@ to the paper.
 
 ## Rebuilding the data
 
-`tools/build_data.py` writes everything under `data/`, copies the served graphs and the figures, and writes
-the computed numbers into the pages. It reads the CliMax repository next to this folder (`--climax PATH`
-otherwise): the benchmark list, the known optima, the CliMax runs of the final campaign
-(`experiments/final_3600_2026_12/results/*/results.csv`), and the runs kept here in `data/runs/*.csv`.
+The files under `data/`, the served graphs and the numbers in the pages are generated from the CliMax runs by a
+script kept with the CliMax code, not in this repository. It checks every clique against its graph (adjacency,
+then its value under the problem's weights) before it is published, and it stops on any disagreement with a
+known optimum.
 
-```sh
-python3 tools/build_data.py                         # after new results appear in the CliMax repository
-python3 tools/build_data.py --runs path/to/results.csv   # or add any CSV with the campaign runner's columns
-```
+## Licence
 
-Only rows of a CliMax solver with a clique in the `witness` column are used. Each clique is checked on the
-graph file with the repository's `check_clique.py` (every pair adjacent, and the value the run reports);
-per graph and problem the site keeps a proved clique if there is one, otherwise the most valuable one. The
-script stops on a disagreement (two proofs with different values, a proof against a known optimum, a clique
-above a known optimum) and writes nothing. The checks are cached in `data/verify_cache.json` and the card
-thumbnails in `data/thumbs.js`, so a rebuild only reads the graphs whose cliques changed.
+The pages, scripts and texts of this site are under the MIT licence ([LICENSE](LICENSE)). The DIMACS and
+BHOSLIB graphs in `instances/` keep the terms of their sources (Johnson and Trick 1996; Ke Xu's BHOSLIB).
 
-`data/runs/` holds the CliMax runs made for this site (30 s per instance, DIMACS, BHOSLIB and random graphs
-with up to 1,000 vertices); the results of the final campaign take precedence where they prove more.

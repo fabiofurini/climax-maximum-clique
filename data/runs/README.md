@@ -9,4 +9,4 @@ they cover the smaller graphs only; the others are filled in from the final camp
 
 The columns are those of the campaign runner (instance, family, n, m, problem, solver, mode, value, proven,
 upper_bound, witness_size, solver_seconds, time_limit, exit_status, started_utc, solver_version,
-binary_sha256, command, witness); `tools/build_data.py` reads every CSV of this folder.
+binary_sha256, command, witness); the site's data script reads every CSV of this folder.
