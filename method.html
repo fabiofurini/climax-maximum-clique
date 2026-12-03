@@ -116,7 +116,7 @@
 <section class="wrap section prose" id="bits" style="padding-top:0">
   <p class="eyebrow">07 / Sets as bits</p>
   <h2 style="margin-top:0">One machine word, sixty-four vertices.</h2>
-  <p>Every set of the search, the candidates, the classes, the pruned and the branching sets, is stored as a row of bits, one per vertex. Intersecting the candidates with the neighbours of a vertex is then a single AND over machine words, sixty-four vertices at a time, and nothing is allocated while the search runs. This is why CliMax is called bit-parallel.</p>
+  <p>Every set of the search, the candidates, the classes, the pruned and the branching sets, is stored as a row of bits, one per vertex. Intersecting the candidates with the neighbours of a vertex is then a single AND over machine words, sixty-four vertices at a time, and the arrays of the search are allocated once, before it starts. This is why CliMax is called bit-parallel.</p>
   <div class="panel">
     <div class="sym">✓</div>
     <div><h3>Checking is easy, proving is not.</h3><p>Anyone can check a clique: test every pair. The <a href="viewer.html" style="text-decoration:underline;color:var(--red)">viewer</a> does it in your browser for every clique on this site. What the search adds is the proof that no better clique exists, and that is why a clique is marked <em>optimal</em> only when a run of CliMax completed that proof.</p></div>
