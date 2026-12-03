@@ -110,7 +110,7 @@
     <li>The <strong>upward</strong> scheme solves one subproblem per vertex, the clique ending at that vertex, among its earlier neighbours. Each subproblem inherits bounds from the ones already solved, so many are closed before they start.</li>
     <li>The <strong>downward</strong> scheme starts from the whole graph and works down, rebuilding the pruned and the branching sets at every step.</li>
   </ul>
-  <p>Both are exact: in each, every pair of joined vertices is offered to exactly one branch, so no clique is missed. On top of them run two drivers that use several processor cores: a <strong>bidirectional</strong> driver runs the two schemes at once, one thread each, until they meet in the middle; a <strong>parallel</strong> driver lets any number of threads claim branches near the root, and hands work to threads that run out.</p>
+  <p>Both are exact: in each, every pair of joined vertices is offered to exactly one branch, so no clique is missed. On top of them run two more schemes that use several processor cores: the <strong>bidirectional</strong> scheme runs the two at once, one thread each, until they meet in the middle; the <strong>parallel</strong> scheme lets any number of threads claim branches near the root, and hands work to threads that run out.</p>
 </section>
 
 <section class="wrap section prose" id="bits" style="padding-top:0">
