@@ -156,7 +156,13 @@
   const label = (g, x, y, t, key) => { const r = document.createElementNS(NS, 'rect'), tx = document.createElementNS(NS, 'text'), w = 8 + 8 * String(t).length;
     r.setAttribute('x', x - w / 2); r.setAttribute('y', y - 9); r.setAttribute('width', w); r.setAttribute('height', 17); r.setAttribute('rx', 8);
     tx.setAttribute('x', x); tx.setAttribute('y', y + 4); tx.textContent = t; tx.dataset.key = key; g.appendChild(r); g.appendChild(tx); };
-  for (const v in pos) { const [x, y] = pos[v], d = Math.hypot(x - cx, y - cy) || 1; label(gv, x + (x - cx) / d * 30, y + (y - cy) / d * 30, W[v], 'v' + v); }
+  // each vertex weight on the first side, from the outward one, whose tag stays clear of every vertex (radius 17) and earlier tag
+  const vtags = [];
+  for (const v in pos) { const [x, y] = pos[v], a0 = Math.atan2(y - cy, x - cx); let at = null;
+    for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.2, -2.2, Math.PI]) { const a = a0 + da, tx = x + Math.cos(a) * 34, ty = y + Math.sin(a) * 34;
+      if (Object.values(pos).every(([px, py]) => Math.hypot(px - tx, py - ty) > 29) && vtags.every(([qx, qy]) => Math.hypot(qx - tx, qy - ty) > 22)) { at = [tx, ty]; break; } }
+    if (!at) at = [x + Math.cos(a0) * 34, y + Math.sin(a0) * 34];
+    vtags.push(at); label(gv, at[0], at[1], W[v], 'v' + v); }
   const placed = Object.values(pos).map(p => [p[0], p[1], 20]);
   const order = lines.slice().sort((a, b) => Math.hypot(pos[a.u][0] - pos[a.v][0], pos[a.u][1] - pos[a.v][1]) - Math.hypot(pos[b.u][0] - pos[b.v][0], pos[b.u][1] - pos[b.v][1]));
   for (const e of order) {
@@ -169,20 +175,22 @@
   }
   svg.insertBefore(ge, svg.querySelector('g.vtx')); svg.appendChild(gv);
   const tag = key => { const t = svg.querySelector(`text[data-key="${key}"]`); return t ? [t, t.previousSibling] : []; };
-  const show = (key, on) => tag(key).forEach(el => el.classList.toggle('show', on));
+  const pinned = new Set();
+  const show = (key, on) => tag(key).forEach(el => el.classList.toggle('show', on || pinned.has(key)));
+  const pin = key => { if (pinned.has(key)) pinned.delete(key); else pinned.add(key); show(key, false); };
   for (const v in gEl) { const g = gEl[v]; g.style.cursor = 'pointer';
     g.addEventListener('pointerenter', () => show('v' + v, true)); g.addEventListener('pointerleave', () => show('v' + v, false));
-    g.addEventListener('click', () => tag('v' + v).forEach(el => el.classList.toggle('show'))); }
+    g.addEventListener('click', () => pin('v' + v)); }
   for (const e of lines) { const h = document.createElementNS(NS, 'line'); ['x1', 'y1', 'x2', 'y2'].forEach(a => h.setAttribute(a, e.l.getAttribute(a)));
     h.setAttribute('class', 'k5-hit'); e.l.after(h); const key = 'e' + e.u + '-' + e.v;
     h.addEventListener('pointerenter', () => show(key, true)); h.addEventListener('pointerleave', () => show(key, false));
-    h.addEventListener('click', () => tag(key).forEach(el => el.classList.toggle('show'))); }
+    h.addEventListener('click', () => pin(key)); }
   const S = {u: 'Maximum clique · 5 vertices', v: 'Maximum vertex weight · 25', e: 'Maximum edge weight · 44'};
   const CAP = {u: 'The five red vertices are pairwise adjacent, and no six vertices are: ω(G), the clique number of the graph, is 5.',
                v: 'Vertex weights: the heaviest clique, in red, weighs 9 + 9 + 7 = 25. The five vertices of the K5 weigh only 16.',
                e: 'Edge weights: the heaviest clique, in red, has four vertices whose six edges weigh 44. The ten edges of the K5 weigh only 33.'};
   const set = p => {
-    const K = new Set(OPT[p]); svg.dataset.p = p;
+    const K = new Set(OPT[p]); svg.dataset.p = p; pinned.clear();
     for (const v in gEl) { const on = K.has(+v), g = gEl[v], c = g.querySelector('circle'); g.classList.toggle('kv', on); g.classList.toggle('ov', !on); c.setAttribute('r', on ? 17 : 13); }
     for (const e of lines) e.l.setAttribute('class', K.has(e.u) && K.has(e.v) ? 'kedge' : 'edge');
     svg.querySelectorAll('.k5-w text, .k5-c text').forEach(t => { const k = t.dataset.key; const on = k[0] === 'v' ? K.has(+k.slice(1)) : k.slice(1).split('-').every(x => K.has(+x)); t.classList.toggle('k', on); t.previousSibling.classList.toggle('k', on); t.classList.remove('show'); t.previousSibling.classList.remove('show'); });

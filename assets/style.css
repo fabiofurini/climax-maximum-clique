@@ -560,3 +560,5 @@ details.help>div{overflow-x:auto}
 .hero-art svg g.vtx.ov text{fill:#55594f}
 .k5-result{margin-top:8px}
 .k5-result{margin-top:16px}.hero-art svg g.vtx.kv circle{stroke:#7d2236}
+/* FIG. 01: every weight of the selected objective is shown, the optimal clique's in red */
+.hero-art svg .k5-w rect,.hero-art svg .k5-c rect,.hero-art svg .k5-w text,.hero-art svg .k5-c text{display:inline}
