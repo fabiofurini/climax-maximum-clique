@@ -488,14 +488,14 @@ details.help>div{overflow-x:auto}
 .bidir{width:100%;height:auto}
 .bidir rect{stroke-width:1.3}
 .bidir .bd-up{fill:var(--red-soft);stroke:var(--red)}
-.bidir .bd-down{fill:#ecebe4;stroke:var(--ink)}
+.bidir .bd-down{fill:#e7eef5;stroke:var(--blue)}
 .bidir .bd-open{fill:var(--paper);stroke:#b9b7ab}
 .bidir .bd-t{font-family:var(--serif);font-size:15px;text-anchor:middle;fill:var(--ink)}
 .bidir .bd-a{stroke-width:3;stroke-linecap:round}
 .bidir .bd-au{stroke:var(--red)}
-.bidir .bd-ad{stroke:var(--ink)}
+.bidir .bd-ad{stroke:var(--blue)}
 .bidir .bd-l{font-family:var(--sans);font-size:14px;font-weight:600}
 .bidir .bd-lu{fill:var(--red)}
-.bidir .bd-ld{fill:var(--ink)}
+.bidir .bd-ld{fill:var(--blue)}
 .bidir .bd-s{font-family:var(--sans);font-size:12px;fill:var(--muted)}
 @media(max-width:900px){.sh-grid{grid-template-columns:1fr;gap:26px}}
