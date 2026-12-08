@@ -519,3 +519,8 @@ details.help>div{overflow-x:auto}
 @media(max-width:640px){.snap-4{min-width:0}}
 .hero-lead a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
 .snap-4{min-width:680px}
+.hero-parts{list-style:none;padding:0;margin:18px 0 0;max-width:540px;display:grid;gap:7px}
+.hero-parts li{font-size:15.5px;line-height:1.6;color:var(--muted);padding-left:16px;position:relative}
+.hero-parts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--red)}
+.hero-parts strong{color:var(--ink);font-weight:600}
+.hero-parts+.hero-actions{margin-top:28px}
