@@ -73,16 +73,16 @@
   </figure>
   <div class="snap">
     <p class="snap-h">Preliminary performance</p>
+    <p class="snap-lead">CliMax-e proved the optimal values of 11 edge-weighted DIMACS instances left open by prior studies, including eight in parallel on 24 threads.</p>
     <div class="snap-scroll"><table class="snap-t snap-4">
       <thead><tr><th>Problem · 80 DIMACS graphs</th><th>1 thread</th><th>2 threads, bidirectional</th><th>Parallel</th></tr></thead>
       <tbody>
-        <tr><td data-l="Problem">Unweighted (CliMax-u)</td><td data-l="1 thread"><span class="v"><b>68</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>69</b> proved · <em>2.6×</em></span></td><td data-l="Parallel"><span class="v"><b>71</b> proved · <em>21.3×</em> <small>16 threads</small></span></td></tr>
-        <tr><td data-l="Problem">Vertex-weighted (CliMax-v)</td><td data-l="1 thread"><span class="v"><b>68</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>70</b> proved · <em>1.8×</em></span></td><td data-l="Parallel"><span class="v"><b>71</b> proved · <em>12.2×</em> <small>24 threads</small></span></td></tr>
-        <tr><td data-l="Problem">Edge-weighted (CliMax-e)</td><td data-l="1 thread"><span class="v"><b>55</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>55</b> proved · <em>1.7×</em></span></td><td data-l="Parallel"><span class="v"><em>6.3×</em> <small>8 threads, 7 graphs</small></span></td></tr>
+        <tr><td data-l="Problem">Unweighted (CliMax-u)</td><td data-l="1 thread"><span class="v"><b>68</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>69</b> proved · <em>2.63×</em></span></td><td data-l="Parallel"><span class="v"><b>71</b> proved · <em>21.26×</em> <small>16 threads</small></span></td></tr>
+        <tr><td data-l="Problem">Vertex-weighted (CliMax-v)</td><td data-l="1 thread"><span class="v"><b>68</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>70</b> proved · <em>1.75×</em></span></td><td data-l="Parallel"><span class="v"><b>71</b> proved · <em>12.21×</em> <small>24 threads</small></span></td></tr>
+        <tr><td data-l="Problem">Edge-weighted (CliMax-e)</td><td data-l="1 thread"><span class="v"><b>49</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>51</b> proved · <em>1.72×</em></span></td><td data-l="Parallel"><span class="v"><b>55</b> proved · <em>8.95×</em> <small>24 threads</small></span></td></tr>
       </tbody>
     </table></div>
-    <p class="snap-n">The 80 DIMACS graphs, 7,200 s per run. Proved: optimum proved within the limit. Speedup: geometric mean of the paired wall-clock ratios against one thread, on the graphs proved by every mode compared in at least 1 s on one thread (16 for CliMax-u, 29 for CliMax-v, 27 for CliMax-e). CliMax-u on one workstation (15 to 18 November 2026); CliMax-v on one server from the same initial bound (29 November to 1 December 2026); CliMax-e on the same server, one thread downward (10 to 12 October 2026), its parallel figure from 7 selected graphs, one run per graph and thread count (3 December 2026). Builds before release 2.1.0; the final campaign will give 1, 2 and 24 threads for the three problems on one machine.</p>
-    <p class="snap-n snap-n2">All three solvers proved optimality on 48 of 48 DIMACS instances in both bidirectional and 8-thread parallel mode. <a href="paper.html#protocol">Experimental protocol →</a></p>
+    <p class="snap-n">Preliminary runs on 80 DIMACS instances per problem. Time limit: 7,200 s for CliMax-u and CliMax-v, 600 s for CliMax-e. Speedups compare matched wall-clock times against one thread. <a href="paper.html#preliminary">Details →</a></p>
   </div>
 </section>
 

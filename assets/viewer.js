@@ -5,7 +5,9 @@ const D = window.CLIMAX_DATA || {graphs: []}, T = window.CLIMAX_THUMBS || {};
 const $ = id => document.getElementById(id);
 const cv = $('cv'), fig = $('fig'), tip = $('tip');
 const RED = '#992d43', INK = '#222923', EDGE = '#9d9a8c', MUTE = '#686d65';
-let firstView = null;   // the view of the page opened without a graph, applied once the default graph is read
+let firstView = null;
+// the URL of an open benchmark graph: instance, problem, view and background edges, so that a link shows what the page shows
+function instanceURL(){ if (!st.inst) return; try { history.replaceState(null, '', `?instance=${encodeURIComponent(st.inst.name)}&problem=${st.prob}&view=${st.view}&edges=${st.edges ? 1 : 0}`); } catch (e) {} }   // the view of the page opened without a graph, applied once the default graph is read
 const st = {n: 0, eu: null, ev: null, deg: null, name: '', inst: null, K: [], Ktext: '', Kname: '', prob: 'u', view: 'circle',
   edges: true, hi: -1, x: null, y: null, sample: null, missing: [], bad: 0, cnt: null, info: '', fromThumb: false, example: false};
 // The example "one graph, three objectives" (drawn above the explorer when it is open): explicit weights, a different optimal clique for each objective.
@@ -496,8 +498,8 @@ async function openInstance(name, p){
     say('wait', `Reading ${fmt(g.m)} edges`);
     await new Promise(r => setTimeout(r, 20));
     setGraph(text, name + '.clq'); st.loaded = name; defaultView();
-    if (firstView) { st.view = firstView.view; st.edges = firstView.edges; $('vEdges').setAttribute('aria-pressed', st.edges); firstView = null; }
-    refresh();
+    if (firstView) { if (firstView.view) st.view = firstView.view; st.edges = firstView.edges; $('vEdges').setAttribute('aria-pressed', st.edges); firstView = null; }
+    refresh(); instanceURL();
   } catch (e) {
     st.thumbMsg = location.protocol === 'file:'
       ? `Opened from a file, this page cannot read ${g.file} by itself: load that file with the Graph button. Meanwhile the drawing is the sample of the gallery card.`
@@ -558,12 +560,12 @@ document.querySelectorAll('#prob button').forEach(b => b.onclick = () => {
   else if (st.example) loadExample(p);
   else { st.prob = p; refresh(false); }
 });
-const setView = v => { if (st.fromThumb) return; st.view = v; layout(); setText(); draw(); };
+const setView = v => { if (st.fromThumb) return; st.view = v; layout(); setText(); draw(); instanceURL(); };
 $('vGraph').onclick = () => setView('graph');
 $('vCircle').onclick = () => setView('circle');
 $('vNbr').onclick = () => setView('nbr');
 $('vMat').onclick = () => setView('matrix');
-$('vEdges').onclick = () => { st.edges = !st.edges; $('vEdges').setAttribute('aria-pressed', st.edges); draw(); };
+$('vEdges').onclick = () => { st.edges = !st.edges; $('vEdges').setAttribute('aria-pressed', st.edges); draw(); instanceURL(); };
 document.querySelectorAll('#wsrc button').forEach(b => b.onclick = () => { st.wsrc = b.dataset.w; setText(); draw(); });
 $('gal').onchange = e => { if (e.target.value) openInstance(e.target.value, st.prob); };
 
@@ -623,9 +625,13 @@ new ResizeObserver(() => draw()).observe(fig);
     return;
   }
   if (q.get('example')) loadExample(p);
-  else if (inst && D.graphs.some(g => g.name === inst)) openInstance(inst, p);
-  // the page opened without a graph: johnson8-2-4, neighbourhood view, background edges hidden (the clique a red rhombus)
-  else if (D.graphs.some(g => g.name === 'johnson8-2-4')) { firstView = {view: 'nbr', edges: false}; openInstance('johnson8-2-4', p); }
+  else if (inst && D.graphs.some(g => g.name === inst)) {
+    const v = q.get('view'), e = q.get('edges');
+    if (['graph', 'circle', 'nbr', 'matrix'].includes(v) || e === '0' || e === '1') firstView = {view: ['graph', 'circle', 'nbr', 'matrix'].includes(v) ? v : null, edges: e === '0' ? false : true};
+    openInstance(inst, p);
+  }
+  // the page opened without a graph: MANN_a9 (45 vertices, a clique of 16), neighbourhood view with every edge
+  else if (D.graphs.some(g => g.name === 'MANN_a9')) { firstView = {view: 'nbr', edges: true}; openInstance('MANN_a9', p); }
   else { setText(); }
 })();
 }

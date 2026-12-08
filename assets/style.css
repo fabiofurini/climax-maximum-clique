@@ -524,3 +524,4 @@ details.help>div{overflow-x:auto}
 .hero-parts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--red)}
 .hero-parts strong{color:var(--ink);font-weight:600}
 .hero-parts+.hero-actions{margin-top:28px}
+.snap-lead{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:0 0 14px}

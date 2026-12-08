@@ -119,6 +119,36 @@
     <li>every reported value verified: a value counts only with a printed clique that is checked against the graph and recomputed under the problem's weights.</li>
   </ul>
 </div>
+<div class="wrap section prose" id="preliminary">
+  <p class="eyebrow">Preliminary results</p>
+  <h2 style="margin-top:0">The runs behind the home page table.</h2>
+  <p>The table of the home page comes from three campaigns run before release 2.1.0, one per problem, on the 80 DIMACS graphs. The final campaign will replace it with 1, 2 and 24 threads for the three problems on one machine.</p>
+  <ul>
+    <li><strong>CliMax-u</strong>: 7,200 s per run, one thread (upward), bidirectional (2 threads) and parallel (16 threads), on one workstation, 15 to 18 November 2026; repeated runs summarised by their median.</li>
+    <li><strong>CliMax-v</strong>: 7,200 s per run, one thread (upward), bidirectional (2 threads) and parallel (24 threads), on one Linux server with 48 physical cores, 29 November to 1 December 2026; every run from the same initial bound; graphs proved in under 100 s run three times (median).</li>
+    <li><strong>CliMax-e</strong>: 600 s per run, one thread (downward), bidirectional (2 threads) and parallel (24 threads), on the same server, 13 and 14 October 2026; repeated runs summarised by their median.</li>
+    <li><strong>Speedup</strong>: geometric mean of the ratios of wall-clock times against one thread, on the graphs proved by all three modes in at least 1 s on one thread: 16 for CliMax-u, 29 for CliMax-v, 21 for CliMax-e.</li>
+    <li><strong>Correctness</strong>: all three solvers proved the known optimum of 48 of 48 DIMACS instances in both bidirectional and 8-thread parallel mode (release 2.0.0 checks, 3 December 2026); every reported clique is checked against its graph.</li>
+  </ul>
+  <h3 id="new-optima">Eleven new optimal values (edge weights)</h3>
+  <p>Edge-weighted DIMACS instances, c(i, j) = ((i + j) mod 200) + 1, whose optimal value no exact method had proved; time limit 7,200 s. In every case the optimum equals the best value found heuristically in the literature, which is thus certified.</p>
+  <div class="snap-scroll"><table class="snap-t">
+    <thead><tr><th>Instance</th><th>Optimal value</th><th>Proved by</th></tr></thead>
+    <tbody>
+      <tr><td>brock400_1</td><td>35,257</td><td>1 thread</td></tr>
+      <tr><td>p_hat500-3</td><td>122,302</td><td>1 thread</td></tr>
+      <tr><td>p_hat1000-2</td><td>107,870</td><td>1 thread</td></tr>
+      <tr><td>brock800_1</td><td>25,050</td><td>24 threads</td></tr>
+      <tr><td>brock800_2</td><td>27,932</td><td>24 threads</td></tr>
+      <tr><td>brock800_3</td><td>30,972</td><td>24 threads</td></tr>
+      <tr><td>brock800_4</td><td>30,950</td><td>24 threads</td></tr>
+      <tr><td>C250.9</td><td>96,692</td><td>24 threads</td></tr>
+      <tr><td>gen400_p0.9_75</td><td>279,069</td><td>24 threads</td></tr>
+      <tr><td>keller5</td><td>38,901</td><td>24 threads</td></tr>
+      <tr><td>p_hat700-3</td><td>191,148</td><td>24 threads</td></tr>
+    </tbody>
+  </table></div>
+</div>
 </section>
 
 <section class="alt"><div class="wrap section prose" id="commands">
