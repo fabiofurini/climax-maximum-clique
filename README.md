@@ -11,28 +11,33 @@ This is the companion site of the paper *CliMax: Three Clique Problems, One Mode
 2026). It presents the method, the 455 benchmark graphs (80 DIMACS, 25 BHOSLIB, 350 random) with the cliques
 CliMax finds on them, checks every clique in the browser, and gathers the reproducibility material of the paper.
 
-- [`index.html`](index.html): home page, with a small weighted example whose optimal clique changes with the
-  objective, and the links to the paper, the method and the benchmarks.
+- [`index.html`](index.html): home page: the K5 of the logo, what CliMax solves and what it takes from CliSAT,
+  a short "From CliSAT to CliMax", the method in three steps, a few benchmark cards, and the paper.
 - [`method.html`](method.html): how CliMax solves maximum clique problems: the common skeleton (partial clique,
   candidates, incumbent, pruned set and branching set), one section per solver (objective, bound construction,
   bound strengthening, example) and the four search schemes they share (upward, downward, bidirectional,
-  parallel), with references to the sections of the paper. Its figures are `assets/figures/method_*.svg`.
-- [`gallery.html`](gallery.html): one card per graph, with the value of its clique under each problem and its
-  status (*optimal*: proved by CliMax; *best found*: not proved; *not yet on the site*: no result yet), and the
-  reference value (*ref*: known optimum or best known value) when the clique is not proved optimal. Every filter
-  is kept in the URL: `gallery.html?problem=v&family=bhoslib&density=0.6-0.8&status=optimal&q=frb`.
+  parallel). Its figures are `assets/figures/method_*.svg`.
+- [`gallery.html`](gallery.html): one family at a time (tabs DIMACS, BHOSLIB, Random, with a vertex-count menu for
+  the random graphs), 24 cards per page for the graphs with a clique under the selected objective, with its status
+  (*optimal*: proved by CliMax; *best found*: not proved) and the reference value (*ref*) when the clique is not
+  proved optimal; the graphs without a clique are in a collapsible list. Everything is kept in the URL:
+  `gallery.html?family=random&n=200&problem=v&density=0.8-1.01&status=optimal&q=er&page=2`.
 - [`viewer.html`](viewer.html): draws a graph with its clique, lists the vertices of the clique with their
   weights, checks every pair and computes the value under the problem's weights. It keeps apart what is checked
   in the browser (feasibility and value), what the solver proved (optimality), the reference value and the
   absence of a result. It also reads your own files (DIMACS graph, plain or `.gz`, with its own weights if it has
   `n i w` and `e i j c` lines; clique as a list of vertex numbers). Links:
   `viewer.html?instance=NAME&problem=u` (or `v`, `e`) opens a benchmark graph,
-  `viewer.html?example=fig01&problem=v` the example of the home page.
-- [`instances.html`](instances.html): the format, the DIMACS and BHOSLIB graphs to download, and the random
-  graphs with the generator command, its version and the checksums.
-- [`paper.html`](paper.html): paper, code, and reproducibility: the reference to cite, then the PDF, the code
-  (release 2.1.0, tag `v2.1.0`, the version that runs the experiments of the paper), the instances, the raw
-  results, the protocol and the commands that regenerate the tables, and the data already online.
+  `viewer.html?example=fig01&problem=v` the example "one graph, three objectives", drawn above the viewer with
+  only the weights of the selected objective. Weights are read and summed exactly (BigInt); a malformed graph is
+  rejected with the line at fault, next to the input, and the previous result is cleared.
+- [`instances.html`](instances.html): the downloads first (graphs, `instances/SHA256SUMS.txt`, the random
+  manifest, `solutions.csv`) with the two weight formulas, then the format, the DIMACS and BHOSLIB graphs, and the
+  random graphs with the generator command, its version and the checksums.
+- [`paper.html`](paper.html): paper, code, and reproducibility: the files online now (a snapshot of the
+  catalogue), the reference to cite, the material (PDF, release 2.1.0, instances, raw results, protocol, tables),
+  the comparison with the baseline of each problem (a slot filled after the final campaign), the protocol and
+  the commands.
 - [`instances/`](instances): the DIMACS and BHOSLIB graphs (`.clq.gz`) and one random graph,
   `instances/random/er-n150-p90-s01.clq.gz`. The other random graphs (664 MB compressed) are not served: the
   viewer asks for a local copy, regenerated with the generator `generate_random.cpp` released with the code
@@ -44,23 +49,26 @@ CliMax finds on them, checks every clique in the browser, and gathers the reprod
 
 Static site, no build step to serve it and no external resources: it works from GitHub Pages and from
 `file://` (opened from a file, the viewer cannot fetch the graph files by itself and asks for them with the
-Graph button; the example of the home page works in both cases).
+Graph button; the example of the viewer works in both cases).
 
 ## Links of the paper, the code and the material
 
 The links live in one place, [`data/links.js`](data/links.js): `paper` (journal page or DOI, with an optional
 `paperLabel`), `pdf`, `code` (public repository), `release` (release 2.1.0), `instances` (all 455 graphs),
-`results` (raw results), `protocol` and `tables`. While a value is empty, every element `data-link="key"` of the
-pages shows its placeholder, "available with the paper"; once the URL is filled in, it becomes a link.
+`generator` (the random generator at its tag), `results` (raw results), `protocol` and `tables`. While a value is
+empty, an element `data-link="key"` is hidden (`data-link-pending="hide"`) or keeps its placeholder, and each
+page shows one note (`data-pending-note`) saying that the material is linked when public; once the URL is
+filled in, the element becomes a link and the note disappears.
 
 ## Files kept by hand
 
 - [`data/local-files.js`](data/local-files.js): the random graphs of which the site keeps a copy (now
   `er-n150-p90-s01`); the pages then treat them as served graphs. A file added there must be the `.clq.gz` of
   the frozen benchmark, checked against the manifest.
-- The figures of the method page and the example of the home page are drawn by small scripts kept outside this
-  repository; their numbers were checked by enumerating all the cliques of each graph, and the home example also
-  with the three solvers.
+- The figures of the method page and the example of the viewer are drawn by small scripts kept outside this
+  repository; their numbers were checked by enumerating all the cliques of each graph, and the example also with
+  the three solvers.
+- [`instances/SHA256SUMS.txt`](instances/SHA256SUMS.txt): the SHA-256 of every served `.clq.gz`.
 
 ## Rebuilding the data
 

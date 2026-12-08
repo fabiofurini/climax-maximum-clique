@@ -1,76 +1,124 @@
-// Gallery: one card per benchmark graph, its clique under the selected problem, filters.
+// Gallery: one family at a time (tabs), 24 cards per page for the graphs with a clique under the selected objective,
+// the other graphs in a compact list; every choice (family, vertices, objective, filters, page) is kept in the URL.
 (() => {
   const D = window.CLIMAX_DATA, T = window.CLIMAX_THUMBS || {};
-  const grid = document.getElementById('cards'), count = document.getElementById('count');
+  const $ = id => document.getElementById(id);
+  const grid = $('cards'), count = $('count');
   if (!D) { count.textContent = 'The data file data/site-data.js is missing.'; return; }
-  const $ = id => document.getElementById(id), fam = $('family'), den = $('density'), stat = $('status'), q = $('q');
+  const PER = 24, FAMS = ['dimacs', 'bhoslib', 'random'];
+  const nsel = $('nsel'), den = $('density'), stat = $('status'), q = $('q');
   const qs = new URLSearchParams(location.search);
   let prob = PROBLEMS.includes(qs.get('problem')) ? qs.get('problem') : 'u';
-
-  // families: DIMACS, BHOSLIB, then the random graphs by number of vertices
-  const add = (parent, value, label) => { const o = document.createElement('option'); o.value = value; o.textContent = label; parent.appendChild(o); };
-  for (const f of ['dimacs', 'bhoslib']) add(fam, f, `${FAMILY[f]} (${D.families[f] || 0})`);
-  const og = document.createElement('optgroup'); og.label = 'Random G(n, p)'; fam.appendChild(og);
-  add(og, 'random', `All random (${D.families.random || 0})`);
-  for (const n of [...new Set(D.cells.map(c => c.n))]) add(og, 'random:' + n, `n = ${fmt(n)} (${D.graphs.filter(g => g.family === 'random' && g.n === n).length})`);
-  // every filter is kept in the URL: problem, family, density, status and the search text
+  let fam = qs.get('family') || 'dimacs', page = Math.max(1, parseInt(qs.get('page')) || 1);
+  let nWanted = qs.get('n') || '';
+  if (fam.startsWith('random:')) { nWanted = fam.slice(7); fam = 'random'; }   // links of the earlier gallery
+  if (!FAMS.includes(fam)) fam = 'dimacs';
+  for (const n of [...new Set(D.graphs.filter(g => g.family === 'random').map(g => g.n))].sort((a, b) => a - b)) {
+    const o = document.createElement('option'); o.value = String(n);
+    o.textContent = `n = ${fmt(n)} (${D.graphs.filter(g => g.family === 'random' && g.n === n).length})`; nsel.appendChild(o);
+  }
   const pick = (el, v) => { if (v && [...el.options].some(o => o.value === v)) el.value = v; };
-  pick(fam, qs.get('family')); pick(den, qs.get('density')); pick(stat, qs.get('status'));
+  pick(nsel, nWanted); pick(den, qs.get('density')); pick(stat, qs.get('status'));
   if (qs.get('q')) q.value = qs.get('q');
 
   const valText = (g, p) => { const s = g[p]; return s && s.value != null ? fmt(s.value) : '—'; };
-  // the reference value, shown when the clique of the site is not proved optimal (or is missing)
   const refText = (g, p) => {
     const s = g[p]; if (!s || !s.known || s.status === 'optimal') return '';
     const what = s.known.status === 'optimum' ? 'known optimum' : 'best known value';
     return `<span class="ref" title="Reference value (${what}): ${fmt(s.known.value)}">ref ${fmt(s.known.value)}${s.known.status === 'optimum' ? '' : '*'}</span>`;
   };
-  // graphs with a clique on the site first, within each family
-  const FO = {dimacs: 0, bhoslib: 1, random: 2}, has = g => PROBLEMS.some(p => g[p] && g[p].clique) ? 0 : 1;
-  const order = D.graphs.map((g, i) => [g, i]).sort((a, b) => FO[a[0].family] - FO[b[0].family] || has(a[0]) - has(b[0]) || a[1] - b[1]).map(x => x[0]);
-  const cards = order.map(g => {
-    const a = document.createElement('a'); a.className = 'card';
-    a.dataset.name = g.name.toLowerCase();
-    a.innerHTML = `<div class="card-top"><strong></strong><em>${FAMILY[g.family]}</em></div><canvas aria-hidden="true"></canvas>`
-      + `<div class="meta">${fmt(g.n)} vertices · ${fmt(g.m)} edges · density ${g.density.toFixed(2)}${g.served ? '' : ' · local copy needed to check'}</div>`
-      + `<div class="vals">${PROBLEMS.map(p => `<b data-p="${p}">${PINFO[p].short}</b><span class="v" data-p="${p}">${valText(g, p)} ${refText(g, p)}</span>${g[p] ? statusBadge(g[p].status) : ''}`).join('')}</div>`;
-    a.querySelector('strong').textContent = g.name;
-    a._g = g; grid.appendChild(a); return a;
-  });
-  const drawn = new WeakMap();
-  const paint = a => { drawThumb(a.querySelector('canvas'), T[a._g.name], prob); drawn.set(a, prob); };
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && drawn.get(e.target) !== prob) paint(e.target); }), {rootMargin: '400px'});
-  cards.forEach(c => io.observe(c));
+  const statusOf = (g, p) => g[p] ? g[p].status : 'open';
+  const hasClique = (g, p) => !!(g[p] && g[p].clique && g[p].clique.length);
 
-  const apply = () => {
-    const f = fam.value, d = den.value, s = stat.value, t = q.value.trim().toLowerCase();
+  const cardOf = new Map();
+  const makeCard = g => {
+    const a = document.createElement('a'); a.className = 'card';
+    a.innerHTML = `<div class="card-top"><strong></strong><span class="cval"></span></div><canvas aria-hidden="true"></canvas>`
+      + `<div class="meta">${fmt(g.n)} vertices · ${fmt(g.m)} edges · density ${g.density.toFixed(2)}${g.served ? '' : '<span class="tag-local" title="This random graph is not served by the site: the viewer needs your copy of the file to check the clique">local copy needed</span>'}</div>`
+      + `<div class="vals">${PROBLEMS.map(p => `<b data-p="${p}">${PINFO[p].short}</b><span class="v" data-p="${p}">${valText(g, p)} ${refText(g, p)}</span>${statusBadge(statusOf(g, p))}`).join('')}</div>`;
+    a.querySelector('strong').textContent = g.name; a._g = g; return a;
+  };
+  const card = g => { if (!cardOf.has(g.name)) cardOf.set(g.name, makeCard(g)); return cardOf.get(g.name); };
+
+  const matches = (g, withFam) => {
+    const d = den.value, s = stat.value, t = q.value.trim().toLowerCase();
     const [d0, d1] = d ? d.split('-').map(Number) : [0, 2];
-    let k = 0;
-    for (const c of cards) {
-      const g = c._g, st = g[prob] ? g[prob].status : 'open';
-      const famOk = !f || (f.startsWith('random:') ? g.family === 'random' && g.n === +f.slice(7) : g.family === f);
-      const on = famOk && g.density >= d0 && g.density < d1 && (!s || st === s) && (!t || c.dataset.name.includes(t));
-      c.hidden = !on; k += on;
-      c.href = `viewer.html?instance=${encodeURIComponent(g.name)}&problem=${prob}`;
-      const kn = g[prob] && g[prob].known && st !== 'optimal' ? `; reference value ${fmt(g[prob].known.value)}` : '';
-      c.setAttribute('aria-label', `${g.name}: ${g.n} vertices; ${PINFO[prob].name} value ${valText(g, prob)}, ${STATUS[st]}${kn}. Open in the viewer`);
-      c.querySelectorAll('[data-p]').forEach(el => el.classList.toggle('sel', el.dataset.p === prob));
-    }
-    count.textContent = `${fmt(k)} of ${fmt(cards.length)} graphs`;
+    if (withFam && g.family !== fam) return false;
+    if (withFam && fam === 'random' && nsel.value && g.n !== +nsel.value) return false;
+    return g.density >= d0 && g.density < d1 && (!s || statusOf(g, prob) === s) && (!t || g.name.toLowerCase().includes(t));
+  };
+  const filtersOn = () => !!(den.value || stat.value || q.value.trim() || (fam === 'random' && nsel.value));
+
+  const apply = (keepPage) => {
+    if (!keepPage) page = 1;
+    document.querySelectorAll('.gtab').forEach(b => b.setAttribute('aria-selected', b.dataset.f === fam));
     document.querySelectorAll('#prob button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === prob));
-    cards.forEach(c => { if (!c.hidden && drawn.has(c) && drawn.get(c) !== prob) paint(c); });
+    $('nBox').hidden = fam !== 'random';
+    const t = q.value.trim().toLowerCase();
+    // with a search, each tab says how many of its graphs match
+    document.querySelectorAll('.gtab').forEach(b => {
+      const f = b.dataset.f, all = D.graphs.filter(g => g.family === f).length, hit = D.graphs.filter(g => g.family === f && matches(g, false)).length;
+      b.querySelector('span').innerHTML = filtersOn() && (den.value || stat.value || t) ? `<span class="hits">${fmt(hit)}</span> / ${fmt(all)}` : fmt(all);
+    });
+    const list = D.graphs.filter(g => matches(g, true));
+    const withK = list.filter(g => hasClique(g, prob)), without = list.filter(g => !hasClique(g, prob));
+    const pages = Math.max(1, Math.ceil(withK.length / PER)); page = Math.min(page, pages);
+    const shown = withK.slice((page - 1) * PER, page * PER).map(card);
+    grid.replaceChildren(...shown);
+    for (const c of shown) {
+      const g = c._g, st = statusOf(g, prob);
+      c.href = `viewer.html?instance=${encodeURIComponent(g.name)}&problem=${prob}`;
+      c.querySelector('.cval').textContent = `${PINFO[prob].sym} = ${valText(g, prob)}`;
+      const kn = g[prob] && g[prob].known && st !== 'optimal' ? `; reference value ${fmt(g[prob].known.value)}` : '';
+      c.setAttribute('aria-label', `${g.name}: ${g.n} vertices; ${PINFO[prob].name} value ${valText(g, prob)}, ${STATUS[st]}${kn}${g.served ? '' : '; local copy needed to check'}. Open in the viewer`);
+      c.querySelectorAll('[data-p]').forEach(el => el.classList.toggle('sel', el.dataset.p === prob));
+      if (c._drawn !== prob) { c._drawn = prob; requestAnimationFrame(() => drawThumb(c.querySelector('canvas'), T[g.name], prob, {density: g.density})); }
+    }
+    const famName = FAMILY[fam] + (fam === 'random' && nsel.value ? `, n = ${fmt(+nsel.value)}` : '');
+    count.textContent = list.length ? `${fmt(withK.length)} ${FAMILY[fam]} graph${withK.length === 1 ? '' : 's'} with a clique` + (without.length ? `, ${fmt(without.length)} without` : '') : `No ${famName} graphs match`;
+    // empty state
+    const empty = list.length === 0;
+    $('empty').hidden = !empty;
+    if (empty) {
+      const other = FAMS.filter(f => f !== fam).map(f => [f, D.graphs.filter(g => g.family === f && matches(g, false)).length]).filter(x => x[1]);
+      $('emptyMore').innerHTML = other.length ? 'Matches in other families: ' + other.map(([f, k]) => `<a href="#" data-go="${f}">${FAMILY[f]} (${fmt(k)})</a>`).join(', ') + '.' : 'No graph of any family matches these filters.';
+      $('emptyMore').querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); fam = a.dataset.go; nsel.value = ''; apply(); });
+    }
+    $('bClear').hidden = !filtersOn();
+    // pages
+    const pager = $('pager'); pager.replaceChildren();
+    if (pages > 1) {
+      const btn = (label, to, cur, aria) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (aria) b.setAttribute('aria-label', aria);
+        if (cur) b.setAttribute('aria-current', 'page'); if (to < 1 || to > pages) b.disabled = true; else b.onclick = () => { page = to; apply(true); grid.scrollIntoView({block: 'start'}); }; pager.appendChild(b); };
+      btn('←', page - 1, false, 'Previous page');
+      for (let i = 1; i <= pages; i++) btn(String(i), i, i === page, `Page ${i}`);
+      btn('→', page + 1, false, 'Next page');
+    }
+    // the graphs without a clique for this objective
+    const nc = $('noclique');
+    nc.hidden = without.length === 0;
+    $('ncSum').textContent = `${fmt(without.length)} ${famName} graph${without.length === 1 ? '' : 's'} without a clique on the site for the ${PINFO[prob].name}: name, size and reference value`;
+    $('ncTable').innerHTML = '<thead><tr><th>Graph</th><th class="num">Vertices</th><th class="num">Edges</th><th class="num">Reference value</th></tr></thead><tbody>'
+      + without.map(g => { const k = g[prob] && g[prob].known; return `<tr><td><a href="viewer.html?instance=${encodeURIComponent(g.name)}&problem=${prob}">${g.name}</a>${g.served ? '' : ' <span class="small muted">(local copy needed)</span>'}</td><td class="num">${fmt(g.n)}</td><td class="num">${fmt(g.m)}</td><td class="num">${k ? fmt(k.value) + (k.status === 'optimum' ? '' : '*') : '—'}</td></tr>`; }).join('') + '</tbody>';
+    if (t && without.length && !withK.length) nc.open = true;   // a search that only reaches this list opens it
     const P = D.problems[prob];
-    $('gnote').textContent = `${PINFO[prob].name} (${PINFO[prob].solver}): ${fmt(P.cliques)} cliques on the site, ${fmt(P.optimal)} proved optimal, ${fmt(P.best)} best found and not proved, ${fmt(P.open)} graphs not yet on the site. "ref": the reference value, shown when the clique is not proved optimal (* best known value, optimality not proved). The cards draw at most ${48} vertices besides the cliques and a sample of their edges.`;
+    $('gnote').textContent = `${PINFO[prob].name} (${PINFO[prob].solver}), all families: ${fmt(P.cliques)} cliques on the site, ${fmt(P.optimal)} proved optimal, ${fmt(P.best)} best found and not proved, ${fmt(P.open)} graphs not yet on the site. "ref": the reference value, shown when the clique is not proved optimal (* best known value, optimality not proved). A card draws at most 48 vertices besides the clique and a sample of their edges.`;
     try {
       const u = new URLSearchParams();
+      if (fam !== 'dimacs') u.set('family', fam);
+      if (fam === 'random' && nsel.value) u.set('n', nsel.value);
       if (prob !== 'u') u.set('problem', prob);
-      if (f) u.set('family', f);
-      if (d) u.set('density', d);
-      if (s) u.set('status', s);
-      if (t) u.set('q', q.value.trim());
+      if (den.value) u.set('density', den.value);
+      if (stat.value) u.set('status', stat.value);
+      if (q.value.trim()) u.set('q', q.value.trim());
+      if (page > 1) u.set('page', page);
       history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
     } catch (e) {}
   };
-  document.querySelectorAll('#prob button').forEach(b => b.onclick = () => { prob = b.dataset.p; apply(); });
-  fam.onchange = den.onchange = stat.onchange = apply; q.oninput = apply; apply();
+  const clear = () => { den.value = ''; stat.value = ''; q.value = ''; nsel.value = ''; apply(); };
+  document.querySelectorAll('.gtab').forEach(b => b.onclick = () => { fam = b.dataset.f; apply(); });
+  document.querySelectorAll('#prob button').forEach(b => b.onclick = () => { prob = b.dataset.p; apply(true); });
+  nsel.onchange = den.onchange = stat.onchange = () => apply(); q.oninput = () => apply();
+  $('bClear').onclick = $('bClear2').onclick = clear;
+  apply(true);
 })();

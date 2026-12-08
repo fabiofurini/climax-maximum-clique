@@ -29,6 +29,13 @@
   <p class="eyebrow">Instances</p>
   <h1>The benchmark, <em>to download.</em></h1>
   <p class="lead"><span data-n="graphs">455</span> graphs: <span data-n="dimacs">80</span> from the DIMACS challenge, <span data-n="bhoslib">25</span> from BHOSLIB and <span data-n="random">350</span> random graphs. Each graph is used for the three problems: <span data-n="instances">1,365</span> graph–problem pairs in all.</p>
+  <div class="quick" id="downloads">
+    <a href="#dimacs"><strong>DIMACS and BHOSLIB</strong><span data-n="dimacs">80</span> + <span data-n="bhoslib">25</span> graphs, one .clq.gz each, in the tables below</a>
+    <a href="instances/SHA256SUMS.txt"><strong>SHA256SUMS.txt</strong>SHA-256 of every compressed file served here: <code>sha256sum -c SHA256SUMS.txt</code> in the folder <code>instances/</code></a>
+    <a href="data/random_manifest.csv"><strong>random_manifest.csv</strong>n, p, seed, edges and SHA-256 of each of the <span data-n="random">350</span> random graphs</a>
+    <a href="data/solutions.csv"><strong>solutions.csv</strong>every clique on the site, with its value, status and reference value</a>
+  </div>
+  <p class="weights-note"><strong>Weights.</strong> The files carry no weights. The tests use the convention of the literature, on vertices numbered from 1: w(i) = (i mod 200) + 1 for the vertex-weighted problem and c(i, j) = ((i + j) mod 200) + 1 for the edge-weighted problem, with vertex weights zero there. CliMax also reads any non-negative integer weights from the file.</p>
   <nav class="toc" aria-label="On this page"><a href="#format">Format and weights</a><a href="#dimacs">DIMACS</a><a href="#bhoslib">BHOSLIB</a><a href="#random">Random graphs</a><a href="#solutions">The cliques</a></nav>
 </section>
 
@@ -36,7 +43,7 @@
   <p class="eyebrow">Format and weights</p>
   <h2 style="margin-top:0">One file per graph, three problems.</h2>
   <p>Every graph is a text file in the DIMACS format: a line <code>p edge n m</code> with the number of vertices and of edges, then one line <code>e u v</code> per edge, with the vertices numbered from 1. Lines that start with <code>c</code> are comments. The files on this site are compressed with gzip: <code>gzip -d brock200_2.clq.gz</code> gives <code>brock200_2.clq</code>, and the <a href="viewer.html" style="text-decoration:underline;color:var(--red)">viewer</a> reads the compressed file directly.</p>
-  <p>CliMax accepts any non-negative integer weights, given in the file by lines <code>n i w</code> for vertices and <code>e i j c</code> for edges. The benchmark files carry no weights: in the tests on this site, the weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges. Vertex weights are zero in the edge-weighted tests.</p>
+  <p>Weights, when a file has them, are given by lines <code>n i w</code> for vertices and <code>e i j c</code> for edges, any non-negative integers. The benchmark files have none: the weights of the tests are the two formulas above.</p>
 </section>
 
 <section class="alt">
@@ -61,9 +68,9 @@
   <p class="eyebrow">Random graphs · <span data-n="random">350</span> graphs</p>
   <h2 style="margin-top:0">Erdős–Rényi graphs, ten per combination.</h2>
   <p>Erdős–Rényi graphs G(n, p): every pair of the n vertices is joined with probability p, independently. There are <span data-n="cells">35</span> combinations of n and p, ten graphs each with seeds 1 to 10. Graph <code>er-n&lt;n&gt;-p&lt;100p&gt;-s&lt;seed&gt;</code>, with the seed on two digits, is the graph of that combination and seed: <code>er-n200-p90-s03</code> has 200 vertices, p = 0.9, seed 3.</p>
-  <p>Together they take <span data-n="random-mb">664</span> MB compressed, so this site serves only one of them, <a href="instances/random/er-n150-p90-s01.clq.gz" download>er-n150-p90-s01.clq.gz</a>, which the <a href="viewer.html?instance=er-n150-p90-s01&amp;problem=u">viewer</a> loads by itself. For every other random graph the viewer needs a <strong>local copy</strong>: regenerate the file as below and load it, plain or compressed, with the Graph button; the viewer then checks the clique of the site on it. The 350 files will also be released with the code and the paper.</p>
+  <p>Together they take <span data-n="random-mb">664</span> MB compressed, so this site serves only one of them, <a href="instances/random/er-n150-p90-s01.clq.gz" download>er-n150-p90-s01.clq.gz</a>, which the <a href="viewer.html?instance=er-n150-p90-s01&amp;problem=u">viewer</a> loads by itself. For every other random graph the viewer needs a <strong>local copy</strong>: regenerate the file as below and load it, plain or compressed, with the Graph button; the viewer then checks the clique of the site on it. The 350 files will also be released with the code and the paper<span data-link-row hidden>: <span data-link="instances" data-link-text="all 455 graphs" data-link-pending="hide"></span></span>.</p>
   <h3>Generator, version and checksums</h3>
-  <p>The graphs are written by the generator <code>generate_random.cpp</code> of the CliMax repository, released with the code: a SplitMix64 stream seeded by the seed, n and p, which decides every pair in turn. The benchmark is frozen at the tag <code>random-benchmark-2026-12-03</code> (3 December 2026). As the script <code>make_random.sh</code> of the repository does, one graph is generated and compressed with</p>
+  <p>The graphs are written by the generator <code>generate_random.cpp</code> of the CliMax repository, released with the code: a SplitMix64 stream seeded by the seed, n and p, which decides every pair in turn. The benchmark is frozen at the tag <code>random-benchmark-2026-12-03</code> (3 December 2026)<span data-link-row hidden>, <span data-link="generator" data-link-text="generate_random.cpp at that tag" data-link-pending="hide"></span></span>. As the script <code>make_random.sh</code> of the repository does, one graph is generated and compressed with</p>
   <pre class="code">g++ -O2 -std=c++17 generate_random.cpp -o generate_random
 generate_random &lt;n&gt; &lt;p&gt; &lt;seed&gt; &lt;name&gt;.clq        # e.g. generate_random 150 0.9 1 er-n150-p90-s01.clq
 gzip -9 -n -c &lt;name&gt;.clq &gt; &lt;name&gt;.clq.gz           # the compressed form, byte for byte</pre>
@@ -81,7 +88,7 @@ gzip -9 -n -c &lt;name&gt;.clq &gt; &lt;name&gt;.clq.gz           # the compress
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p>CliMax: three exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p>Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo">available with the paper</span>. Code, release 2.1.0: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>. <a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a>.</p>
+    <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.1.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
 <script src="data/links.js"></script>

@@ -3,7 +3,8 @@
   const b = document.querySelector('.menu-toggle'), nav = document.querySelector('.site-header nav');
   if (b && nav) b.addEventListener('click', () => { const o = nav.classList.toggle('open'); b.setAttribute('aria-expanded', o); });
 })();
-const fmt = x => Number(x).toLocaleString('en-US');
+// integers with thousands separators; BigInt values (the viewer's exact sums) keep every digit
+const fmt = x => (typeof x === 'bigint' ? x : Number(x)).toLocaleString('en-US');
 const PROBLEMS = ['u', 'v', 'e'];
 const PINFO = {
   u: {short: 'U', name: 'MCP', solver: 'CliMax-u', what: 'maximum clique', unit: 'vertices', sym: 'ω'},
@@ -48,13 +49,15 @@ function thumbXY(t, p, S, c){
   }
   return {X, Y, K, inK};
 }
-function drawThumb(canvas, t, p){
+// opts.density: on dense graphs the grey edges are drawn lighter, so that the red clique stands out
+function drawThumb(canvas, t, p, opts){
   const dpr = window.devicePixelRatio || 1, S = canvas.clientWidth || 220;
   canvas.width = S * dpr; canvas.height = S * dpr;
   const g = canvas.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, S, S);
   if (!t) return;
   const c = S / 2, {X, Y, K, inK} = thumbXY(t, p, S, c), N = t.s.length, m = t.ed.length / 2;
-  g.strokeStyle = '#222923'; g.lineWidth = 0.6; g.globalAlpha = Math.min(0.4, Math.max(0.06, 5 / Math.sqrt(m + 1)));
+  const light = opts && opts.density >= 0.6 ? Math.max(0.3, 1 - (opts.density - 0.5) * 1.4) : 1;
+  g.strokeStyle = light < 1 ? '#8d8a7d' : '#222923'; g.lineWidth = 0.6; g.globalAlpha = Math.min(0.4, Math.max(0.05, 5 / Math.sqrt(m + 1))) * light;
   g.beginPath();
   for (let i = 0; i < t.ed.length; i += 2) {
     const a = t.ed[i], b = t.ed[i + 1];
@@ -93,16 +96,26 @@ function fillNumbers(D){
 })();
 fillNumbers(window.CLIMAX_DATA);
 // Links of the paper, the code and the reproducibility material (data/links.js): an element with data-link="key"
-// becomes a link when the key has a URL; otherwise it keeps its text (e.g. "available with the paper") and is marked
-// as pending.
+// becomes a link when the key has a URL. While the key is empty the element keeps its text and is marked as
+// pending, or, with data-link-pending="hide", is hidden together with its closest [data-link-row]. An element with
+// data-pending-note="key1 key2 ..." (the one note "available after publication" of a page) is hidden once all
+// of its keys have a URL.
 (() => {
   const L = window.CLIMAX_LINKS || {};
   document.querySelectorAll('[data-link]').forEach(el => {
     const k = el.dataset.link, url = L[k];
-    if (!url) { el.classList.add('pending-link'); return; }
+    if (!url) {
+      if (el.dataset.linkPending === 'hide') (el.closest('[data-link-row]') || el).hidden = true;
+      else if (el.dataset.linkPending !== 'text') el.classList.add('pending-link');
+      return;
+    }
     const a = document.createElement('a'); a.href = url; a.className = 'live-link';
     a.textContent = L[k + 'Label'] || el.dataset.linkText || url;
     if (/^https?:/.test(url)) { a.target = '_blank'; a.rel = 'noopener'; }
     el.replaceChildren(a); el.classList.add('is-live');
+    const row = el.closest('[data-link-row]'); if (row) row.hidden = false;
+  });
+  document.querySelectorAll('[data-pending-note]').forEach(el => {
+    if (el.dataset.pendingNote.split(/\s+/).filter(Boolean).every(k => L[k])) el.hidden = true;
   });
 })();

@@ -28,34 +28,43 @@
   <a class="back" href="index.html">← Home</a>
   <p class="eyebrow">Gallery</p>
   <h1>The benchmark graphs, <em>one by one.</em></h1>
-  <p class="lead"><span data-n="graphs">455</span> graphs, each under the three problems. A card gives the value of the clique on this site under each problem, and what is known about it. Open a card to check the clique in the viewer.</p>
+  <p class="lead"><span data-n="graphs">455</span> graphs, each under the three objectives, one family at a time. A card draws the clique on this site for the selected objective, in red; open it to check the clique in the viewer.</p>
 </section>
-<section class="wrap section" style="padding-top:44px">
+<section class="wrap section" style="padding-top:36px">
+  <div class="gtabs" role="tablist" aria-label="Family">
+    <button type="button" role="tab" class="gtab" data-f="dimacs" aria-selected="true">DIMACS <span data-n="dimacs">80</span></button>
+    <button type="button" role="tab" class="gtab" data-f="bhoslib" aria-selected="false">BHOSLIB <span data-n="bhoslib">25</span></button>
+    <button type="button" role="tab" class="gtab" data-f="random" aria-selected="false">Random <span data-n="random">350</span></button>
+  </div>
   <div class="filters">
     <h3 id="count" aria-live="polite"></h3>
     <div class="ctl">
-      <div class="field">Problem<div class="seg" id="prob" role="group" aria-label="Problem"><button type="button" data-p="u" aria-pressed="true">U · MCP</button><button type="button" data-p="v" aria-pressed="false">V · MWCP</button><button type="button" data-p="e" aria-pressed="false">E · EWMCP</button></div></div>
-      <label class="field">Family<select id="family"><option value="">All families</option></select></label>
+      <div class="field">Objective<div class="seg" id="prob" role="group" aria-label="Objective"><button type="button" data-p="u" aria-pressed="true">Unweighted</button><button type="button" data-p="v" aria-pressed="false">Vertex weights</button><button type="button" data-p="e" aria-pressed="false">Edge weights</button></div></div>
+      <label class="field" id="nBox" hidden>Vertices<select id="nsel"><option value="">Any number</option></select></label>
       <label class="field">Density<select id="density"><option value="">Any density</option><option value="0-0.3">below 0.3</option><option value="0.3-0.6">0.3 to 0.6</option><option value="0.6-0.8">0.6 to 0.8</option><option value="0.8-1.01">0.8 and above</option></select></label>
       <label class="field">Status<select id="status"><option value="">Any status</option><option value="optimal">optimal</option><option value="best">best found</option><option value="open">not yet on the site</option></select></label>
       <label class="field">Graph<input type="search" id="q" placeholder="e.g. brock" autocomplete="off"></label>
+      <button type="button" class="button secondary clear-btn" id="bClear" hidden>Clear filters</button>
     </div>
   </div>
   <ul class="status-legend" aria-label="What the marks mean">
     <li><span class="st checked">checked</span> feasibility and value: checked in your browser, in the viewer, for every clique</li>
     <li><span class="st optimal">optimal</span> optimality proved by CliMax</li>
-    <li><span class="st best">best found</span> best clique of a run stopped before its proof</li>
+    <li><span class="st best">best found</span> best clique of a run stopped before its proof, also drawn in red</li>
     <li><span class="st known">ref</span> reference value: the known optimum (or best known value), from the literature or an earlier proof</li>
-    <li><span class="st open">not yet on the site</span> no result yet: it will come from the final campaign</li>
+    <li><span class="st open">not yet on the site</span> no result yet: listed below the cards</li>
   </ul>
-  <div class="cards" id="cards"></div>
+  <div class="cards gcards" id="cards"></div>
+  <div class="empty-state" id="empty" hidden><strong>No matching graphs</strong><span id="emptyMore"></span><p style="margin:14px 0 0"><button type="button" class="button secondary" id="bClear2">Clear filters</button></p></div>
+  <nav class="pager" id="pager" aria-label="Pages"></nav>
+  <details class="noclique" id="noclique"><summary id="ncSum"></summary><div class="table-scroll"><table class="data" id="ncTable"></table></div></details>
   <p class="note" id="gnote"></p>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p>CliMax: three exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p>Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo">available with the paper</span>. Code, release 2.1.0: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>. <a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a>.</p>
+    <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.1.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
 <script src="data/links.js"></script>

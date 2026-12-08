@@ -7,7 +7,7 @@ const cv = $('cv'), fig = $('fig'), tip = $('tip');
 const RED = '#992d43', INK = '#222923', EDGE = '#9d9a8c', MUTE = '#686d65';
 const st = {n: 0, eu: null, ev: null, deg: null, name: '', inst: null, K: [], Ktext: '', Kname: '', prob: 'u', view: 'circle',
   edges: true, hi: -1, x: null, y: null, sample: null, missing: [], bad: 0, cnt: null, info: '', fromThumb: false, example: false};
-// The example of the home page (FIG. 01 there): explicit weights, a different optimal clique for each objective.
+// The example "one graph, three objectives" (drawn above the explorer when it is open): explicit weights, a different optimal clique for each objective.
 // Checked by enumerating its 31 cliques, and by climax-u, climax-v --weights wclq and climax-e --weights explicit.
 const EXAMPLE = {
   n: 7,
@@ -19,36 +19,76 @@ const EXAMPLE = {
 };
 // the file of the example for problem p, as the solver reads it: no weights for U, "n i w" lines for V, "e i j c" for E
 function exampleText(p){
-  const E = EXAMPLE, head = `c the example of the CliMax home page\np edge ${E.n} ${E.edges.length}\n`;
+  const E = EXAMPLE, head = `c the example of the CliMax viewer: one graph, three objectives\np edge ${E.n} ${E.edges.length}\n`;
   if (p === 'v') return head + E.w.map((w, i) => `n ${i + 1} ${w}`).join('\n') + '\n' + E.edges.map(([a, b]) => `e ${a} ${b}`).join('\n') + '\n';
   if (p === 'e') return head + E.edges.map(([a, b, c]) => `e ${a} ${b} ${c}`).join('\n') + '\n';
   return head + E.edges.map(([a, b]) => `e ${a} ${b}`).join('\n') + '\n';
 }
 
 // ---------- reading ----------
+// Weights are read and summed as BigInt, so that any non-negative integer of the file is exact (a sum above
+// 2^53 would be rounded with ordinary numbers). A malformed file is rejected with the line at fault.
+class GraphError extends Error {}
 function parseGraph(text){
-  let n = 0; const us = [], vs = [], ws = [], nv = [];
-  const L = text.length; let i = 0;
-  const num = () => { while (i < L && (text.charCodeAt(i) === 32 || text.charCodeAt(i) === 9)) i++; let v = 0, d = 0; while (i < L) { const c = text.charCodeAt(i); if (c < 48 || c > 57) break; v = v * 10 + c - 48; i++; d++; } return d ? v : NaN; };
+  let n = 0, pSeen = false; const us = [], vs = [], ws = [], nv = [];
+  const L = text.length; let i = 0, lineStart = 0;
+  const lineNo = () => { let c = 1; for (let k = 0; k < lineStart; k++) if (text.charCodeAt(k) === 10) c++; return c; };
+  const lineText = () => { const e = text.indexOf('\n', lineStart); return text.slice(lineStart, e < 0 ? L : e).trim().slice(0, 60); };
+  const bad = why => { throw new GraphError(`line ${lineNo()}, "${lineText()}": ${why}`); };
+  const sep = c => c === 32 || c === 9;
+  const end = c => c === 10 || c === 13 || Number.isNaN(c);
+  const skip = () => { while (i < L && sep(text.charCodeAt(i))) i++; };
+  // a vertex number: digits followed by a separator or the end of the line
+  const num = () => { skip(); let v = 0, d = 0; while (i < L) { const c = text.charCodeAt(i); if (c < 48 || c > 57) break; v = v * 10 + c - 48; i++; d++; } const c = text.charCodeAt(i); return d && (sep(c) || end(c)) ? v : NaN; };
+  // a weight: null when the line ends here, a BigInt otherwise
+  const weight = () => {
+    skip(); const c0 = text.charCodeAt(i); if (end(c0) || i >= L) return null;
+    const s = i; while (i < L) { const c = text.charCodeAt(i); if (c < 48 || c > 57) break; i++; }
+    const c = text.charCodeAt(i);
+    if (i === s || !(sep(c) || end(c))) bad('a weight must be a non-negative integer');
+    return i - s <= 15 ? BigInt(+text.slice(s, i)) : BigInt(text.slice(s, i));
+  };
+  const rest = () => { skip(); if (!(end(text.charCodeAt(i)) || i >= L)) bad('unexpected text after the numbers'); };
   while (i < L) {
-    const c = text[i];
-    if (c === 'e') { i++; const a = num(), b = num(), w = num(); if (a !== b && a > 0 && b > 0) { us.push(Math.min(a, b) - 1); vs.push(Math.max(a, b) - 1); ws.push(w); } }
-    else if (c === 'n') { i++; const v = num(), w = num(); if (v > 0 && Number.isFinite(w)) nv.push([v, w]); }
-    else if (c === 'p') { const end = text.indexOf('\n', i); const t = text.slice(i, end < 0 ? L : end).trim().split(/\s+/); n = parseInt(t[2]); i = end < 0 ? L : end; }
+    lineStart = i;
+    skip();
+    const c = text[i], c1 = text.charCodeAt(i + 1);
+    if (c === 'e' && (sep(c1) || end(c1))) {
+      if (!pSeen) bad('an edge before the "p edge n m" line');
+      i++; const a = num(), b = num();
+      if (!(a > 0) || !(b > 0)) bad('an edge needs two vertex numbers, from 1');
+      if (a > n || b > n) bad(`vertex ${Math.max(a, b)} above n = ${n}`);
+      const w = weight(); rest();
+      if (a !== b) { us.push(Math.min(a, b) - 1); vs.push(Math.max(a, b) - 1); ws.push(w); }
+    } else if (c === 'n' && (sep(c1) || end(c1))) {
+      if (!pSeen) bad('a vertex weight before the "p edge n m" line');
+      i++; const v = num();
+      if (!(v > 0)) bad('a vertex weight line is "n i w", with i from 1');
+      if (v > n) bad(`vertex ${v} above n = ${n}`);
+      const w = weight(); if (w === null) bad('missing weight'); rest();
+      nv.push([v, w]);
+    } else if (c === 'p' && (sep(c1) || end(c1))) {
+      if (pSeen) bad('a second "p" line');
+      const e = text.indexOf('\n', i); const t = text.slice(i, e < 0 ? L : e).trim().split(/\s+/);
+      if (t.length < 4 || !/^(edge|col|clq)$/.test(t[1]) || !/^\d+$/.test(t[2]) || !/^\d+$/.test(t[3]) || !(+t[2] > 0)) bad('expected "p edge n m" with n ≥ 1');
+      n = +t[2]; pSeen = true; i = e < 0 ? L : e;
+    } else if (c === 'c' || c === '%' || c === '#' || c === undefined || end(text.charCodeAt(i))) {
+      // comment or empty line
+    } else bad('not a DIMACS line (expected c, p, e or n)');
     const nl = text.indexOf('\n', i); i = nl < 0 ? L : nl + 1;
   }
-  if (!(n > 0)) throw new Error('no "p edge n m" line');
+  if (!pSeen) throw new GraphError('no "p edge n m" line: is this a graph in DIMACS format?');
   const keys = new Float64Array(us.length);
-  for (let k = 0; k < us.length; k++) { if (vs[k] >= n) throw new Error(`edge with vertex ${vs[k] + 1} above n = ${n}`); keys[k] = us[k] * n + vs[k]; }
+  for (let k = 0; k < us.length; k++) keys[k] = us[k] * n + vs[k];
   keys.sort();
   let m = 0; for (let k = 0; k < keys.length; k++) if (k === 0 || keys[k] !== keys[k - 1]) keys[m++] = keys[k];
   const eu = new Int32Array(m), ev = new Int32Array(m);
   for (let k = 0; k < m; k++) { eu[k] = Math.floor(keys[k] / n); ev[k] = keys[k] - eu[k] * n; }
   const deg = new Int32Array(n); for (let k = 0; k < m; k++) { deg[eu[k]]++; deg[ev[k]]++; }
-  // weights carried by the file, as CliMax reads them: "n i w" vertex lines, "e i j c" edge lines
+  // weights carried by the file, as CliMax reads them: "n i w" vertex lines, "e i j c" edge lines (BigInt)
   let fileVW = null, fileEW = null;
-  if (nv.length) { fileVW = new Float64Array(n); for (const [v, w] of nv) if (v <= n) fileVW[v - 1] = w; }
-  if (ws.some(Number.isFinite)) { fileEW = new Map(); for (let k = 0; k < us.length; k++) if (Number.isFinite(ws[k])) fileEW.set(us[k] * n + vs[k], ws[k]); }
+  if (nv.length) { fileVW = new Array(n).fill(0n); for (const [v, w] of nv) fileVW[v - 1] = w; }
+  if (ws.some(w => w !== null)) { fileEW = new Map(); for (let k = 0; k < us.length; k++) if (ws[k] !== null) fileEW.set(us[k] * n + vs[k], ws[k]); }
   return {n, eu, ev, deg, fileVW, fileEW, wsrc: fileVW || fileEW ? 'file' : 'rule'};
 }
 function parseClique(text){
@@ -84,11 +124,13 @@ async function fetchBytes(url, label){
 
 // ---------- weights ----------
 const fileW = () => st.wsrc === 'file' && (st.fileVW || st.fileEW);
-const VW = i => fileW() ? (st.fileVW ? st.fileVW[i - 1] || 0 : 0) : vw(i);
-const EW = (a, b) => { if (!fileW()) return ew(a, b); if (!st.fileEW) return 0; const u = Math.min(a, b) - 1, v = Math.max(a, b) - 1; return st.fileEW.get(u * st.n + v) || 0; };
+// every weight and value is a BigInt; Number() of one is taken only for drawing (sizes of vertices and edges)
+const VW = i => fileW() ? (st.fileVW ? st.fileVW[i - 1] || 0n : 0n) : BigInt(vw(i));
+const EW = (a, b) => { if (!fileW()) return BigInt(ew(a, b)); if (!st.fileEW) return 0n; const u = Math.min(a, b) - 1, v = Math.max(a, b) - 1; return st.fileEW.get(u * st.n + v) || 0n; };
+const sameValue = (a, b) => a != null && b != null && BigInt(a) === BigInt(b);
 function value(K, p){
-  if (p === 'u') return K.length;
-  let s = 0;
+  if (p === 'u') return BigInt(K.length);
+  let s = 0n;
   if (p === 'v' || fileW()) for (const i of K) s += VW(i);
   if (p === 'e') for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) s += EW(K[a], K[b]);
   return s;
@@ -197,12 +239,12 @@ function draw(){
 function kStyle(){
   // the logo's convention: CliMax-v shows weight by the size of a vertex, CliMax-e by the width of an edge
   const K = st.Kok || [], k = K.length, p = st.prob;
-  st.wmaxV = Math.max(1e-9, ...K.slice(0, 100).map(VW)); st.wmaxE = 1e-9;
-  if (p === 'e' && k <= 40) for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) st.wmaxE = Math.max(st.wmaxE, EW(K[a], K[b]));
+  st.wmaxV = Math.max(1e-9, ...K.slice(0, 100).map(v => Number(VW(v)))); st.wmaxE = 1e-9;
+  if (p === 'e' && k <= 40) for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) st.wmaxE = Math.max(st.wmaxE, Number(EW(K[a], K[b])));
   const base = k <= 12 ? 9 : k <= 30 ? 6 : k <= 100 ? 4 : 2.5;
   return {
-    r: v => p === 'v' && k <= 100 ? base * (0.55 + 0.9 * VW(v) / st.wmaxV) : base,
-    w: (a, b) => p === 'e' && k <= 40 ? 0.6 + 4.2 * EW(a, b) / st.wmaxE : k <= 12 ? 2.6 : k <= 40 ? 1.6 : k <= 150 ? 0.7 : 0.35,
+    r: v => p === 'v' && k <= 100 ? base * (0.55 + 0.9 * Number(VW(v)) / st.wmaxV) : base,
+    w: (a, b) => p === 'e' && k <= 40 ? 0.6 + 4.2 * Number(EW(a, b)) / st.wmaxE : k <= 12 ? 2.6 : k <= 40 ? 1.6 : k <= 150 ? 0.7 : 0.35,
     alpha: k <= 150 ? 0.95 : 0.5
   };
 }
@@ -314,9 +356,9 @@ function say(cls, text){ const vd = $('verdict'); vd.className = 'status' + (cls
 const curK = () => st.n ? (st.Kok || []) : st.K;
 function contrib(v){
   const p = st.prob, K = curK();
-  if (p === 'u') return 1;
+  if (p === 'u') return 1n;
   if (p === 'v') return VW(v);
-  let s = 0; for (const u of K) if (u !== v) s += EW(u, v); return s;
+  let s = 0n; for (const u of K) if (u !== v) s += EW(u, v); return s;
 }
 function setText(){
   const p = st.prob, K = curK(), k = K.length, pairs = k * (k - 1) / 2;
@@ -340,8 +382,8 @@ function setText(){
   } else if (!st.n) say('wait', 'No graph loaded');
   else if (!st.K.length) say('wait', st.inst && rec && rec.status === 'open' ? 'No clique on the site for this graph and problem yet: the graph is drawn in grey.' : 'No clique loaded: the graph is drawn in grey.');
   else if (!st.missing.length && !st.bad) {
-    say('', `A clique: all ${fmt(pairs)} pairs of its ${fmt(k)} vertices are edges of the graph, checked in your browser. Value under ${PINFO[p].name}: ${fmt(val)}.` + (isRec ? (val === rec.value ? ' It is the value recorded on this site.' : ` The value recorded on this site is ${fmt(rec.value)}.`) : ''));
-    if (isRec && val !== rec.value) $('verdict').className = 'status bad';
+    say('', `A clique: all ${fmt(pairs)} pairs of its ${fmt(k)} vertices are edges of the graph, checked in your browser. Value under ${PINFO[p].name}: ${fmt(val)}.` + (isRec ? (sameValue(val, rec.value) ? ' It is the value recorded on this site.' : ` The value recorded on this site is ${fmt(rec.value)}.`) : ''));
+    if (isRec && !sameValue(val, rec.value)) $('verdict').className = 'status bad';
   } else {
     const parts = [];
     if (st.missing.length) parts.push(`${fmt(st.missing.length)} of ${fmt(pairs)} pairs are not edges (for example ${st.missing[0][0]} and ${st.missing[0][1]}, dashed in red)`);
@@ -376,19 +418,19 @@ function setText(){
     kn.innerHTML = '<dl>' + dl.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('') + '</dl>'; kn.hidden = false;
   } else if (st.example && st.n) {
     kn.innerHTML = '<dl>' + [['Feasibility and value', checkLine()],
-      ['Optimality', `${statusBadge('optimal')} the optimum of ${PINFO[p].name} on this graph, ${fmt(EXAMPLE.values[p])}: all ${EXAMPLE.count} cliques were enumerated, and ${PINFO[p].solver} returns the same clique`]]
+      ['Optimality', `${statusBadge('optimal')} proved by ${PINFO[p].solver}: no clique of ${PINFO[p].name} value above ${fmt(EXAMPLE.values[p])} exists in this graph`]]
       .map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('') + '</dl>';
     kn.hidden = false;
   } else kn.hidden = true;
   // the parts of the solution: the vertices of the clique
   const box = $('classes'); box.innerHTML = '';
-  const show = K.slice(0, 400), big = Math.max(1, ...show.map(contrib));
+  const show = K.slice(0, 400), big = Math.max(1, ...show.map(v => Number(contrib(v))));
   for (const v of show) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'cls' + (st.hi === v - 1 ? ' on' : '');
     const c = contrib(v);
     b.innerHTML = `<span class="sw" style="background:${RED};border-radius:50%"></span><span><span class="t"></span><span class="meter"><i></i></span></span><span class="n w"></span>`;
     b.querySelector('.t').textContent = `vertex ${v}` + (st.n ? ` · degree ${fmt(st.deg[v - 1])}` : '');
-    b.querySelector('i').style.width = (100 * c / big) + '%';
+    b.querySelector('i').style.width = (100 * Number(c) / big) + '%';
     b.querySelector('.n').textContent = p === 'u' ? '1' : p === 'v' ? `w = ${fmt(c)}` : `Σc = ${fmt(c)}` + (fileW() && st.fileVW ? ` · w = ${fmt(VW(v))}` : '');
     b.onclick = () => { st.hi = st.hi === v - 1 ? -1 : v - 1; setText(); draw(); };
     box.appendChild(b);
@@ -406,7 +448,8 @@ function setText(){
 
 // ---------- loading ----------
 function setGraph(text, name){
-  Object.assign(st, parseGraph(text)); st.name = name || 'graph'; st.fromThumb = false; st.hi = -1;
+  const g = parseGraph(text); clearInputErrors(); showExample(null);
+  Object.assign(st, g); st.name = name || 'graph'; st.fromThumb = false; st.hi = -1;
 }
 function setClique(list, name){ st.K = list; st.Kname = name || ''; st.hi = -1; }
 function defaultView(){
@@ -415,9 +458,22 @@ function defaultView(){
 }
 function refresh(relayout = true){ analyse(); if (relayout) layout(); setText(); draw(); }
 function fail(msg){ say('bad', msg); }
+// a graph that cannot be read: the error goes next to the input it came from, and the previous graph and clique are
+// cleared, so that no result of the previous graph stays on the page
+function inputError(where, msg){
+  for (const id of ['gErr', 'pErr']) { const el = $(id); el.hidden = id !== where; el.textContent = id === where ? msg : ''; }
+  Object.assign(st, {n: 0, eu: null, ev: null, deg: null, K: [], Kok: [], Kname: '', name: '', inst: null, example: false, fromThumb: false,
+    loaded: null, info: '', missing: [], bad: 0, cnt: null, fileVW: null, fileEW: null, wsrc: 'rule', hi: -1});
+  $('gal').value = ''; showExample(null);
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  setText(); draw();
+  say('bad', 'Graph not read: ' + msg + ' The previous graph and its result have been cleared.');
+}
+const clearInputErrors = () => { for (const id of ['gErr', 'pErr']) { $(id).hidden = true; $(id).textContent = ''; } };
 
 async function openInstance(name, p){
   const g = D.graphs.find(x => x.name === name); if (!g) return;
+  showExample(null);
   st.inst = g; st.prob = p; st.example = false; $('gal').value = name;
   const rec = g[p];
   setClique(rec && rec.clique ? rec.clique.slice() : [], rec && rec.clique ? `the ${PINFO[p].name} clique of the site` : '');
@@ -455,7 +511,7 @@ async function loadGraphFile(file){
     if (st.inst && base === st.inst.name) { st.loaded = st.inst.name; }
     else if (st.inst) { st.inst = null; st.info = ''; $('gal').value = ''; setClique([], ''); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     defaultView(); refresh();
-  } catch (e) { fail('Cannot read the file: ' + e.message); }
+  } catch (e) { inputError('gErr', `${file.name}: ${e.message}.`); }
 }
 $('fGraph').onchange = e => { if (e.target.files[0]) loadGraphFile(e.target.files[0]); };
 $('fSol').onchange = async e => { const f = e.target.files[0]; if (!f) return; setClique(parseClique(await f.text()), f.name); refresh(); };
@@ -463,17 +519,30 @@ $('bPaste').onclick = () => {
   try {
     if ($('tGraph').value.trim()) { setGraph($('tGraph').value, 'pasted graph'); st.inst = null; st.example = false; st.info = ''; $('gal').value = ''; defaultView(); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     setClique(parseClique($('tSol').value), $('tSol').value.trim() ? 'pasted clique' : ''); refresh();
-  } catch (e) { fail('Cannot read the pasted graph: ' + e.message); }
+  } catch (e) { inputError('pErr', `Pasted graph, ${e.message}.`); }
 };
 // the example of the home page, under problem p; the URL says so, so that the page can be reloaded or shared
 function loadExample(p){
   st.prob = p; st.inst = null; st.example = true; $('gal').value = '';
-  st.info = 'The example of the home page (FIG. 01 there): 7 vertices, 14 edges, explicit weights';
+  st.info = 'The example: 7 vertices, 14 edges, explicit weights';
   setGraph(exampleText(p), `example-${p}.clq`); st.loaded = null;
   setClique(EXAMPLE.cliques[p].slice(), `its optimal ${PINFO[p].name} clique`); st.view = 'graph';
   try { history.replaceState(null, '', `?example=fig01&problem=${p}`); } catch (e) {}
+  showExample(p);
   refresh();
 }
+// the drawing of the example, above the explorer: fixed positions, only the weights of the selected objective,
+// the optimal clique and its value underneath
+const EXOPT = {u: 'Optimal clique {1, 2, 3, 4}: value 4 (four vertices)', v: 'Optimal clique {2, 5, 7}: value 6 + 8 + 7 = 21', e: 'Optimal clique {1, 5, 6}: value 9 + 9 + 7 = 25'};
+function showExample(p){
+  const box = $('exBlock'); if (!box) return;
+  box.hidden = !p;
+  if (!p) return;
+  box.querySelector('.hx').dataset.p = p;
+  $('hxOpt').textContent = EXOPT[p];
+  document.querySelectorAll('#hxProb button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
+}
+document.querySelectorAll('#hxProb button').forEach(b => b.onclick = () => loadExample(b.dataset.p));
 $('bEx').onclick = () => loadExample(st.prob);
 $('bCopy').onclick = async () => {
   if (!st.K.length) return;
@@ -511,7 +580,7 @@ cv.addEventListener('pointermove', e => {
   if (!st.n || st.fromThumb) return;
   const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
   let txt = '';
-  const desc = v => `vertex ${v + 1}, degree ${fmt(st.deg[v])}` + (st.inK && st.inK[v] >= 0 ? ', in the clique' : st.cnt && st.Kok && st.Kok.length ? `, ${st.cnt[v]} of ${st.Kok.length} clique vertices adjacent` : '') + (st.prob === 'v' ? `, w = ${VW(v + 1)}` : '');
+  const desc = v => `vertex ${v + 1}, degree ${fmt(st.deg[v])}` + (st.inK && st.inK[v] >= 0 ? ', in the clique' : st.cnt && st.Kok && st.Kok.length ? `, ${st.cnt[v]} of ${st.Kok.length} clique vertices adjacent` : '') + (st.prob === 'v' ? `, w = ${fmt(VW(v + 1))}` : '');
   if (st.view === 'matrix' && st.mat) {
     const {ox, oy, S} = st.mat, a = Math.floor((mx - ox) / S * st.n), c = Math.floor((my - oy) / S * st.n);
     if (a >= 0 && c >= 0 && a < st.n && c < st.n) txt = `row: vertex ${st.order[c] + 1} · column: vertex ${st.order[a] + 1}`;
