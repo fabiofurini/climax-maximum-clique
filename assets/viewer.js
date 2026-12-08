@@ -5,6 +5,7 @@ const D = window.CLIMAX_DATA || {graphs: []}, T = window.CLIMAX_THUMBS || {};
 const $ = id => document.getElementById(id);
 const cv = $('cv'), fig = $('fig'), tip = $('tip');
 const RED = '#992d43', INK = '#222923', EDGE = '#9d9a8c', MUTE = '#686d65';
+let firstView = null;   // the view of the page opened without a graph, applied once the default graph is read
 const st = {n: 0, eu: null, ev: null, deg: null, name: '', inst: null, K: [], Ktext: '', Kname: '', prob: 'u', view: 'circle',
   edges: true, hi: -1, x: null, y: null, sample: null, missing: [], bad: 0, cnt: null, info: '', fromThumb: false, example: false};
 // The example "one graph, three objectives" (drawn above the explorer when it is open): explicit weights, a different optimal clique for each objective.
@@ -494,7 +495,9 @@ async function openInstance(name, p){
     if (st.inst !== g) return;
     say('wait', `Reading ${fmt(g.m)} edges`);
     await new Promise(r => setTimeout(r, 20));
-    setGraph(text, name + '.clq'); st.loaded = name; defaultView(); refresh();
+    setGraph(text, name + '.clq'); st.loaded = name; defaultView();
+    if (firstView) { st.view = firstView.view; st.edges = firstView.edges; $('vEdges').setAttribute('aria-pressed', st.edges); firstView = null; }
+    refresh();
   } catch (e) {
     st.thumbMsg = location.protocol === 'file:'
       ? `Opened from a file, this page cannot read ${g.file} by itself: load that file with the Graph button. Meanwhile the drawing is the sample of the gallery card.`
@@ -621,7 +624,8 @@ new ResizeObserver(() => draw()).observe(fig);
   }
   if (q.get('example')) loadExample(p);
   else if (inst && D.graphs.some(g => g.name === inst)) openInstance(inst, p);
-  else if (D.graphs.some(g => g.name === 'MANN_a9')) openInstance('MANN_a9', p);
+  // the page opened without a graph: johnson8-2-4, neighbourhood view, background edges hidden (the clique a red rhombus)
+  else if (D.graphs.some(g => g.name === 'johnson8-2-4')) { firstView = {view: 'nbr', edges: false}; openInstance('johnson8-2-4', p); }
   else { setText(); }
 })();
 }
