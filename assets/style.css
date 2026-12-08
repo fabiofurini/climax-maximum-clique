@@ -553,3 +553,10 @@ details.help>div{overflow-x:auto}
 .hero-art svg .k5-w rect,.hero-art svg .k5-c rect{fill:#faf8f4;stroke:#dcd9cf}
 .hero-art svg .k5-w text.k,.hero-art svg .k5-c text.k{fill:var(--red);font-weight:700}
 .hero-art svg .k5-w rect.k,.hero-art svg .k5-c rect.k{fill:var(--red-soft);stroke:#d9a9b3}
+/* FIG. 01: no black — the selected objective in the clique's red, light vertex outlines */
+.k5-switch button[aria-pressed=true]{background:var(--red-soft);color:var(--red);border-color:#d9a9b3}
+.k5-switch button{background:var(--paper);color:var(--muted)}
+.hero-art svg g.vtx.ov circle{stroke:#a9a69a}
+.hero-art svg g.vtx.ov text{fill:#55594f}
+.k5-result{margin-top:8px}
+.k5-result{margin-top:16px}.hero-art svg g.vtx.kv circle{stroke:#7d2236}
