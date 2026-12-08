@@ -499,3 +499,13 @@ details.help>div{overflow-x:auto}
 .bidir .bd-ld{fill:var(--blue)}
 .bidir .bd-s{font-family:var(--sans);font-size:12px;fill:var(--muted)}
 @media(max-width:900px){.sh-grid{grid-template-columns:1fr;gap:26px}}
+/* home: performance snapshot of the search schemes */
+.snap{margin-top:22px;border:1px solid var(--line);background:var(--paper);padding:18px 20px}
+.snap-h{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--red);margin:0 0 10px}
+.snap-t{width:100%;border-collapse:collapse;font-size:14.5px}
+.snap-t th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);padding:6px 4px}
+.snap-t td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.snap-t td:nth-child(2),.snap-t td:nth-child(3),.snap-t th:nth-child(2),.snap-t th:nth-child(3){text-align:right}
+.snap-t td:nth-child(3){font-family:var(--serif);font-size:18px;color:var(--red)}
+.snap-n{font-size:12.5px;line-height:1.6;color:var(--muted);margin:12px 0 0}
+.snap-n a{color:var(--red);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}

@@ -71,10 +71,18 @@
 <text class="bd-s" x="267.0" y="200" text-anchor="middle">shared incumbent · the search ends where the two threads meet</text>
 </svg>
       <figcaption>The root subproblems in the initial order, one per vertex.</figcaption>
-      <!-- Performance snapshot, once the results are validated: three rows (Single thread; Bidirectional, 2 threads;
-           Parallel, the actual number of threads), each with the instances solved to optimality within the limit, and the
-           speed-up against CliMax on one thread on the instances solved by all three modes; one line with the benchmark,
-           the machine and the time limit; a link to the full results. -->
+      <div class="snap">
+        <p class="snap-h">Performance snapshot · CliMax-v</p>
+        <table class="snap-t">
+          <thead><tr><th>Mode</th><th>Proved optimal</th><th>Speed-up</th></tr></thead>
+          <tbody>
+            <tr><td>Single thread</td><td>263 / 295</td><td>1×</td></tr>
+            <tr><td>Bidirectional (2 threads)</td><td>265 / 295</td><td>2.1×</td></tr>
+            <tr><td>Parallel (24 threads)</td><td>269 / 295</td><td>12.3×</td></tr>
+          </tbody>
+        </table>
+        <p class="snap-n">Vertex-weighted benchmark of 295 graphs (80 DIMACS, 190 random, 25 BHOSLIB), 7,200 s per run, one Linux server, every run from the same initial bound. Speed-up: geometric mean of the time ratios against one thread on the 120 graphs proved by all three modes in at least 1 s on one thread. Campaign of 29 November to 1 December 2026, before release 2.1.0; to be updated with the final campaign. <a href="paper.html">Full results →</a></p>
+      </div>
     </figure>
   </div>
 </section>
