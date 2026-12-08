@@ -549,3 +549,7 @@ details.help>div{overflow-x:auto}
 .hero-art svg[data-p=u] .k5-hit{display:none}
 .k5-result{font-family:var(--serif);font-size:20px;color:var(--red);text-align:center;margin:4px 0 14px}
 .hero-art .orbit{padding-bottom:4px}
+.hero-art svg .k5-w text,.hero-art svg .k5-c text{fill:#8b897d;font-weight:500}
+.hero-art svg .k5-w rect,.hero-art svg .k5-c rect{fill:#faf8f4;stroke:#dcd9cf}
+.hero-art svg .k5-w text.k,.hero-art svg .k5-c text.k{fill:var(--red);font-weight:700}
+.hero-art svg .k5-w rect.k,.hero-art svg .k5-c rect.k{fill:var(--red-soft);stroke:#d9a9b3}
