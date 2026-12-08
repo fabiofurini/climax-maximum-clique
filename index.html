@@ -53,27 +53,13 @@
   </div>
 </div>
 
-<section class="wrap section branch-rule" id="branching">
-  <div class="br-grid">
-    <div class="br-text">
-      <p class="eyebrow">01 / The branching rule</p>
-      <h2>How CliMax decides <em>where</em> to branch</h2>
-      <p>At each search node, CliMax uses a bound to separate candidates into two sets. The vertices in the pruned set cannot improve the incumbent on their own. Every improving extension must therefore include a vertex from the branching set. The same branching rule applies to all three objectives, each with its own bound.</p>
-    </div>
-    <figure class="br-card" aria-label="A search node of the CliMax-e example">
-      <p class="br-label">A node of the CliMax-e example</p>
-      <dl class="br-rows">
-        <div><dt>Current clique</dt><dd>{2}</dd></div>
-        <div><dt>Incumbent value</dt><dd>23</dd></div>
-        <div><dt>Pruned set</dt><dd class="br-p">{1, 5}</dd></div>
-        <div><dt>Branching set</dt><dd class="br-b">{3}</dd></div>
-      </dl>
-      <p class="br-cmp"><span class="br-big">24</span><span class="br-gt">&gt;</span><span class="br-big br-inc">23</span></p>
-      <p class="br-cmp-lab"><span>bound for vertex 3</span><span>incumbent</span></p>
-      <figcaption>The bound for vertex 3 is 24. Since 24 &gt; 23, this branch stays open. Vertices 1 and 5 stay candidates inside it: the pruned set is not discarded, it only cannot improve on its own.</figcaption>
-    </figure>
+<section class="wrap section adds" id="adds">
+  <div class="adds-inner">
+    <p class="eyebrow">01 / The contribution</p>
+    <h2>What CliMax <em>adds</em></h2>
+    <p>CliMax separates the search from the bound in exact maximum clique algorithms. Unweighted, vertex-weighted, and edge-weighted problems share the same branching framework, with a bound tailored to each objective. The paper shows how to extend the colouring and MaxSAT ideas of <a href="https://doi.org/10.1016/j.ejor.2022.10.028" target="_blank" rel="noopener">CliSAT</a> to weighted objectives, including weights on edges.</p>
+    <div class="hero-actions"><a class="button secondary" href="method.html">Explore the method <span>→</span></a><a class="text-link" href="viewer.html?example=fig01&amp;problem=u">Compare the three objectives <span>→</span></a></div>
   </div>
-  <p class="br-foot">CliMax builds on the colouring and MaxSAT reasoning of <a href="https://doi.org/10.1016/j.ejor.2022.10.028" target="_blank" rel="noopener">CliSAT (EJOR, 2023)</a> and extends the framework to vertex and edge weights. <a class="br-more" href="method.html">See the method and worked examples <span>→</span></a></p>
 </section>
 
 <section class="alt">
