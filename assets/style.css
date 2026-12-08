@@ -525,11 +525,16 @@ details.help>div{overflow-x:auto}
 .hero-parts strong{color:var(--ink);font-weight:600}
 .hero-parts+.hero-actions{margin-top:28px}
 .snap-lead{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:0 0 14px}
-/* FIG. 01 under the three objectives */
-.k5-switch{display:flex;margin-bottom:10px}
-.k5-switch button{padding:7px 12px;font-size:13.5px}
+/* FIG. 01 under the three objectives: light labels, the optimal clique in red */
+.k5-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.k5-switch{display:flex}
+.k5-switch button{padding:7px 12px;font-size:13px}
+.k5-size{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .hero-art svg .k5-w,.hero-art svg .k5-c{display:none}
 .hero-art svg[data-p=v] .k5-w,.hero-art svg[data-p=e] .k5-c{display:inline}
-.hero-art svg .k5-w rect,.hero-art svg .k5-c rect{fill:#faf8f4}
-.hero-art svg .k5-w text,.hero-art svg .k5-c text{font-family:var(--sans);font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle}
-.hero-art svg .k5-w text.k,.hero-art svg .k5-c text.k{fill:var(--red)}
+.hero-art svg .k5-w rect,.hero-art svg .k5-c rect{fill:#faf8f4;opacity:.92}
+.hero-art svg .k5-c text{font-family:var(--sans);font-size:11.5px;font-weight:500;fill:#8b897d;text-anchor:middle}
+.hero-art svg .k5-w text{font-family:var(--sans);font-size:12.5px;font-weight:600;fill:var(--blue);text-anchor:middle}
+.hero-art svg .k5-w text.k,.hero-art svg .k5-c text.k{fill:var(--red);font-weight:700}
+.hero-art svg line{transition:stroke .35s,stroke-width .35s}
+.hero-art svg circle{transition:fill .35s,r .35s}
