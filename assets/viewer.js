@@ -621,7 +621,7 @@ new ResizeObserver(() => draw()).observe(fig);
   }
   if (q.get('example')) loadExample(p);
   else if (inst && D.graphs.some(g => g.name === inst)) openInstance(inst, p);
-  else if (D.graphs.some(g => g.name === 'brock200_2')) openInstance('brock200_2', p);
+  else if (D.graphs.some(g => g.name === 'MANN_a9')) openInstance('MANN_a9', p);
   else { setText(); }
 })();
 }
