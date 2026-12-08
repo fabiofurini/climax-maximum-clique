@@ -67,16 +67,16 @@
     <figcaption>Two threads start from opposite ends and share the incumbent. <a href="method.html#schemes">Explore the search schemes →</a></figcaption>
   </figure>
   <div class="snap">
-    <p class="snap-h">Preliminary parallel performance</p>
+    <p class="snap-h">Preliminary results · search schemes</p>
     <div class="snap-scroll"><table class="snap-t snap-4">
       <thead><tr><th>Problem</th><th>Graphs</th><th>1 thread</th><th>2 threads, bidirectional</th><th>Parallel</th></tr></thead>
       <tbody>
         <tr><td data-l="Problem">Unweighted (CliMax-u)</td><td data-l="Graphs"><span class="v">245</span></td><td data-l="1 thread"><span class="v"><b>233</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>234</b> proved · <em>2.1×</em></span></td><td data-l="Parallel"><span class="v"><b>236</b> proved · <em>12.5×</em> <small>16 threads</small></span></td></tr>
         <tr><td data-l="Problem">Vertex-weighted (CliMax-v)</td><td data-l="Graphs"><span class="v">295</span></td><td data-l="1 thread"><span class="v"><b>263</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>265</b> proved · <em>2.1×</em></span></td><td data-l="Parallel"><span class="v"><b>269</b> proved · <em>12.3×</em> <small>24 threads</small></span></td></tr>
-        <tr><td data-l="Problem">Edge-weighted (CliMax-e)</td><td data-l="Graphs"><span class="v">7</span></td><td data-l="1 thread"><span class="v">—</span></td><td data-l="2 threads, bidirectional"><span class="v">—</span></td><td data-l="Parallel"><span class="v"><em>6.3×</em> <small>8 threads</small></span></td></tr>
+        <tr><td data-l="Problem">Edge-weighted (CliMax-e)</td><td data-l="Graphs"><span class="v">290</span></td><td data-l="1 thread"><span class="v"><b>245</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>245</b> proved · <em>1.8×</em></span></td><td data-l="Parallel"><span class="v"><em>6.3×</em> <small>8 threads, 7 DIMACS graphs</small></span></td></tr>
       </tbody>
     </table></div>
-    <p class="snap-n">Proved: optimum proved within 7,200 s. Speedup: geometric mean of the paired wall-clock ratios against one thread, on the graphs proved by all three modes in at least 1 s on one thread (115 for CliMax-u, 120 for CliMax-v). CliMax-u: 80 DIMACS, 140 random and 25 BHOSLIB graphs on one workstation (15 to 18 November 2026); CliMax-v: 80 DIMACS, 190 random and 25 BHOSLIB graphs on one server (29 November to 1 December 2026), from the same initial bound; CliMax-e: selected DIMACS graphs, one run per graph and thread count (3 December 2026). Builds before release 2.1.0; the final campaign will give 1, 2 and 24 threads for the three problems on one machine.</p>
+    <p class="snap-n">Proved: optimum proved within 7,200 s. Speedup: geometric mean of the paired wall-clock ratios against one thread, on the graphs proved by every mode compared in at least 1 s on one thread (115 for CliMax-u, 120 for CliMax-v, 180 for CliMax-e). CliMax-u: 80 DIMACS, 140 random and 25 BHOSLIB graphs on one workstation (15 to 18 November 2026). CliMax-v: 80 DIMACS, 190 random and 25 BHOSLIB graphs on one server (29 November to 1 December 2026), from the same initial bound. CliMax-e: 80 DIMACS, 190 random and 20 BHOSLIB graphs on the same server (10 to 12 October 2026), one thread downward; its parallel figure is from selected DIMACS graphs, one run per graph and thread count (3 December 2026). Builds before release 2.1.0; the final campaign will give 1, 2 and 24 threads for the three problems on one machine.</p>
     <p class="snap-n snap-n2">All three solvers proved optimality on 48 of 48 DIMACS instances in both bidirectional and 8-thread parallel mode. <a href="paper.html#protocol">Experimental protocol →</a></p>
   </div>
 </section>
