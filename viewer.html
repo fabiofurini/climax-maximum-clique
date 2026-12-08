@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Viewer — CliMax</title>
+<title>Viewer — CliMax: Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="Draw a graph with its maximum clique, list the vertices of the clique with their weights, and check every pair in the browser.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,14 +12,14 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique solvers</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="method.html">Method</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html" aria-current="page">Viewer</a>
       <a href="instances.html">Instances</a>
-      <a class="nav-box" href="paper.html">Paper and code<span>→</span></a>
+      <a class="nav-box" href="paper.html">Paper, code, and reproducibility<span>→</span></a>
     </nav>
   </div>
 </header>
@@ -29,6 +29,13 @@
   <p class="eyebrow">Viewer</p>
   <h1>Check a clique, <em>pair by pair.</em></h1>
   <p class="lead">Choose a benchmark graph and a problem, or load your own graph and clique. The graph is read and checked in your browser; nothing is uploaded.</p>
+  <ul class="status-legend" style="margin:26px 0 0" aria-label="What the marks mean">
+    <li><span class="st checked">checked</span> feasibility and value, checked here in your browser</li>
+    <li><span class="st optimal">optimal</span> optimality proved by CliMax</li>
+    <li><span class="st best">best found</span> not proved</li>
+    <li><span class="st known">ref</span> reference value from the literature or an earlier proof</li>
+    <li><span class="st open">not yet on the site</span> no result yet</li>
+  </ul>
 </section>
 <div class="wrap">
   <div class="explorer">
@@ -69,24 +76,26 @@
       <p>Graph: DIMACS format, <code>p edge n m</code> then one line <code>e u v</code> per edge, vertices numbered from 1; plain or compressed with gzip (<code>.clq.gz</code>, decompressed in the browser). Clique: the vertex numbers, from 1, separated by spaces, commas or new lines; a line <code>clique: v1 v2 ...</code> as CliMax prints it with <code>--print-clique</code> also works. Files dropped on the drawing are recognised by their content.</p>
       <p>Weights: U counts the vertices; V adds the vertex weights; E adds the edge weights, and the vertex weights if the file has any. A file can carry its own weights, as CliMax reads them: lines <code>n i w</code> for vertex weights (as in <code>.wclq</code> files) and lines <code>e i j c</code> for edge weights (as in <code>.ewclq</code> files); the viewer then offers <em>from the file</em> next to <em>benchmark convention</em>. The benchmark convention is the one of the literature for these graphs: w(i) = (i mod 200) + 1, c(i, j) = ((i + j) mod 200) + 1, with vertex weights zero for E.</p>
       <p>Views: <em>Graph</em> lays out the whole graph with a force-directed method (up to 1,000 vertices); <em>Circle</em> puts every vertex on a circle, with the clique spread out as a regular polygon; <em>Neighbourhood</em> draws the clique and the vertices with the most neighbours in it, closer to the clique the more neighbours they have; <em>Matrix</em> is the adjacency matrix with the clique first, so that the clique is the full square in the corner.</p>
-      <p><button class="button secondary" type="button" id="bCopy">Copy clique</button> <button class="button secondary" type="button" id="bEx">Example: the graph of FIG. 01</button></p>
+      <p><button class="button secondary" type="button" id="bCopy">Copy clique</button> <button class="button secondary" type="button" id="bEx">Example: the graph of the home page</button></p>
       <p>Paste text instead of loading files:</p>
       <p><textarea id="tGraph" aria-label="Graph in DIMACS format" rows="6" style="width:100%;font-family:var(--mono)" placeholder="p edge 4 5&#10;e 1 2&#10;e 1 3&#10;e 2 3&#10;e 3 4&#10;e 2 4"></textarea></p>
       <p><textarea id="tSol" aria-label="Clique" rows="2" style="width:100%;font-family:var(--mono)" placeholder="2 3 4"></textarea></p>
       <p><button class="button secondary" type="button" id="bPaste">Show pasted graph and clique</button></p>
-      <p>Links: <code>viewer.html?instance=NAME&amp;problem=u</code> (or <code>v</code>, <code>e</code>) opens a benchmark graph with its clique for that problem; <code>viewer.html?graph=URL&amp;clique=v1,v2,...&amp;problem=e</code> opens a graph file served by the same site and checks the clique given in the link.</p>
+      <p>Links: <code>viewer.html?instance=NAME&amp;problem=u</code> (or <code>v</code>, <code>e</code>) opens a benchmark graph with its clique for that problem; <code>viewer.html?graph=URL&amp;clique=v1,v2,...&amp;problem=e</code> opens a graph file served by the same site and checks the clique given in the link; <code>viewer.html?example=fig01&amp;problem=v</code> opens the example of the home page.</p>
+      <p>Graph files: the DIMACS and BHOSLIB graphs and the random graph er-n150-p90-s01 are served by this site and load by themselves (when the page is opened from a web server, not from a local file). The other random graphs need a local copy, regenerated with the generator given on the <a href="instances.html#random" style="text-decoration:underline">Instances</a> page and loaded with the Graph button.</p>
     </div>
   </details>
 </div>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>CliMax, an exact solver suite for maximum clique problems, by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+    <p>CliMax: three exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
+    <p>Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo">available with the paper</span>. Code, release 2.1.0: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>. <a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a>.</p>
   </div>
 </footer>
 <script src="data/links.js"></script>
 <script src="data/site-data.js"></script>
+<script src="data/local-files.js"></script>
 <script src="data/thumbs.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/viewer.js"></script>

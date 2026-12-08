@@ -13,9 +13,18 @@
   const og = document.createElement('optgroup'); og.label = 'Random G(n, p)'; fam.appendChild(og);
   add(og, 'random', `All random (${D.families.random || 0})`);
   for (const n of [...new Set(D.cells.map(c => c.n))]) add(og, 'random:' + n, `n = ${fmt(n)} (${D.graphs.filter(g => g.family === 'random' && g.n === n).length})`);
-  if (qs.get('family')) fam.value = qs.get('family');
+  // every filter is kept in the URL: problem, family, density, status and the search text
+  const pick = (el, v) => { if (v && [...el.options].some(o => o.value === v)) el.value = v; };
+  pick(fam, qs.get('family')); pick(den, qs.get('density')); pick(stat, qs.get('status'));
+  if (qs.get('q')) q.value = qs.get('q');
 
   const valText = (g, p) => { const s = g[p]; return s && s.value != null ? fmt(s.value) : '—'; };
+  // the reference value, shown when the clique of the site is not proved optimal (or is missing)
+  const refText = (g, p) => {
+    const s = g[p]; if (!s || !s.known || s.status === 'optimal') return '';
+    const what = s.known.status === 'optimum' ? 'known optimum' : 'best known value';
+    return `<span class="ref" title="Reference value (${what}): ${fmt(s.known.value)}">ref ${fmt(s.known.value)}${s.known.status === 'optimum' ? '' : '*'}</span>`;
+  };
   // graphs with a clique on the site first, within each family
   const FO = {dimacs: 0, bhoslib: 1, random: 2}, has = g => PROBLEMS.some(p => g[p] && g[p].clique) ? 0 : 1;
   const order = D.graphs.map((g, i) => [g, i]).sort((a, b) => FO[a[0].family] - FO[b[0].family] || has(a[0]) - has(b[0]) || a[1] - b[1]).map(x => x[0]);
@@ -23,8 +32,8 @@
     const a = document.createElement('a'); a.className = 'card';
     a.dataset.name = g.name.toLowerCase();
     a.innerHTML = `<div class="card-top"><strong></strong><em>${FAMILY[g.family]}</em></div><canvas aria-hidden="true"></canvas>`
-      + `<div class="meta">${fmt(g.n)} vertices · ${fmt(g.m)} edges · density ${g.density.toFixed(2)}</div>`
-      + `<div class="vals">${PROBLEMS.map(p => `<b data-p="${p}">${PINFO[p].short}</b><span class="v" data-p="${p}">${valText(g, p)}</span>${g[p] ? statusBadge(g[p].status) : ''}`).join('')}</div>`;
+      + `<div class="meta">${fmt(g.n)} vertices · ${fmt(g.m)} edges · density ${g.density.toFixed(2)}${g.served ? '' : ' · local copy needed to check'}</div>`
+      + `<div class="vals">${PROBLEMS.map(p => `<b data-p="${p}">${PINFO[p].short}</b><span class="v" data-p="${p}">${valText(g, p)} ${refText(g, p)}</span>${g[p] ? statusBadge(g[p].status) : ''}`).join('')}</div>`;
     a.querySelector('strong').textContent = g.name;
     a._g = g; grid.appendChild(a); return a;
   });
@@ -43,15 +52,24 @@
       const on = famOk && g.density >= d0 && g.density < d1 && (!s || st === s) && (!t || c.dataset.name.includes(t));
       c.hidden = !on; k += on;
       c.href = `viewer.html?instance=${encodeURIComponent(g.name)}&problem=${prob}`;
-      c.setAttribute('aria-label', `${g.name}: ${g.n} vertices; ${PINFO[prob].name} value ${valText(g, prob)}, ${STATUS[st]}. Open in the viewer`);
+      const kn = g[prob] && g[prob].known && st !== 'optimal' ? `; reference value ${fmt(g[prob].known.value)}` : '';
+      c.setAttribute('aria-label', `${g.name}: ${g.n} vertices; ${PINFO[prob].name} value ${valText(g, prob)}, ${STATUS[st]}${kn}. Open in the viewer`);
       c.querySelectorAll('[data-p]').forEach(el => el.classList.toggle('sel', el.dataset.p === prob));
     }
     count.textContent = `${fmt(k)} of ${fmt(cards.length)} graphs`;
     document.querySelectorAll('#prob button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === prob));
     cards.forEach(c => { if (!c.hidden && drawn.has(c) && drawn.get(c) !== prob) paint(c); });
     const P = D.problems[prob];
-    $('gnote').textContent = `${PINFO[prob].name} (${PINFO[prob].solver}): ${fmt(P.cliques)} cliques on the site, ${fmt(P.optimal)} proved optimal, ${fmt(P.best)} best found and not proved, ${fmt(P.open)} graphs not yet on the site. The cards draw at most ${48} vertices besides the cliques and a sample of their edges.`;
-    try { const u = new URLSearchParams(); if (prob !== 'u') u.set('problem', prob); if (f) u.set('family', f); history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : '')); } catch (e) {}
+    $('gnote').textContent = `${PINFO[prob].name} (${PINFO[prob].solver}): ${fmt(P.cliques)} cliques on the site, ${fmt(P.optimal)} proved optimal, ${fmt(P.best)} best found and not proved, ${fmt(P.open)} graphs not yet on the site. "ref": the reference value, shown when the clique is not proved optimal (* best known value, optimality not proved). The cards draw at most ${48} vertices besides the cliques and a sample of their edges.`;
+    try {
+      const u = new URLSearchParams();
+      if (prob !== 'u') u.set('problem', prob);
+      if (f) u.set('family', f);
+      if (d) u.set('density', d);
+      if (s) u.set('status', s);
+      if (t) u.set('q', q.value.trim());
+      history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : ''));
+    } catch (e) {}
   };
   document.querySelectorAll('#prob button').forEach(b => b.onclick = () => { prob = b.dataset.p; apply(); });
   fam.onchange = den.onchange = stat.onchange = apply; q.oninput = apply; apply();

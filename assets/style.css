@@ -305,3 +305,76 @@ a.author:hover{color:var(--red);text-decoration-color:var(--red)}
 .strip-inner>div{gap:12px}
 .strip-inner div span{max-width:165px}
 [hidden]{display:none!important}
+
+/* ---- Revision of December 2026: three solvers, method sections, reproducibility ---- */
+.hero h1.hero-title{font-size:clamp(40px,4.4vw,62px)}
+.hero-sub{font-family:var(--serif);font-size:21px;line-height:1.5;color:var(--ink);max-width:540px;margin:22px 0 0}
+.solvers{list-style:none;padding:0;margin:24px 0 28px;display:grid;gap:8px;max-width:520px}
+.solvers li{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--muted);line-height:1.5}
+.solvers img{width:30px;height:30px;flex-shrink:0}
+.solvers strong{color:var(--ink);font-weight:600}
+.hero-actions .button.secondary{min-height:46px}
+.hx-switch{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:10px}
+.hx-switch .seg button{padding:8px 11px}
+.hx{width:100%;height:auto;max-width:440px;margin:0 auto;overflow:visible}
+.hx-e{stroke:#c3bfb1;stroke-width:1.5}
+.hx-c rect{fill:var(--bg)}
+.hx-c text{font-family:var(--sans);font-size:11px;fill:#8d8a7d;text-anchor:middle}
+.hx-v circle{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}
+.hx-v text{font-family:var(--sans);font-size:13px;font-weight:600;text-anchor:middle;fill:var(--ink)}
+.hx-v text.hx-w{font-size:11px;font-weight:500;fill:#8d8a7d}
+.hx[data-p=v] .hx-w{fill:var(--blue);font-weight:700;font-size:12px}
+.hx[data-p=e] .hx-c text{fill:var(--blue);font-weight:700;font-size:12px}
+.hx[data-p=u] .hx-e.ku,.hx[data-p=v] .hx-e.kv,.hx[data-p=e] .hx-e.ke{stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.hx[data-p=u] .hx-v.ku circle,.hx[data-p=v] .hx-v.kv circle,.hx[data-p=e] .hx-v.ke circle{fill:var(--red)}
+.hx[data-p=u] .hx-v.ku text:not(.hx-w),.hx[data-p=v] .hx-v.kv text:not(.hx-w),.hx[data-p=e] .hx-v.ke text:not(.hx-w){fill:#fff}
+.hx[data-p=e] .hx-c.ke text{fill:var(--red)}
+.hx-vals{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;font-size:13px;color:var(--muted);margin:0;flex:1 1 260px}
+.hx-vals b{font-family:var(--mono);font-weight:400;font-size:11px}
+.hx-vals .num{font-family:var(--serif);font-size:17px;color:var(--ink);text-align:right}
+.hx-vals .on,.hx-vals .on .num{color:var(--red)}
+.bench-ex{border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:18px 22px;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;font-size:14px;color:var(--muted)}
+.bench-ex strong{font-family:var(--serif);font-size:19px;font-weight:400;color:var(--ink)}
+.bench-ex a{text-decoration:underline;text-underline-offset:3px;color:var(--red)}
+.status-legend{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;color:var(--muted)}
+.status-legend li{display:flex;align-items:center;gap:8px}
+.st.checked{background:#e8eef4;color:var(--blue)}
+.st.known{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #cfcbbf}
+.card .ref{font-size:11px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+.known dl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;margin:0}
+.known dt{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.known dt:first-child{margin-top:0}
+.known dd{margin:0;color:var(--ink)}
+.known dd .muted{color:var(--muted)}
+.method-solver{border-top:1px solid var(--line);padding-top:8px}
+.prose h3.sub{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin:30px 0 10px}
+.prose .formula-line{font-family:var(--serif);font-size:19px;color:var(--ink);margin:0 0 1.2em}
+.prose .ref-sec{font-size:13px;color:var(--muted)}
+.solver-head{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.solver-head img{width:52px;height:52px}
+.solver-head h2{margin:0!important}
+.prose .cite-block,.cite-block{border-left:2px solid var(--red);padding:4px 0 4px 20px;margin:18px 0 8px;font-family:var(--serif);font-size:21px;line-height:1.6;color:var(--ink);max-width:860px}
+.cite-block em{font-style:italic}
+.repro{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 0}
+.repro th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:500;text-align:left;padding:10px 12px;border-bottom:1px solid #d2cec3}
+.repro td{padding:12px;border-bottom:1px solid #e3dfd5;vertical-align:top;line-height:1.6;color:#3d433d}
+.repro td:first-child{font-family:var(--serif);font-size:18px;color:var(--ink);white-space:nowrap}
+.repro td:last-child{white-space:nowrap}
+.pending-link{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#efede5;color:var(--muted);line-height:1.6}
+a.live-link{text-decoration:underline;text-underline-offset:3px;color:var(--red)}
+.site-footer .pending-link,.project .pending-link{font-size:10px}
+.datanums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:26px 0 8px}
+.datanums div{border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:16px 18px}
+.datanums strong{display:block;font-family:var(--serif);font-size:34px;font-weight:400;letter-spacing:-.04em;line-height:1.15}
+.datanums span{font-size:13px;color:var(--muted);line-height:1.55;display:block;margin-top:4px}
+pre.code{white-space:pre-wrap;word-break:break-word}
+@media(max-width:1100px){.datanums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hero-sub{font-size:19px}.repro td:first-child,.repro td:last-child{white-space:normal}.repro td{padding:10px 6px}.repro th{padding:8px 6px}.prose .cite-block{font-size:18px}.datanums strong{font-size:28px}.datanums{gap:10px}}
+.table-scroll{overflow-x:auto;margin:0 0 1.4em}
+.table-scroll table.data{margin:0}
+@media(max-width:360px){.cards{grid-template-columns:1fr}}
+.hero-sub+.hero-lead{margin-top:16px}
+.hx{max-width:400px}
+.hero-lead+.hero-actions{margin-top:26px}
+.hero-actions+.solvers{margin:30px 0 0}
+.hero-art .after a{text-decoration:underline;text-underline-offset:3px;color:var(--red)}

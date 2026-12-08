@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Paper and code — CliMax</title>
-<meta name="description" content="The authors of CliMax, the paper and the code.">
+<title>Paper, code, and reproducibility — CliMax: Exact Solvers for Maximum Clique Problems</title>
+<meta name="description" content="The paper that presents CliMax and how to cite it, the code (release 2.1.0, tag v2.1.0) that runs its experiments, the instances, the raw results, the protocol and the commands that regenerate the tables.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -12,36 +12,113 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique solvers</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="method.html">Method</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html">Viewer</a>
       <a href="instances.html">Instances</a>
-      <a class="nav-box" href="paper.html" aria-current="page">Paper and code<span>→</span></a>
+      <a class="nav-box" href="paper.html" aria-current="page">Paper, code, and reproducibility<span>→</span></a>
     </nav>
   </div>
 </header>
 <main id="main">
 <section class="wrap page-head">
   <a class="back" href="index.html">← Home</a>
-  <p class="eyebrow">Paper and code</p>
-  <h1>The people behind <em>CliMax.</em></h1>
-  <p class="lead">CliMax is a suite of exact branch-and-bound solvers for maximum clique problems, one per problem: CliMax-u without weights, CliMax-v with vertex weights, CliMax-e with edge weights.</p>
+  <p class="eyebrow">Paper, code, and reproducibility</p>
+  <h1>Paper, code, and <em>reproducibility.</em></h1>
+  <p class="lead">The paper presents three exact solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), built on one branch-and-bound framework. This page gives the reference to cite, then the material that reproduces its experiments. Each link becomes active when the material is public; until then it reads <span class="pending-link">available with the paper</span>.</p>
+  <nav class="toc" aria-label="On this page"><a href="#cite">How to cite</a><a href="#material">Material</a><a href="#data">Data online now</a><a href="#protocol">Protocol</a><a href="#commands">Commands</a><a href="#authors">Authors</a></nav>
 </section>
-<section class="wrap section">
+
+<section class="wrap section prose" id="cite" style="padding-top:56px;max-width:none">
+  <p class="eyebrow">How to cite</p>
+  <h2 style="margin-top:0">The paper.</h2>
+  <p class="cite-block">S. Coniglio, F. Furini, J. Laserna and P. San Segundo. <em>CliMax: Three Clique Problems, One Modern Exact Solver.</em> Manuscript, 2026.</p>
+  <p>Published version: <span data-link="paper" data-link-text="journal page and DOI">available with the paper</span> · PDF: <span data-link="pdf" data-link-text="PDF of the paper">available with the paper</span></p>
+  <pre class="cite" id="bib">@unpublished{coniglio2026climax,
+  author = {Coniglio, Stefano and Furini, Fabio and Laserna, Javier and San Segundo, Pablo},
+  title  = {{CliMax}: Three Clique Problems, One Modern Exact Solver},
+  note   = {Manuscript},
+  year   = {2026}
+}</pre>
+  <p class="copy"><button class="button secondary" type="button" id="bCite">Copy BibTeX</button></p>
+  <p class="small muted">The software itself, release 2.1.0, can also be cited: <em>CliMax: an exact solver suite for maximum clique problems</em>, version 2.1.0, 8 December 2026, by the same authors (licence GPL-3.0-or-later).</p>
+</section>
+
+<section class="alt">
+<div class="wrap section" id="material">
+  <p class="eyebrow">Material</p>
+  <h2 style="margin-top:0;margin-bottom:26px">What reproduces the experiments.</h2>
+  <table class="repro">
+    <thead><tr><th>Material</th><th>What it is</th><th>Link</th></tr></thead>
+    <tbody>
+      <tr><td>Paper (PDF)</td><td>The manuscript with its electronic companion: the framework (Sections 4 and 5), the search schemes (Sections 6 and 7), the computational study (Section 9) and the results instance by instance (Section EC.9).</td><td><span data-link="pdf" data-link-text="PDF">available with the paper</span></td></tr>
+      <tr><td>Code: release 2.1.0</td><td>Tag <code>v2.1.0</code>, 8 December 2026: the release that runs the experiments of the paper. It is release 2.0.0 made faster, with identical search trees. Three executables, <code>climax-u</code>, <code>climax-v</code> and <code>climax-e</code>, in C++17.</td><td><span data-link="release" data-link-text="v2.1.0">available with the paper</span></td></tr>
+      <tr><td>Code: repository</td><td>The public repository of CliMax, with its build instructions and licence (GPL-3.0-or-later).</td><td><span data-link="code" data-link-text="repository">available with the paper</span></td></tr>
+      <tr><td>Instances</td><td>The 455 graphs of the benchmark. The DIMACS and BHOSLIB graphs are on this site; the 350 random graphs come with their generator, its command line and the SHA-256 of every file.</td><td><a class="live-link" href="instances.html">Instances</a><br><span data-link="instances" data-link-text="all 455 graphs">random graphs: available with the paper</span></td></tr>
+      <tr><td>Raw results</td><td>One row per run of the final campaign, CliMax and the other solvers: configuration, wall time, value, whether it was proved, the clique, and the fingerprint of binary and input.</td><td><span data-link="results" data-link-text="results">available with the paper</span></td></tr>
+      <tr><td>Protocol</td><td>The protocol of the campaign, summarised <a href="#protocol" style="text-decoration:underline">below</a>, with the runner that applies it and checks every clique.</td><td><span data-link="protocol" data-link-text="protocol">available with the paper</span></td></tr>
+      <tr><td>Tables</td><td>The scripts that compute every table, figure and number of the computational study from the raw results; the commands are <a href="#commands" style="text-decoration:underline">below</a>.</td><td><span data-link="tables" data-link-text="scripts">available with the paper</span></td></tr>
+    </tbody>
+  </table>
+</div>
+</section>
+
+<section class="wrap section prose" id="data" style="max-width:none">
+  <p class="eyebrow">Data online now</p>
+  <h2 style="margin-top:0">What this site already holds.</h2>
+  <div class="datanums">
+    <div><strong data-n="graphs">455</strong><span>graphs: <span data-n="dimacs">80</span> DIMACS, <span data-n="bhoslib">25</span> BHOSLIB and <span data-n="random">350</span> random</span></div>
+    <div><strong data-n="instances">1,365</strong><span>graph–problem pairs: every graph under the MCP, the MWCP and the EWMCP</span></div>
+    <div><strong data-n="cliques">840</strong><span>cliques available, with their vertices, each checkable in the browser</span></div>
+    <div><strong data-n="optimal">671</strong><span>proven optima: cliques whose optimality was proved by a CliMax run</span></div>
+  </div>
+  <p style="max-width:860px">The other <span data-n="best">169</span> cliques are the best found by a run that stopped before its proof, and <span data-n="open">525</span> graph–problem pairs have no clique on the site yet: they will come from the final campaign. Everything is in <a href="data/solutions.csv">solutions.csv</a> (one row per graph and problem: value, status, vertices of the clique, reference value) and in <a href="data/site-data.json">site-data.json</a>; the runs made for the site are in <a href="data/runs/climax_30s_2026_12_03.csv">data/runs</a>. The <a href="gallery.html">gallery</a> and the <a href="viewer.html">viewer</a> show them graph by graph.</p>
+</section>
+
+<section class="alt">
+<div class="wrap section prose" id="protocol">
+  <p class="eyebrow">Protocol</p>
+  <h2 style="margin-top:0">One campaign, one protocol.</h2>
+  <p>The tables of the paper come from one campaign on one Linux machine (Section 9.1 of the paper), with the same protocol for CliMax and for the other solvers of each problem:</p>
+  <ul>
+    <li>the 455 graphs of the benchmark, the same for the three problems, with the weights of the literature: w(i) = (i mod 200) + 1 for the MWCP and c(i, j) = ((i + j) mod 200) + 1 for the EWMCP;</li>
+    <li>one thread per run, each run on its own physical core;</li>
+    <li>a limit of 3,600 seconds of wall time for the whole process, reading the graph included;</li>
+    <li>CliMax in release 2.1.0, each solver with its default configuration; the other solvers as their authors ship them and, where they accept one, also from the known optimum as initial lower bound;</li>
+    <li>every reported value verified: a value counts only with a printed clique that is checked against the graph and recomputed under the problem's weights.</li>
+  </ul>
+</div>
+</section>
+
+<section class="wrap section prose" id="commands">
+  <p class="eyebrow">Commands</p>
+  <h2 style="margin-top:0">From the release to the tables.</h2>
+  <p>Build the three solvers from the release (a C++17 compiler and CMake 3.16 or newer):</p>
+  <pre class="code">cmake -S code -B build/release -DCMAKE_BUILD_TYPE=Release
+cmake --build build/release -j</pre>
+  <p>Solve one graph under each problem, with the weights of the benchmark, and print the clique:</p>
+  <pre class="code">climax-u brock200_2.clq --print-clique
+climax-v brock200_2.clq --weights vertex-dimacs --print-clique
+climax-e brock200_2.clq --weights dimacs --print-clique</pre>
+  <p>On brock200_2 they return a clique of 12 vertices, a clique of 9 vertices of weight 1,428, and a clique of 12 vertices of edge weight 6,542, each proved optimal. Other weights are read from the file: <code>--weights wclq</code> for CliMax-v (lines <code>n i w</code>) and <code>--weights explicit</code> for CliMax-e (lines <code>e i j c</code>, with optional vertex weights).</p>
+  <p>Regenerate the tables and the numbers of the computational study from the raw results, from the root of the repository:</p>
+  <pre class="code">python3 -I paper/analysis/final_tables.py     # tables and figures of the campaign
+python3 -I paper/analysis/aggregates.py       # every number quoted in the text</pre>
+  <p>The random graphs are regenerated with the generator released with the code; the command line is on the <a href="instances.html#random">Instances</a> page. These commands refer to the material released with the paper and become runnable when it is public.</p>
+</section>
+
+<section class="alt">
+<div class="wrap section" id="authors">
   <div class="project">
     <div>
-      <p class="eyebrow">Paper</p>
-      <h2><span data-link="paper">Under preparation</span>.</h2>
-      <p class="intro">The paper describing the method is under preparation. Its link will appear here.</p>
-      <p class="eyebrow" style="margin-top:46px">Code</p>
-      <h2><span data-link="code">Released with the paper</span>.</h2>
-      <p class="intro">The three solvers, in release 2.0.0, the version that runs the experiments of the paper, will be released together with the paper, with the 350 random graphs of the benchmark.</p>
+      <p class="eyebrow">Authors</p>
+      <h2>The people behind <em>CliMax.</em></h2>
+      <p class="intro">CliMax is developed by four authors from the University of Bergamo, Sapienza University of Rome and the Centre for Automation and Robotics (CAR), Universidad Politécnica de Madrid-CSIC.</p>
     </div>
     <div class="authors">
-      <p class="eyebrow">Authors</p>
       <ul>
         <li><a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">Stefano Coniglio</a><span class="aff">Department of Economics, University of Bergamo</span></li>
         <li><a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">Fabio Furini</a><span class="aff">Department of Computer, Control and Management Engineering, Sapienza University of Rome</span></li>
@@ -50,16 +127,24 @@
       </ul>
     </div>
   </div>
+</div>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>CliMax, an exact solver suite for maximum clique problems, by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+    <p>CliMax: three exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
+    <p>Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo">available with the paper</span>. Code, release 2.1.0: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>. <a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a>.</p>
   </div>
 </footer>
 <script src="data/links.js"></script>
 <script src="data/site-data.js"></script>
 <script src="assets/site.js"></script>
+<script>
+document.getElementById('bCite').onclick = async e => {
+  const b = e.currentTarget;
+  try { await navigator.clipboard.writeText(document.getElementById('bib').textContent); b.textContent = 'Copied'; } catch (err) { b.textContent = 'Copy refused'; }
+  setTimeout(() => b.textContent = 'Copy BibTeX', 1500);
+};
+</script>
 </body>
 </html>

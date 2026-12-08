@@ -6,7 +6,24 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), fig = $('fig'), tip = $('tip');
 const RED = '#992d43', INK = '#222923', EDGE = '#9d9a8c', MUTE = '#686d65';
 const st = {n: 0, eu: null, ev: null, deg: null, name: '', inst: null, K: [], Ktext: '', Kname: '', prob: 'u', view: 'circle',
-  edges: true, hi: -1, x: null, y: null, sample: null, missing: [], bad: 0, cnt: null, info: '', fromThumb: false};
+  edges: true, hi: -1, x: null, y: null, sample: null, missing: [], bad: 0, cnt: null, info: '', fromThumb: false, example: false};
+// The example of the home page (FIG. 01 there): explicit weights, a different optimal clique for each objective.
+// Checked by enumerating its 31 cliques, and by climax-u, climax-v --weights wclq and climax-e --weights explicit.
+const EXAMPLE = {
+  n: 7,
+  edges: [[1, 2, 1], [1, 3, 3], [1, 4, 2], [1, 5, 9], [1, 6, 9], [2, 3, 3], [2, 4, 5], [2, 5, 5], [2, 7, 6], [3, 4, 5], [3, 7, 4], [4, 6, 8], [5, 6, 7], [5, 7, 1]],
+  w: [2, 6, 1, 7, 8, 4, 7],
+  cliques: {u: [1, 2, 3, 4], v: [2, 5, 7], e: [1, 5, 6]},
+  values: {u: 4, v: 21, e: 25},
+  count: 31
+};
+// the file of the example for problem p, as the solver reads it: no weights for U, "n i w" lines for V, "e i j c" for E
+function exampleText(p){
+  const E = EXAMPLE, head = `c the example of the CliMax home page\np edge ${E.n} ${E.edges.length}\n`;
+  if (p === 'v') return head + E.w.map((w, i) => `n ${i + 1} ${w}`).join('\n') + '\n' + E.edges.map(([a, b]) => `e ${a} ${b}`).join('\n') + '\n';
+  if (p === 'e') return head + E.edges.map(([a, b, c]) => `e ${a} ${b} ${c}`).join('\n') + '\n';
+  return head + E.edges.map(([a, b]) => `e ${a} ${b}`).join('\n') + '\n';
+}
 
 // ---------- reading ----------
 function parseGraph(text){
@@ -323,7 +340,7 @@ function setText(){
   } else if (!st.n) say('wait', 'No graph loaded');
   else if (!st.K.length) say('wait', st.inst && rec && rec.status === 'open' ? 'No clique on the site for this graph and problem yet: the graph is drawn in grey.' : 'No clique loaded: the graph is drawn in grey.');
   else if (!st.missing.length && !st.bad) {
-    say('', `A clique: all ${fmt(pairs)} pairs of its ${fmt(k)} vertices are edges of the graph, checked in your browser. Value under ${PINFO[p].name}: ${fmt(val)}.` + (isRec ? (val === rec.value ? ' It is the value recorded for this graph.' : ` The recorded value is ${fmt(rec.value)}.`) : ''));
+    say('', `A clique: all ${fmt(pairs)} pairs of its ${fmt(k)} vertices are edges of the graph, checked in your browser. Value under ${PINFO[p].name}: ${fmt(val)}.` + (isRec ? (val === rec.value ? ' It is the value recorded on this site.' : ` The value recorded on this site is ${fmt(rec.value)}.`) : ''));
     if (isRec && val !== rec.value) $('verdict').className = 'status bad';
   } else {
     const parts = [];
@@ -333,14 +350,35 @@ function setText(){
   }
   $('names').textContent = st.info || [st.name, st.Kname].filter(Boolean).join(' with ');
   // what is known about this graph and problem
+  // What is known about this graph and problem, in four separate parts: the check made here, the proof made by the
+  // solver, the reference value, and nothing when there is no result.
   const kn = $('known');
+  const okHere = st.n && !st.fromThumb && st.K.length && !st.missing.length && !st.bad;
+  const checkLine = () => !st.K.length ? '<span class="muted">no clique to check</span>'
+    : st.fromThumb || !st.n ? '<span class="muted">not checked yet: the graph file is not loaded</span>'
+    : okHere ? `${statusBadge('checked')} a clique, value ${fmt(val)} under ${PINFO[p].name}, checked in your browser` + (fileW() ? ' with the weights of the file' : '')
+    : `<span style="color:var(--red)">not a clique of this graph</span>`;
   if (st.inst && rec) {
-    const bits = [];
-    if (rec.status === 'optimal') bits.push(`${statusBadge('optimal')} The clique on the site was proved optimal by ${PINFO[p].solver}: no clique of ${PINFO[p].name} value above ${fmt(rec.value)} exists in this graph.`);
-    else if (rec.status === 'best') bits.push(`${statusBadge('best')} The best clique ${PINFO[p].solver} found, value ${fmt(rec.value)}; the run stopped before it could prove that no better clique exists` + (rec.upper_bound ? `. It proved an upper bound of ${fmt(rec.upper_bound)}.` : '.'));
-    else bits.push(`${statusBadge('open')} No clique for this graph and problem on the site yet: it will come from the final campaign.`);
-    if (rec.known) bits.push(`<strong>${rec.known.status === 'optimum' ? 'Known optimum' : 'Best known value'}: ${fmt(rec.known.value)}</strong>. Source: ${rec.known.source}.`);
-    kn.innerHTML = bits.map(b => `<p style="margin:0 0 6px">${b}</p>`).join(''); kn.hidden = false;
+    const dl = [];
+    if (rec.status !== 'open') {
+      dl.push(['Clique on this site', `value ${fmt(rec.value)}, ${fmt(rec.clique.length)} vertices`]);
+      dl.push(['Feasibility and value', checkLine()]);
+      dl.push(['Optimality', rec.status === 'optimal'
+        ? `${statusBadge('optimal')} proved by ${PINFO[p].solver}: no clique of ${PINFO[p].name} value above ${fmt(rec.value)} exists in this graph`
+        : `${statusBadge('best')} not proved: the best clique ${PINFO[p].solver} found before its run stopped` + (rec.upper_bound ? `; the run proved the upper bound ${fmt(rec.upper_bound)}` : '')]);
+    } else {
+      dl.push(['Result', `${statusBadge('open')} no clique for this graph and problem on the site yet: it will come from the final campaign`]);
+    }
+    if (rec.known) {
+      const gap = rec.status === 'best' && rec.value != null && rec.known.value > rec.value ? ` · the clique on this site is ${fmt(rec.known.value - rec.value)} below it` : '';
+      dl.push(['Reference value', `${statusBadge('known')} <strong>${fmt(rec.known.value)}</strong>, ${rec.known.status === 'optimum' ? 'known optimum' : 'best known value, optimality not proved'}${gap}<br><span class="muted">Source: ${rec.known.source}.</span>`]);
+    } else dl.push(['Reference value', '<span class="muted">none known</span>']);
+    kn.innerHTML = '<dl>' + dl.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('') + '</dl>'; kn.hidden = false;
+  } else if (st.example && st.n) {
+    kn.innerHTML = '<dl>' + [['Feasibility and value', checkLine()],
+      ['Optimality', `${statusBadge('optimal')} the optimum of ${PINFO[p].name} on this graph, ${fmt(EXAMPLE.values[p])}: all ${EXAMPLE.count} cliques were enumerated, and ${PINFO[p].solver} returns the same clique`]]
+      .map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('') + '</dl>';
+    kn.hidden = false;
   } else kn.hidden = true;
   // the parts of the solution: the vertices of the clique
   const box = $('classes'); box.innerHTML = '';
@@ -380,7 +418,7 @@ function fail(msg){ say('bad', msg); }
 
 async function openInstance(name, p){
   const g = D.graphs.find(x => x.name === name); if (!g) return;
-  st.inst = g; st.prob = p; $('gal').value = name;
+  st.inst = g; st.prob = p; st.example = false; $('gal').value = name;
   const rec = g[p];
   setClique(rec && rec.clique ? rec.clique.slice() : [], rec && rec.clique ? `the ${PINFO[p].name} clique of the site` : '');
   st.info = `${name} · ${FAMILY[g.family]} · ${fmt(g.n)} vertices · ${fmt(g.m)} edges · density ${g.density.toFixed(3)}`;
@@ -388,7 +426,8 @@ async function openInstance(name, p){
   if (st.n && st.loaded === name) { refresh(); return; }
   st.n = 0; st.eu = null; st.loaded = null; st.thumb = T[name]; st.fromThumb = true;
   if (!g.served) {
-    st.thumbMsg = `This random graph is not served by the site (the ${fmt(D.families.random || 0)} random graphs take ${D.random_mb || '?'} MB compressed). Load your copy of ${name}.clq or ${name}.clq.gz with the Graph button to check the clique; see Instances for how to regenerate it. Meanwhile the drawing is the sample of its gallery card.`;
+    const local = D.graphs.filter(x => x.family === 'random' && x.served).map(x => x.name);
+    st.thumbMsg = `Local copy needed: this random graph is not served by the site (the ${fmt(D.families.random || 0)} random graphs take ${D.random_mb || '?'} MB compressed${local.length ? '; the site serves only ' + local.join(', ') : ''}). Load your copy of ${name}.clq or ${name}.clq.gz with the Graph button and the viewer checks the clique of the site on it; Instances gives the generator command and the SHA-256 of the file. Until then the clique is not checked, and the drawing is the sample of its gallery card.`;
     setText(); draw(); return;
   }
   setText(); draw();
@@ -411,7 +450,7 @@ async function loadGraphFile(file){
   try {
     say('wait', `Reading ${file.name}`);
     const text = await bytesToText(await file.arrayBuffer());
-    setGraph(text, file.name);
+    setGraph(text, file.name); st.example = false;
     const base = file.name.replace(/\.(clq|col|txt)(\.gz)?$/i, '').replace(/\.gz$/i, '');
     if (st.inst && base === st.inst.name) { st.loaded = st.inst.name; }
     else if (st.inst) { st.inst = null; st.info = ''; $('gal').value = ''; setClique([], ''); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
@@ -422,16 +461,20 @@ $('fGraph').onchange = e => { if (e.target.files[0]) loadGraphFile(e.target.file
 $('fSol').onchange = async e => { const f = e.target.files[0]; if (!f) return; setClique(parseClique(await f.text()), f.name); refresh(); };
 $('bPaste').onclick = () => {
   try {
-    if ($('tGraph').value.trim()) { setGraph($('tGraph').value, 'pasted graph'); st.inst = null; st.info = ''; $('gal').value = ''; defaultView(); }
+    if ($('tGraph').value.trim()) { setGraph($('tGraph').value, 'pasted graph'); st.inst = null; st.example = false; st.info = ''; $('gal').value = ''; defaultView(); try { history.replaceState(null, '', location.pathname); } catch (e) {} }
     setClique(parseClique($('tSol').value), $('tSol').value.trim() ? 'pasted clique' : ''); refresh();
   } catch (e) { fail('Cannot read the pasted graph: ' + e.message); }
 };
-$('bEx').onclick = () => {
-  const H = D.hero; if (!H) return; const E = H.edges;
-  st.inst = null; st.info = 'The graph of FIG. 01 on the home page'; $('gal').value = '';
-  setGraph(`p edge ${H.n} ${E.length}\n` + E.map(([a, b]) => `e ${a} ${b}`).join('\n'), 'fig01.clq');
-  setClique(H.clique.slice(), 'its K5'); st.view = 'graph'; refresh();
-};
+// the example of the home page, under problem p; the URL says so, so that the page can be reloaded or shared
+function loadExample(p){
+  st.prob = p; st.inst = null; st.example = true; $('gal').value = '';
+  st.info = 'The example of the home page (FIG. 01 there): 7 vertices, 14 edges, explicit weights';
+  setGraph(exampleText(p), `example-${p}.clq`); st.loaded = null;
+  setClique(EXAMPLE.cliques[p].slice(), `its optimal ${PINFO[p].name} clique`); st.view = 'graph';
+  try { history.replaceState(null, '', `?example=fig01&problem=${p}`); } catch (e) {}
+  refresh();
+}
+$('bEx').onclick = () => loadExample(st.prob);
 $('bCopy').onclick = async () => {
   if (!st.K.length) return;
   try { await navigator.clipboard.writeText(st.K.join(' ')); $('bCopy').textContent = 'Copied'; } catch { $('bCopy').textContent = 'Copy refused'; }
@@ -440,6 +483,7 @@ $('bCopy').onclick = async () => {
 document.querySelectorAll('#prob button').forEach(b => b.onclick = () => {
   const p = b.dataset.p;
   if (st.inst) openInstance(st.inst.name, p);
+  else if (st.example) loadExample(p);
   else { st.prob = p; refresh(false); }
 });
 const setView = v => { if (st.fromThumb) return; st.view = v; layout(); setText(); draw(); };
@@ -487,11 +531,11 @@ new ResizeObserver(() => draw()).observe(fig);
 (() => {
   const sel = $('gal');
   const groups = [['dimacs', 'DIMACS'], ['bhoslib', 'BHOSLIB']];
-  for (const n of [...new Set(D.graphs.filter(g => g.family === 'random').map(g => g.n))]) groups.push(['random:' + n, `Random, n = ${fmt(n)} (file not served)`]);
+  for (const n of [...new Set(D.graphs.filter(g => g.family === 'random').map(g => g.n))]) groups.push(['random:' + n, `Random, n = ${fmt(n)}`]);
   for (const [key, label] of groups) {
     const og = document.createElement('optgroup'); og.label = label;
     for (const g of D.graphs.filter(x => key.startsWith('random:') ? x.family === 'random' && x.n === +key.slice(7) : x.family === key)) {
-      const o = document.createElement('option'); o.value = g.name; o.textContent = `${g.name} (${fmt(g.n)} vertices)`; og.appendChild(o);
+      const o = document.createElement('option'); o.value = g.name; o.textContent = `${g.name} (${fmt(g.n)} vertices)` + (g.served ? '' : ' · local copy needed'); og.appendChild(o);
     }
     sel.appendChild(og);
   }
@@ -506,7 +550,8 @@ new ResizeObserver(() => draw()).observe(fig);
     })();
     return;
   }
-  if (inst && D.graphs.some(g => g.name === inst)) openInstance(inst, p);
+  if (q.get('example')) loadExample(p);
+  else if (inst && D.graphs.some(g => g.name === inst)) openInstance(inst, p);
   else if (D.graphs.some(g => g.name === 'brock200_2')) openInstance('brock200_2', p);
   else { setText(); }
 })();

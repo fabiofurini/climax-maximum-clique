@@ -10,7 +10,15 @@ const PINFO = {
   v: {short: 'V', name: 'MWCP', solver: 'CliMax-v', what: 'maximum vertex-weighted clique', unit: 'weight', sym: 'w(K)'},
   e: {short: 'E', name: 'EWMCP', solver: 'CliMax-e', what: 'maximum edge-weighted clique', unit: 'weight', sym: 'c(K)'}
 };
-const STATUS = {optimal: 'optimal', best: 'best found', open: 'not yet on the site'};
+const STATUS = {optimal: 'optimal', best: 'best found', open: 'not yet on the site', checked: 'checked', known: 'ref'};
+// What each mark means, the same wording on every page.
+const STATUS_HELP = {
+  checked: 'feasibility and value checked in the browser',
+  optimal: 'optimality proved by the solver',
+  best: 'best clique found, optimality not proved',
+  known: 'reference value from the literature or from an earlier proof',
+  open: 'no result on the site yet'
+};
 const FAMILY = {dimacs: 'DIMACS', bhoslib: 'BHOSLIB', random: 'Random'};
 // The weight rules of the benchmark, on one-based labels.
 const vw = i => (i % 200) + 1;
@@ -75,15 +83,26 @@ function fillNumbers(D){
   for (const p of PROBLEMS) for (const k of ['cliques', 'optimal', 'best', 'open']) n[`${p}-${k}`] = D.problems[p][k];
   document.querySelectorAll('[data-n]').forEach(el => { const k = el.dataset.n; if (k in n) el.textContent = typeof n[k] === 'number' ? fmt(n[k]) : n[k]; });
 }
+// Random graphs of which the site keeps a local copy (data/local-files.js, kept by hand): the viewer then loads
+// them like the DIMACS and BHOSLIB graphs. The other random graphs need a copy of the file on the reader's side.
+(() => {
+  const D = window.CLIMAX_DATA, F = window.CLIMAX_LOCAL_FILES || {};
+  if (!D) return;
+  for (const g of D.graphs) if (!g.served && F[g.name]) { g.served = true; g.file = F[g.name]; g.localCopy = true; }
+  D.counts.servedAll = D.graphs.filter(g => g.served).length;
+})();
 fillNumbers(window.CLIMAX_DATA);
-// Paper and code links (data/links.js): fill them when they exist.
+// Links of the paper, the code and the reproducibility material (data/links.js): an element with data-link="key"
+// becomes a link when the key has a URL; otherwise it keeps its text (e.g. "available with the paper") and is marked
+// as pending.
 (() => {
   const L = window.CLIMAX_LINKS || {};
   document.querySelectorAll('[data-link]').forEach(el => {
-    const url = L[el.dataset.link]; if (!url) return;
-    const a = document.createElement('a'); a.href = url; a.textContent = (el.dataset.link === 'paper' && L.paperLabel) || url;
-    a.style.textDecoration = 'underline'; a.style.color = 'var(--red)'; el.replaceChildren(a);
+    const k = el.dataset.link, url = L[k];
+    if (!url) { el.classList.add('pending-link'); return; }
+    const a = document.createElement('a'); a.href = url; a.className = 'live-link';
+    a.textContent = L[k + 'Label'] || el.dataset.linkText || url;
+    if (/^https?:/.test(url)) { a.target = '_blank'; a.rel = 'noopener'; }
+    el.replaceChildren(a); el.classList.add('is-live');
   });
-  const box = document.querySelector('.site-header .nav-box');
-  if (box && L.paper) { box.href = L.paper; box.innerHTML = 'Paper<span>↗</span>'; }
 })();

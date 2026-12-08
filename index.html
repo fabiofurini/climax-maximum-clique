@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CliMax — maximum cliques of the benchmark graphs</title>
-<meta name="description" content="CliMax is an exact branch-and-bound solver suite for maximum clique problems, without weights, with vertex weights and with edge weights. The benchmark graphs, their cliques, and a viewer that checks each clique in the browser.">
+<title>CliMax — Exact Solvers for Maximum Clique Problems</title>
+<meta name="description" content="CliMax: three exact branch-and-bound solvers for unweighted, vertex-weighted, and edge-weighted maximum clique problems. The method, the benchmark graphs with their cliques, a viewer that checks each clique in the browser, and the reproducibility material of the paper.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -12,63 +12,72 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique solvers</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="method.html">Method</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html">Viewer</a>
       <a href="instances.html">Instances</a>
-      <a class="nav-box" href="paper.html">Paper and code<span>→</span></a>
+      <a class="nav-box" href="paper.html">Paper, code, and reproducibility<span>→</span></a>
     </nav>
   </div>
 </header>
 <main id="main">
 <section class="wrap hero">
   <div>
-    <p class="eyebrow"><span class="tiny-dot"></span>Graphs · Cliques · Exact optimisation</p>
-    <h1>Searching for the largest <em>clique.</em></h1>
-    <p class="hero-q">What is a maximum clique?</p>
-    <p class="hero-lead">A graph is a set of points, the vertices, some of them joined by lines, the edges. A clique is a group of vertices in which <em>every</em> two are joined: in a network of friendships, a group of people who all know one another. A maximum clique is a largest such group.</p>
-    <p class="hero-lead" style="font-size:15px">The question is easy to ask and hard to answer: a graph has far too many groups of vertices to try them one by one. CliMax is an exact method: it finds a largest clique and also proves that no larger one exists.</p>
-    <div class="callout">
-      <p class="label">The first example</p>
-      <p><strong>ω = <span data-n="hero-u">5</span>.</strong> In the graph of the figure, the five red vertices are all joined to one another, and no group of six is. The size of a maximum clique is called the clique number ω of the graph.</p>
-      <p class="src">The same five vertices form the K5 of the CliMax logo.</p>
-    </div>
+    <p class="eyebrow"><span class="tiny-dot"></span>Exact optimisation · Three problems · One framework</p>
+    <h1 class="hero-title">CliMax — <em>Exact Solvers</em> for Maximum Clique Problems</h1>
+    <p class="hero-sub">Three branch-and-bound solvers for unweighted, vertex-weighted, and edge-weighted maximum clique problems</p>
+    <p class="hero-lead">A clique is a set of vertices joined pairwise by edges. CliMax finds a clique of maximum size, or of maximum total weight, and proves that no better clique exists.</p>
     <div class="hero-actions">
-      <a class="button primary" href="gallery.html">Browse the graphs <span>→</span></a>
-      <a class="text-link" href="viewer.html">Check a clique <span>→</span></a>
+      <a class="button primary" href="paper.html">Paper and code <span>→</span></a>
+      <a class="button secondary" href="method.html">Method <span>→</span></a>
+      <a class="text-link" href="gallery.html">Explore the benchmarks <span>→</span></a>
     </div>
+    <ul class="solvers">
+      <li><img src="assets/climax-u-icon.svg" alt=""><span><strong>CliMax-u</strong> · MCP: the most vertices</span></li>
+      <li><img src="assets/climax-v-icon.svg" alt=""><span><strong>CliMax-v</strong> · MWCP: the largest sum of vertex weights</span></li>
+      <li><img src="assets/climax-e-icon.svg" alt=""><span><strong>CliMax-e</strong> · EWMCP: the largest sum of edge weights</span></li>
+    </ul>
   </div>
   <figure class="hero-art">
-    <div class="art-label"><span>A clique in a small graph</span><span><span data-n="hero-n">12</span> vertices · <span data-n="hero-m">28</span> edges</span></div>
-    <div class="orbit"><!--hero--><svg viewBox="0 0 500 540" role="img" aria-labelledby="figt"><title id="figt">A graph on 12 vertices and 28 edges whose maximum clique is the K5 of vertices 8 to 12</title><line class="edge" x1="344.6" y1="48.6" x2="462.5" y2="196.5"/><line class="edge" x1="344.6" y1="48.6" x2="250.0" y2="134.3"/><line class="edge" x1="344.6" y1="48.6" x2="355.3" y2="210.8"/><line class="edge" x1="462.5" y1="196.5" x2="420.4" y2="380.9"/><line class="edge" x1="462.5" y1="196.5" x2="355.3" y2="210.8"/><line class="edge" x1="462.5" y1="196.5" x2="315.1" y2="334.6"/><line class="edge" x1="420.4" y1="380.9" x2="250.0" y2="463.0"/><line class="edge" x1="420.4" y1="380.9" x2="355.3" y2="210.8"/><line class="edge" x1="420.4" y1="380.9" x2="315.1" y2="334.6"/><line class="edge" x1="420.4" y1="380.9" x2="184.9" y2="334.6"/><line class="edge" x1="250.0" y1="463.0" x2="184.9" y2="334.6"/><line class="edge" x1="79.6" y1="380.9" x2="37.5" y2="196.5"/><line class="edge" x1="79.6" y1="380.9" x2="184.9" y2="334.6"/><line class="edge" x1="79.6" y1="380.9" x2="144.7" y2="210.8"/><line class="edge" x1="37.5" y1="196.5" x2="155.4" y2="48.6"/><line class="edge" x1="37.5" y1="196.5" x2="250.0" y2="134.3"/><line class="edge" x1="37.5" y1="196.5" x2="144.7" y2="210.8"/><line class="edge" x1="155.4" y1="48.6" x2="250.0" y2="134.3"/><line class="kedge" x1="250.0" y1="134.3" x2="355.3" y2="210.8"/><line class="kedge" x1="250.0" y1="134.3" x2="315.1" y2="334.6"/><line class="kedge" x1="250.0" y1="134.3" x2="184.9" y2="334.6"/><line class="kedge" x1="250.0" y1="134.3" x2="144.7" y2="210.8"/><line class="kedge" x1="355.3" y1="210.8" x2="315.1" y2="334.6"/><line class="kedge" x1="355.3" y1="210.8" x2="184.9" y2="334.6"/><line class="kedge" x1="355.3" y1="210.8" x2="144.7" y2="210.8"/><line class="kedge" x1="315.1" y1="334.6" x2="184.9" y2="334.6"/><line class="kedge" x1="315.1" y1="334.6" x2="144.7" y2="210.8"/><line class="kedge" x1="184.9" y1="334.6" x2="144.7" y2="210.8"/><g class="vtx ov" style="animation-delay:0.00s"><circle cx="344.6" cy="48.6" r="13"><title>vertex 1</title></circle><text x="344.6" y="53.1">1</text></g><g class="vtx ov" style="animation-delay:0.05s"><circle cx="462.5" cy="196.5" r="13"><title>vertex 2</title></circle><text x="462.5" y="201.0">2</text></g><g class="vtx ov" style="animation-delay:0.10s"><circle cx="420.4" cy="380.9" r="13"><title>vertex 3</title></circle><text x="420.4" y="385.4">3</text></g><g class="vtx ov" style="animation-delay:0.15s"><circle cx="250.0" cy="463.0" r="13"><title>vertex 4</title></circle><text x="250.0" y="467.5">4</text></g><g class="vtx ov" style="animation-delay:0.20s"><circle cx="79.6" cy="380.9" r="13"><title>vertex 5</title></circle><text x="79.6" y="385.4">5</text></g><g class="vtx ov" style="animation-delay:0.25s"><circle cx="37.5" cy="196.5" r="13"><title>vertex 6</title></circle><text x="37.5" y="201.0">6</text></g><g class="vtx ov" style="animation-delay:0.30s"><circle cx="155.4" cy="48.6" r="13"><title>vertex 7</title></circle><text x="155.4" y="53.1">7</text></g><g class="vtx kv" style="animation-delay:0.35s"><circle cx="250.0" cy="134.3" r="17"><title>vertex 8, in the clique</title></circle><text x="250.0" y="138.8">8</text></g><g class="vtx kv" style="animation-delay:0.40s"><circle cx="355.3" cy="210.8" r="17"><title>vertex 9, in the clique</title></circle><text x="355.3" y="215.3">9</text></g><g class="vtx kv" style="animation-delay:0.45s"><circle cx="315.1" cy="334.6" r="17"><title>vertex 10, in the clique</title></circle><text x="315.1" y="339.1">10</text></g><g class="vtx kv" style="animation-delay:0.50s"><circle cx="184.9" cy="334.6" r="17"><title>vertex 11, in the clique</title></circle><text x="184.9" y="339.1">11</text></g><g class="vtx kv" style="animation-delay:0.55s"><circle cx="144.7" cy="210.8" r="17"><title>vertex 12, in the clique</title></circle><text x="144.7" y="215.3">12</text></g></svg><!--/hero--><div class="stamp"><strong>ω = <span data-n="hero-u">5</span></strong><span>checked by enumeration</span></div></div>
-    <figcaption><span class="fig-no">FIG. 01</span><span>Every two red vertices are joined by an edge: a clique of five vertices. Each grey vertex misses at least two of them, so none can join the group. With the weights used in the tests on this site (see below), the same five vertices are also the heaviest clique.</span><span class="formula">w(K) = <span data-n="hero-v">55</span><small>vertex weights</small><br>c(K) = <span data-n="hero-e">210</span><small>edge weights</small></span></figcaption>
-    <p class="after">Cliques model groups that are compatible in every pair: proteins that all interact, sensors that all see each other, tasks that can all run together. Exact solvers like CliMax are used where a good group is not enough and the best one must be certified.</p>
+    <div class="hx-switch">
+      <div class="seg" id="hxProb" role="group" aria-label="Objective of the example"><button type="button" data-p="u" aria-pressed="true">U · MCP</button><button type="button" data-p="v" aria-pressed="false">V · MWCP</button><button type="button" data-p="e" aria-pressed="false">E · EWMCP</button></div>
+      <span class="art-label" style="padding:0">7 vertices · 14 edges · weights on both</span>
+    </div>
+    <div class="orbit"><svg class="hx" data-p="u" viewBox="0 0 500 480" role="img" aria-labelledby="hxt"><title id="hxt">A graph on 7 vertices and 14 edges with weights on the vertices and on the edges. Its maximum clique is {1, 2, 3, 4}; the heaviest clique under the vertex weights is {2, 5, 7}, value 21; under the edge weights it is {1, 5, 6}, value 25.</title><line class="hx-e ku" x1="165" y1="215" x2="335" y2="215"/><line class="hx-e ku" x1="165" y1="215" x2="335" y2="385"/><line class="hx-e ku" x1="165" y1="215" x2="165" y2="385"/><line class="hx-e ke" x1="165" y1="215" x2="250" y2="80"/><line class="hx-e ke" x1="165" y1="215" x2="48" y2="260"/><line class="hx-e ku" x1="335" y1="215" x2="335" y2="385"/><line class="hx-e ku" x1="335" y1="215" x2="165" y2="385"/><line class="hx-e kv" x1="335" y1="215" x2="250" y2="80"/><line class="hx-e kv" x1="335" y1="215" x2="452" y2="260"/><line class="hx-e ku" x1="335" y1="385" x2="165" y2="385"/><line class="hx-e " x1="335" y1="385" x2="452" y2="260"/><line class="hx-e " x1="165" y1="385" x2="48" y2="260"/><line class="hx-e ke" x1="250" y1="80" x2="48" y2="260"/><line class="hx-e kv" x1="250" y1="80" x2="452" y2="260"/><g class="hx-c ku"><rect x="241.0" y="206.0" width="18" height="17" rx="3"/><text x="250.0" y="219.0">1</text></g><g class="hx-c ku"><rect x="207.0" y="257.0" width="18" height="17" rx="3"/><text x="216.0" y="270.0">3</text></g><g class="hx-c ku"><rect x="156.0" y="291.0" width="18" height="17" rx="3"/><text x="165.0" y="304.0">2</text></g><g class="hx-c ke"><rect x="198.5" y="138.5" width="18" height="17" rx="3"/><text x="207.5" y="151.5">9</text></g><g class="hx-c ke"><rect x="97.5" y="228.5" width="18" height="17" rx="3"/><text x="106.5" y="241.5">9</text></g><g class="hx-c ku"><rect x="326.0" y="291.0" width="18" height="17" rx="3"/><text x="335.0" y="304.0">3</text></g><g class="hx-c ku"><rect x="275.0" y="257.0" width="18" height="17" rx="3"/><text x="284.0" y="270.0">5</text></g><g class="hx-c kv"><rect x="283.5" y="138.5" width="18" height="17" rx="3"/><text x="292.5" y="151.5">5</text></g><g class="hx-c kv"><rect x="384.5" y="228.5" width="18" height="17" rx="3"/><text x="393.5" y="241.5">6</text></g><g class="hx-c ku"><rect x="241.0" y="376.0" width="18" height="17" rx="3"/><text x="250.0" y="389.0">5</text></g><g class="hx-c "><rect x="384.5" y="313.5" width="18" height="17" rx="3"/><text x="393.5" y="326.5">4</text></g><g class="hx-c "><rect x="97.5" y="313.5" width="18" height="17" rx="3"/><text x="106.5" y="326.5">8</text></g><g class="hx-c ke"><rect x="140.0" y="161.0" width="18" height="17" rx="3"/><text x="149.0" y="174.0">7</text></g><g class="hx-c kv"><rect x="342.0" y="161.0" width="18" height="17" rx="3"/><text x="351.0" y="174.0">1</text></g><g class="hx-v ku ke"><circle cx="165" cy="215" r="17"><title>vertex 1, weight 2</title></circle><text x="165" y="220">1</text><text class="hx-w" x="131" y="199">w=2</text></g><g class="hx-v ku kv"><circle cx="335" cy="215" r="17"><title>vertex 2, weight 6</title></circle><text x="335" y="220">2</text><text class="hx-w" x="367" y="249">w=6</text></g><g class="hx-v ku"><circle cx="335" cy="385" r="17"><title>vertex 3, weight 1</title></circle><text x="335" y="390">3</text><text class="hx-w" x="371" y="411">w=1</text></g><g class="hx-v ku"><circle cx="165" cy="385" r="17"><title>vertex 4, weight 7</title></circle><text x="165" y="390">4</text><text class="hx-w" x="129" y="411">w=7</text></g><g class="hx-v kv ke"><circle cx="250" cy="80" r="17"><title>vertex 5, weight 8</title></circle><text x="250" y="85">5</text><text class="hx-w" x="250" y="50">w=8</text></g><g class="hx-v ke"><circle cx="48" cy="260" r="17"><title>vertex 6, weight 4</title></circle><text x="48" y="265">6</text><text class="hx-w" x="48" y="304">w=4</text></g><g class="hx-v kv"><circle cx="452" cy="260" r="17"><title>vertex 7, weight 7</title></circle><text x="452" y="265">7</text><text class="hx-w" x="452" y="304">w=7</text></g></svg><div class="stamp"><strong id="hxStamp">ω = 4</strong><span>checked by enumeration</span></div></div>
+    <figcaption><span class="fig-no">FIG. 01</span>
+      <div class="hx-vals" id="hxVals" aria-live="polite">
+        <b>U</b><span>most vertices: {1, 2, 3, 4}</span><span class="num">ω = 4</span>
+        <b>V</b><span>vertex weights w: {2, 5, 7}</span><span class="num">w(K) = 21</span>
+        <b>E</b><span>edge weights c: {1, 5, 6}</span><span class="num">c(K) = 25</span>
+      </div>
+    </figcaption>
+    <p class="after">One graph, three objectives, three different optimal cliques. The clique of four vertices weighs only 16 under the vertex weights and 19 under the edge weights; the vertex weights are not used by the edge-weighted objective. Every clique of this graph was enumerated to check the three values, and the three solvers return the same cliques. <a id="hxOpen" href="viewer.html?example=fig01&amp;problem=u">Open it in the viewer →</a></p>
   </figure>
 </section>
 
 <div class="strip">
   <div class="wrap strip-inner">
-    <span class="strip-intro">The benchmark</span>
+    <span class="strip-intro">Data online</span>
     <div><strong data-n="graphs">455</strong><span>graphs: <span data-n="dimacs">80</span> DIMACS, <span data-n="bhoslib">25</span> BHOSLIB, <span data-n="random">350</span> random</span></div>
-    <div><strong data-n="instances">1,365</strong><span>instances: every graph under the three problems</span></div>
-    <div><strong data-n="cliques">840</strong><span>cliques on this site, checked on every pair</span></div>
-    <div><strong data-n="optimal">671</strong><span>of them proved optimal by CliMax</span></div>
+    <div><strong data-n="instances">1,365</strong><span>graph–problem pairs: every graph under the three problems</span></div>
+    <div><strong data-n="cliques">840</strong><span>cliques available, each checkable in the browser</span></div>
+    <div><strong data-n="optimal">671</strong><span>of them proven optima: optimality proved by CliMax</span></div>
   </div>
 </div>
 
 <section class="wrap section" id="problems">
   <div class="section-head">
-    <div><p class="eyebrow">01 / Three problems</p><h2>One graph, <em>three</em> objectives.</h2></div>
-    <p>Sometimes not every vertex or every edge is worth the same. CliMax also looks for the heaviest clique, with any non-negative integer weights on the vertices, on the edges, or on both, read from the graph file.</p>
+    <div><p class="eyebrow">01 / Three problems, three solvers</p><h2>One graph, <em>three</em> objectives.</h2></div>
+    <p>Each problem has its own solver, and the three share one search: the same skeleton, the same search schemes and the same reasoning, with a bound written for each objective. Weights are any non-negative integers, read from the graph file.</p>
   </div>
   <div class="problems">
     <div class="problem">
-      <div class="ph"><img src="assets/climax-u-icon.svg" alt=""><div><strong>Maximum clique</strong><span>MCP · CliMax-u</span></div></div>
-      <p>No weights: a clique with as many vertices as possible. Its size is the clique number ω(G).</p>
-      <p class="rule">every vertex counts 1<small>value: the number of vertices of the clique</small></p>
+      <div class="ph"><img src="assets/climax-u-icon.svg" alt=""><div><strong>Unweighted</strong><span>MCP · CliMax-u</span></div></div>
+      <p>A clique with as many vertices as possible. Its size is the clique number ω(G).</p>
+      <p class="rule">|K|<small>value: the number of vertices of the clique</small></p>
     </div>
     <div class="problem">
       <div class="ph"><img src="assets/climax-v-icon.svg" alt=""><div><strong>Vertex-weighted</strong><span>MWCP · CliMax-v</span></div></div>
@@ -77,49 +86,55 @@
     </div>
     <div class="problem">
       <div class="ph"><img src="assets/climax-e-icon.svg" alt=""><div><strong>Edge-weighted</strong><span>EWMCP · CliMax-e</span></div></div>
-      <p>Each edge carries a weight, and the vertices may carry one too: a clique of largest total weight.</p>
-      <p class="rule">Σ c(i, j)<small>value: the sum of the weights of the edges of the clique, plus its vertex weights if any</small></p>
+      <p>Each edge carries a weight: a clique whose edge weights have the largest sum. CliMax-e also accepts vertex weights, added to the value.</p>
+      <p class="rule">Σ c(i, j)<small>value: the sum of the weights of the edges of the clique (plus its vertex weights, if the file has any)</small></p>
     </div>
   </div>
-  <p class="note">In the tests on this site, the weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges.</p>
+  <div class="bench-ex">
+    <strong>On a benchmark graph: brock200_2</strong>
+    <a href="viewer.html?instance=brock200_2&amp;problem=u">U: a maximum clique of 12 vertices</a>
+    <a href="viewer.html?instance=brock200_2&amp;problem=v">V: the heaviest clique has 9 vertices, value 1,428</a>
+    <a href="viewer.html?instance=brock200_2&amp;problem=e">E: the heaviest clique has 12 vertices, value 6,542</a>
+  </div>
+  <p class="note">In the tests on this site, the weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges, with vertex weights zero for the edge-weighted problem. The three values of brock200_2 were proved optimal by CliMax.</p>
 </section>
 
 <section class="wrap section" id="method" style="padding-top:0">
   <div class="section-head">
     <div><p class="eyebrow">02 / Method</p><h2>Rule out most of the graph, <em>try</em> the rest.</h2></div>
-    <p>CliMax builds cliques one vertex at a time, and keeps the best one found so far. At every step it asks a cheap question: could the vertices still available give a better clique? Most of the time the answer is no, and the search moves on without trying them.</p>
+    <p>CliMax builds cliques one vertex at a time, and keeps the best one found so far, the incumbent. At every step it splits the vertices still available into a part that cannot improve the incumbent on its own and a part it must try.</p>
   </div>
   <div class="steps">
-    <div><span class="step-no">STEP 01</span><h3>Count with colours</h3><p>Colour the vertices so that joined vertices get different colours. A clique needs a different colour for each of its vertices, so vertices painted with three colours cannot hold a clique of four. CliMax sets aside every vertex that this count shows to be useless: the <em>pruned set</em>.</p></div>
-    <div><span class="step-no">STEP 02</span><h3>Reason about conflicts</h3><p>The colour count can be too optimistic. CliMax reads each colour as a logical rule, "at most one of these vertices", and looks for rules that contradict each other. Each contradiction proves that the count is out of reach, and sets aside more vertices.</p></div>
-    <div><span class="step-no">STEP 03</span><h3>Branch on what is left</h3><p>Only the vertices that survive, the <em>branching set</em>, are tried one by one, each opening a smaller version of the same question. When nothing survives anywhere, the best clique found is proved to be the largest.</p></div>
+    <div><span class="step-no">STEP 01</span><h3>Split the candidates</h3><p>The <em>pruned set</em> P holds no clique that beats the incumbent; the <em>branching set</em> B holds the rest. A better clique must take a vertex of B, and may also use vertices of P, so the search branches on B only.</p></div>
+    <div><span class="step-no">STEP 02</span><h3>One bound per objective</h3><p>A clique takes at most one vertex from a set of pairwise non-adjacent vertices. CliMax-u counts such sets, CliMax-v adds the weights they can hold, and CliMax-e also charges the edges among the candidates.</p></div>
+    <div><span class="step-no">STEP 03</span><h3>Reason, then branch</h3><p>Conflicts between the sets show that the bound is out of reach, and move more vertices into P. Only B is tried, under four search schemes: upward, downward, bidirectional and parallel.</p></div>
   </div>
   <div class="panel">
     <div class="sym">ω(G)</div>
-    <div><h3>Every clique on this site can be checked in your browser.</h3><p>The viewer reads the graph file, verifies that every pair of vertices of the clique is joined by an edge, and adds up its weight under the rule of the problem. Checking a clique is easy; what is hard, and what CliMax does, is proving that no better one exists.</p></div>
+    <div><h3>Every clique on this site can be checked in your browser.</h3><p>The viewer reads the graph file, verifies that every pair of vertices of the clique is joined by an edge, and adds up its value under the problem's weights. Checking a clique is easy; proving that no better one exists is what the solver does, and a clique is marked <em>optimal</em> only when a CliMax run completed that proof.</p></div>
   </div>
-  <p class="note"><a href="method.html">The method in more detail, with figures →</a></p>
+  <p class="note"><a href="method.html">How CliMax solves maximum clique problems, with examples →</a></p>
 </section>
 
 <section class="alt">
   <div class="wrap section">
     <div class="section-head">
-      <div><p class="eyebrow">03 / Gallery</p><h2>Benchmark graphs, one card each.</h2></div>
+      <div><p class="eyebrow">03 / Benchmarks</p><h2>Benchmark graphs, one card each.</h2></div>
       <p>Each card draws a sample of the vertices around a circle, with the clique spread out as a regular polygon and all its edges in red, as in the logo. Open a card to see the graph, the vertices of the clique and their weights, under each of the three problems.</p>
     </div>
     <div class="cards" id="cards"></div>
-    <p class="note"><a href="gallery.html">All <span data-n="graphs">455</span> graphs →</a></p>
+    <p class="note"><a href="gallery.html">Explore all <span data-n="graphs">455</span> graphs →</a> The random graph er-n150-p90-s01 is served by this site, like the DIMACS and BHOSLIB graphs; the other random graphs need a local copy (see <a href="instances.html#random">Instances</a>).</p>
   </div>
 </section>
 
 <section class="wrap section" id="paper">
   <div class="project">
     <div>
-      <p class="eyebrow">04 / Paper and code</p>
-      <h2>Who made <em>CliMax</em></h2>
-      <p class="intro">CliMax is a suite of three exact solvers, one per problem: CliMax-u, CliMax-v and CliMax-e.</p>
-      <p><strong>Paper:</strong> <span data-link="paper">under preparation</span>.<br><strong>Code:</strong> <span data-link="code">released with the paper</span>.</p>
-      <div class="hero-actions"><a class="button primary" href="instances.html">Download the graphs <span>→</span></a><a class="text-link" href="paper.html">Paper and code <span>→</span></a></div>
+      <p class="eyebrow">04 / Paper, code, and reproducibility</p>
+      <h2>The paper and its <em>material</em></h2>
+      <p class="intro">S. Coniglio, F. Furini, J. Laserna and P. San Segundo. <em>CliMax: Three Clique Problems, One Modern Exact Solver.</em> Manuscript, 2026.</p>
+      <p><strong>Paper:</strong> <span data-link="paper" data-link-text="the published paper">available with the paper</span>. <strong>Code:</strong> release 2.1.0 (tag v2.1.0), the version that runs the experiments of the paper: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>.</p>
+      <div class="hero-actions"><a class="button primary" href="paper.html">Paper, code, and reproducibility <span>→</span></a><a class="text-link" href="instances.html">Download the graphs <span>→</span></a></div>
     </div>
     <div class="authors">
       <p class="eyebrow">Authors</p>
@@ -131,15 +146,30 @@
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>CliMax, an exact solver suite for maximum clique problems, by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+    <p>CliMax: three exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
+    <p>Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo">available with the paper</span>. Code, release 2.1.0: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>. <a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a>.</p>
   </div>
 </footer>
 <script src="data/links.js"></script>
 <script src="data/site-data.js"></script>
+<script src="data/local-files.js"></script>
 <script src="data/thumbs.js"></script>
 <script src="assets/site.js"></script>
 <script>
+(() => {
+  // the example of FIG. 01: one graph, the optimal clique of each objective (checked by enumeration)
+  const svg = document.querySelector('.hx'), stamp = document.getElementById('hxStamp'), open = document.getElementById('hxOpen');
+  const vals = document.getElementById('hxVals'), S = {u: 'ω = 4', v: 'w(K) = 21', e: 'c(K) = 25'};
+  const set = p => {
+    if (svg) svg.dataset.p = p;
+    stamp.textContent = S[p];
+    open.href = 'viewer.html?example=fig01&problem=' + p;
+    document.querySelectorAll('#hxProb button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === p));
+    const rows = [...vals.children]; rows.forEach((el, i) => el.classList.toggle('on', Math.floor(i / 3) === 'uve'.indexOf(p)));
+  };
+  document.querySelectorAll('#hxProb button').forEach(b => b.onclick = () => set(b.dataset.p));
+  set('u');
+})();
 (() => {
   const D = window.CLIMAX_DATA, T = window.CLIMAX_THUMBS;
   if (!D || !T) return;

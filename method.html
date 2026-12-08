@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Method — CliMax</title>
-<meta name="description" content="How CliMax finds a maximum clique and proves that no larger one exists: a pruned set from a colouring, MaxSAT reasoning, and two ways to walk the search.">
+<title>Method — CliMax: Exact Solvers for Maximum Clique Problems</title>
+<meta name="description" content="How CliMax solves maximum clique problems: the common skeleton (partial clique, candidates, incumbent, pruned set and branching set), the bound of each of the three solvers CliMax-u, CliMax-v and CliMax-e with a small example, and the four search schemes they share.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -12,14 +12,14 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique solvers</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="method.html" aria-current="page">Method</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html">Viewer</a>
       <a href="instances.html">Instances</a>
-      <a class="nav-box" href="paper.html">Paper and code<span>→</span></a>
+      <a class="nav-box" href="paper.html">Paper, code, and reproducibility<span>→</span></a>
     </nav>
   </div>
 </header>
@@ -27,106 +27,152 @@
 <section class="wrap page-head">
   <a class="back" href="index.html">← Home</a>
   <p class="eyebrow">The method</p>
-  <h1>How to be sure a clique is <em>the largest.</em></h1>
-  <p class="lead">Finding a large clique is a matter of searching well. Proving that no larger clique exists is a different task: it means accounting for every group of vertices of the graph without listing them. This page explains how CliMax does it, from the idea to the details.</p>
-  <nav class="toc" aria-label="On this page"><a href="#problem">The problem</a><a href="#bb">Branch and bound</a><a href="#colours">Counting with colours</a><a href="#logic">Colours as logic</a><a href="#weights">With weights</a><a href="#schemes">Two ways to search</a><a href="#bits">Sets as bits</a></nav>
+  <h1>How CliMax solves maximum clique <em>problems.</em></h1>
+  <p class="lead">CliMax is one branch-and-bound framework with three solvers, one per problem. This page explains the common skeleton once, then the bound of each solver with a small example, then the four search schemes the three solvers share. Section numbers refer to the paper (<a href="paper.html" style="text-decoration:underline;text-underline-offset:4px">Coniglio, Furini, Laserna and San Segundo</a>), whose terminology the page follows.</p>
+  <nav class="toc" aria-label="On this page"><a href="#problems">The problems</a><a href="#skeleton">The common skeleton</a><a href="#climax-u">CliMax-u</a><a href="#climax-v">CliMax-v</a><a href="#climax-e">CliMax-e</a><a href="#schemes">Search schemes</a><a href="#bits">Sets as bits</a></nav>
 </section>
 
-<section class="wrap section prose" id="problem" style="padding-top:56px">
-  <p class="eyebrow">01 / The problem</p>
-  <h2 style="margin-top:0">Many groups, few cliques.</h2>
-  <p>A clique of a graph is a set of vertices joined pairwise by edges. The maximum clique problem asks for one of largest size; that size is the <em>clique number</em> ω(G). A graph with 200 vertices has more groups of 12 vertices than there are seconds in the age of the universe, and the problem is NP-hard: no method is known that is fast on every graph. Exact solvers therefore do not enumerate the groups. They search, and they cut away large parts of the search with arguments that are cheap to compute and always valid.</p>
-  <p>CliMax solves three versions of the problem, with one solver each. They share the search and differ only in what a clique is worth.</p>
-  <table class="data">
-    <thead><tr><th>Problem</th><th>Solver</th><th>Value of a clique K</th></tr></thead>
+<section class="wrap section prose" id="problems" style="padding-top:56px">
+  <p class="eyebrow">01 / The problems</p>
+  <h2 style="margin-top:0">Three objectives on one graph.</h2>
+  <p>A clique of a graph is a set of vertices joined pairwise by edges. With a weight w(v) ≥ 0 on each vertex and a weight c(u, v) ≥ 0 on each edge, the value of a clique K is</p>
+  <p class="formula-line">W(K) = Σ<sub>v ∈ K</sub> w(v) + Σ<sub>{u, v} ⊆ K</sub> c(u, v),</p>
+  <p>the total weight of its vertices and of the edges it contains (Section 4.1 of the paper). The three problems are special cases, and each has its own solver:</p>
+  <div class="table-scroll"><table class="data">
+    <thead><tr><th>Problem</th><th>Solver</th><th>Weights</th><th>Value of a clique K</th></tr></thead>
     <tbody>
-      <tr><td>Maximum clique (MCP)</td><td>CliMax-u</td><td>the number of vertices of K</td></tr>
-      <tr><td>Vertex-weighted (MWCP)</td><td>CliMax-v</td><td>the sum of the weights of its vertices</td></tr>
-      <tr><td>Edge-weighted (EWMCP)</td><td>CliMax-e</td><td>the sum of the weights of its edges, plus the weights of its vertices if they have any</td></tr>
+      <tr><td>Maximum clique (MCP)</td><td>CliMax-u</td><td>w ≡ 1, c ≡ 0</td><td>its number of vertices</td></tr>
+      <tr><td>Maximum weight clique (MWCP)</td><td>CliMax-v</td><td>c ≡ 0</td><td>the sum of the weights of its vertices</td></tr>
+      <tr><td>Edge-weighted maximum clique (EWMCP)</td><td>CliMax-e</td><td>w ≡ 0</td><td>the sum of the weights of its edges</td></tr>
     </tbody>
-  </table>
-  <p>The weights can be any non-negative integers, read from the graph file: a line <code>n i w</code> gives vertex i the weight w, a line <code>e i j c</code> gives the edge between i and j the weight c. In the tests on this site, the weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges. These benchmark files carry no weights; the solvers compute them from the vertex numbers, counted from 1.</p>
+  </table></div>
+  <p>CliMax-e also accepts vertex weights together with the edge weights, and then solves the problem with both. The weights can be any non-negative integers, read from the graph file: a line <code>n i w</code> gives vertex i the weight w, a line <code>e i j c</code> gives the edge between i and j the weight c. In the tests on this site, the weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges, with the vertices numbered from 1, and vertex weights zero for the EWMCP.</p>
+  <p>All three problems are NP-hard: no method is known that is fast on every graph. Exact solvers therefore do not list the cliques. They search, and they cut away large parts of the search with arguments that are cheap to compute and always valid.</p>
+</section>
+
+<section class="alt">
+<div class="wrap section prose" id="skeleton">
+  <p class="eyebrow">02 / The common skeleton</p>
+  <h2 style="margin-top:0">A partial clique, its candidates, and two sets.</h2>
+  <p>The three solvers share one search (Sections 4.2 and 4.3 of the paper). Every node of the search holds:</p>
+  <ul>
+    <li>a <strong>partial clique K</strong>, the clique built so far (the <em>node clique</em> of the paper);</li>
+    <li>its <strong>candidates</strong> S: vertices adjacent to every vertex of K, so that every clique inside S extends K to a larger clique;</li>
+    <li>the <strong>incumbent</strong>: the best clique found so far, of value LB, shared by the whole search.</li>
+  </ul>
+  <p>An extension of K by a clique X ⊆ S is <em>improving</em> when W(K ∪ X) &gt; LB. Its gain over K is the value that X adds: the weights of its vertices, of its edges, and of the edges between X and K. The gain must exceed the <em>budget</em> β = LB − W(K).</p>
+  <p>The bound is not used only to close a node. It splits the candidates into two sets:</p>
+  <ul>
+    <li>the <strong>pruned set P</strong>: candidates such that no clique made only of vertices of P gives an improving extension;</li>
+    <li>the <strong>branching set B</strong> = S ∖ P: the other candidates.</li>
+  </ul>
+  <p>Hence an improving extension must take <strong>at least one vertex of B</strong>, and it is enough to branch on the vertices of B: one child per vertex b of B, with b added to K. The vertices of P are not discarded. An improving extension can contain vertices of P together with its vertices of B, and P stays among the candidates of every child (intersected with the neighbours of b). A node with B empty is closed. The two ways of building the children, upward and downward, are described in <a href="#schemes">Search schemes</a>; in both, every improving extension is found in exactly one child (Proposition 1 of the paper).</p>
+  <p>All the pruned sets of CliMax are built from <em>colour classes</em>: sets of pairwise non-adjacent candidates. A clique takes at most one vertex from each class. The classes are built one after another, and each vertex offered to a class is <em>admitted</em> to P if a bound on the best clique ending at that vertex, its <em>certificate</em>, fits the budget; otherwise it is <em>rejected</em> to B (the certificate builder, Sections 4.4 and 4.5). The objective enters only through the certificate, so the rest of the search is written once for the three problems. <em>MaxSAT reasoning</em> can then lower the certificate of a rejected vertex and admit it (Section 4.6). What follows is how each solver builds and strengthens its bound.</p>
+</div>
+</section>
+
+<section class="wrap section prose method-solver" id="climax-u">
+  <p class="eyebrow">03 / CliMax-u · MCP</p>
+  <div class="solver-head"><img src="assets/climax-u-icon.svg" alt=""><h2>Count colour classes.</h2></div>
+  <h3 class="sub">Objective</h3>
+  <p>The number of vertices |K| of the clique. At a node, the budget is the integer κ = LB − |K|: adding κ vertices to K only ties the incumbent, and an improving extension adds at least κ + 1.</p>
+  <h3 class="sub">Bound construction</h3>
+  <p>CliMax-u colours the candidates greedily, one class after the other (the sequential colouring ISEQ), and stops after κ classes. Since a clique takes at most one vertex per class, the κ classes together hold no clique of more than κ vertices: their union is a pruned set P. The vertices left without a class form B. This is the pruned set of CliSAT, which the framework obtains with the unit certificate (Section 5.1).</p>
+  <h3 class="sub">Bound strengthening: conflicts</h3>
+  <p>Two facts must be kept apart. That a clique takes <em>at most one</em> vertex per class always holds, since the classes are independent sets. The colour count adds an assumption: that a clique could take a vertex from <em>every</em> class at the same time. The reasoning tests that assumption, as a MaxSAT solver would (Sections 4.6 and 5.4, and Section EC.5 of the e-companion). Each class becomes a soft clause, "the clique takes a vertex of this class", and each missing edge a hard clause, "these two vertices are not both in the clique".</p>
+  <p>To test a vertex b of B, CliMax-u adds the clause {b} and runs <em>unit propagation</em>: assume b in the clique, remove from every class the vertices not adjacent to b, take the vertex of any class reduced to a single vertex, remove its non-neighbours in turn, and repeat. If a class becomes empty, the propagation has found a <em>conflict</em>.</p>
+  <ul>
+    <li><strong>What a conflict proves.</strong> No clique satisfies all the clauses of the conflict at once: no clique contains b and a vertex of each class involved. Since a clique takes at most one vertex per class, every clique of P ∪ {b} that contains b has at most κ vertices instead of κ + 1, so with K it can at best tie the incumbent.</li>
+    <li><strong>When b moves from B to P.</strong> When its test ends in a conflict. Each conflict lowers the bound by exactly one. After a conflict, the clauses involved are <em>relaxed</em> (the transformed graphs of Li and Quan, as in CliSAT), so that the next conflict found is independent of the previous ones; P then stays a pruned set as it grows.</li>
+    <li><strong>When it does not.</strong> If the propagation ends without an empty class, nothing is proved, and b stays in B: unit propagation is incomplete, and the absence of a conflict does not show that a clique of κ + 1 vertices exists.</li>
+  </ul>
+  <p>When B is itself an independent set and P is exactly the κ classes of the colouring, an improving clique must take exactly one vertex from each of the κ + 1 classes, and the <em>filtering</em> phase removes from the whole subtree the vertices that cannot do so (Section 5.1 and Section EC.5).</p>
+  <h3 class="sub">Example</h3>
   <figure class="fig-block">
-    <div class="frame"><img src="assets/figures/figu01_example.svg" alt="A graph on 9 vertices and 20 edges whose maximum clique is the four vertices 1, 3, 7 and 8, drawn with thick edges" loading="lazy"></div>
-    <figcaption><span class="fig-no">FIG. 01</span><span>A small example, 9 vertices and 20 edges. The four highlighted vertices 1, 3, 7 and 8 are pairwise joined: they form a clique, and no clique of five vertices exists, so ω = 4.</span></figcaption>
+    <div class="frame"><img src="assets/figures/method_u_graph.svg" alt="A graph on 9 vertices and 20 edges whose maximum clique is the four vertices 1, 3, 7 and 8, drawn in red" width="760" height="470" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 01</span><span>A graph with 9 vertices and 20 edges. The vertices 1, 3, 7 and 8 are pairwise adjacent: they form a clique, and no clique of five vertices exists, so ω = 4. Enumeration of all its cliques confirms that this is the only clique of four vertices.</span></figcaption>
+  </figure>
+  <p>In the upward scheme the search solves one subproblem per vertex v, whose candidates are the neighbours of v that come before v in the order of the vertices, here their labels; a clique is searched in the subproblem of its last vertex. Suppose that, when the subproblem of vertex 7 starts, the incumbent is {1, 2, 3}: the vertices 1 to 6 hold cliques of three vertices and none of four, so LB = 3.</p>
+  <figure class="fig-block">
+    <div class="frame"><img src="assets/figures/method_u_node.svg" alt="The subproblem of vertex 7: K = {7}, incumbent 3, kappa = 2; the candidates 1, 3, 5, 6 are coloured into the classes {1, 5} and {3}, and vertex 6 is left over as the branching set" width="900" height="440" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 02</span><span>The subproblem of vertex 7. K = {7} and the incumbent has 3 vertices, so κ = 3 − 1 = 2: two more vertices would only tie the incumbent, and three are needed to beat it. The candidates are the earlier neighbours of 7, S = {1, 3, 5, 6}; its later neighbour 8 is not a candidate here, and the clique {1, 3, 7, 8} is searched in the subproblem of vertex 8. Two classes are built, {1, 5} and {3}: they form P, which holds no clique of three vertices. In this subproblem, an improving clique, 7 and three candidates, must therefore contain vertex 6: B = {6}.</span></figcaption>
+  </figure>
+  <figure class="fig-block">
+    <div class="frame"><img src="assets/figures/method_u_conflict.svg" alt="Unit propagation on vertex 6: assuming 6 removes vertex 1 from the first class, which forces vertex 5; 5 is not adjacent to 3, so the second class becomes empty" width="900" height="420" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 03</span><span>The conflict test on the same subproblem. The colour count assumes that a clique could take 6, a vertex of {1, 5} and a vertex of {3}. Assume 6: vertex 1 is not adjacent to 6 and leaves its class, so 5 is forced; 5 is not adjacent to 3, and the second class becomes empty. No clique contains 6 and a vertex of each class, so the cliques of P ∪ {6} through 6 have at most two vertices: 6 moves to P, B becomes empty, and the subproblem is closed without branching. Indeed, the largest clique of the subproblem, such as {1, 3, 7}, has three vertices.</span></figcaption>
   </figure>
 </section>
 
 <section class="alt">
-<div class="wrap section prose" id="bb">
-  <p class="eyebrow">02 / Branch and bound</p>
-  <h2 style="margin-top:0">Grow a clique, and stop early.</h2>
-  <p>CliMax builds cliques one vertex at a time. At any moment it holds a clique K and its <em>candidates</em>: the vertices joined to every vertex of K, the only ones that can still be added. Choosing a candidate gives a larger clique and fewer candidates; this is the <em>branching</em>. The best clique found so far, the <em>incumbent</em>, is kept throughout.</p>
-  <p>The <em>bound</em> is what makes the search finish. At each step CliMax asks whether the candidates could possibly lead to a clique better than the incumbent. If they cannot, the whole branch is closed without being explored. When every branch is closed, the incumbent is optimal, and the search itself is the proof.</p>
-  <p>CliMax refines this idea: instead of a yes-or-no answer for all the candidates, it splits them in two.</p>
-  <ul>
-    <li>a <strong>pruned set P</strong>: candidates that, on their own, cannot give a clique better than the incumbent;</li>
-    <li>a <strong>branching set B</strong>: the others. Any better clique must take at least one vertex of B.</li>
-  </ul>
-  <p>So CliMax only branches on the vertices of B, and a step with B empty is closed. Everything that follows is about making P as large as possible, at a low cost.</p>
+<div class="wrap section prose method-solver" id="climax-v">
+  <p class="eyebrow">04 / CliMax-v · MWCP</p>
+  <div class="solver-head"><img src="assets/climax-v-icon.svg" alt=""><h2>Count the weight a class can hold.</h2></div>
+  <h3 class="sub">Objective</h3>
+  <p>The sum of the vertex weights of the clique. At a node, the budget is β = LB − w(K), and an improving extension must add more than β.</p>
+  <h3 class="sub">Bound construction</h3>
+  <p>A colour class holds at most one vertex of a clique, so it contributes at most the weight of its heaviest vertex, and the sum of the class maxima bounds the value of every clique of the classes: this is the classical colouring bound. The certificate of CliMax-v (the vertex policy, Section 5.2) refines it vertex by vertex: it charges each class only through the neighbours of the vertex, and only by the heaviest of them.</p>
+  <p>The default construction of CliMax-v goes further with the <em>weight partition</em> of WLMC, TSM-MWC and ULE-MWC (Section 5.2 and Section EC.6): the weight of a vertex can be split into <em>pieces</em> placed in several independent sets, a set is worth its largest piece, and the bound of P is the sum of the set weights. It is valid because a clique meets each set at most once and its value is the sum of the pieces of its vertices. A vertex first fills, at no cost, the room left by the sets that hold none of its neighbours; it can also split a set that holds a neighbour, moving the part of the heavier pieces above that neighbour's piece into a new set together with itself. Vertices join P as long as the bound fits the budget.</p>
+  <h3 class="sub">Example</h3>
+  <figure class="fig-block">
+    <div class="frame"><img src="assets/figures/method_v_partition.svg" alt="Three candidates of weights 5, 2 and 3, with an edge between 2 and 3. The colour classes {1, 2} and {3} give the bound 8; the weight partition with sets Q1 holding pieces 2 of vertex 1 and 2 of vertex 2, and Q2 holding pieces 3 of vertex 1 and 3 of vertex 3, gives the bound 5" width="900" height="410" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 04</span><span>Three candidates offered in the order 1, 2, 3, with weights 5, 2 and 3 and one edge, between 2 and 3. The best clique is worth 5, {1} or {2, 3}. (b) The colour classes {1, 2} and {3} are worth their heaviest vertices, 5 and 3: bound 8. (c) In the weight partition, 1 opens a set of weight 5 and 2 takes a piece 2 in it. Vertex 3 cannot join that set, which holds its neighbour 2, but the room above 2's piece is 5 − 2 = 3: the part of 1's piece above 2 moves into a new set Q₂ together with 3. Vertex 1 is now split into pieces 2 + 3, and the bound is 2 + 3 = 5, the optimum. With an incumbent of 5 and K empty, the colouring puts 3 in B (8 &gt; 5), while the partition admits it (5 ≤ 5): B is empty and the node is closed.</span></figcaption>
+  </figure>
+  <h3 class="sub">Bound strengthening</h3>
+  <p>MaxSAT reasoning works with weights too, but a conflict no longer lowers the bound by one. In the certificate, the charges of each class are cut into nested <em>layers</em>, and a conflict among layers lowers the bound by the smallest weight in it (Proposition 4 of the paper, with examples in Section EC.4). With the weight partition, the pieces are the soft clauses: the vertices of B are forced into the partition one at a time, each conflict found by unit propagation lowers the bound by the smallest weight of its layers, and a vertex joins P as soon as the bound fits the budget (the MaxSAT pass, Section EC.6).</p>
 </div>
 </section>
 
-<section class="wrap section prose" id="colours">
-  <p class="eyebrow">03 / Counting with colours</p>
-  <h2 style="margin-top:0">A clique needs a colour per vertex.</h2>
-  <p>Colour the candidates so that two joined vertices never share a colour; the vertices of one colour form a <em>colour class</em>, and no two of them are joined. A clique can take at most one vertex from each class. So if a set of candidates is covered by three classes, it holds no clique of more than three vertices.</p>
-  <p>CliMax colours the candidates greedily, one class after the other. Suppose the current clique K must still gain κ vertices to beat the incumbent. The first κ classes cannot hold κ + 1 vertices of a clique, so they form a valid pruned set; the vertices left without a class form the branching set.</p>
+<section class="wrap section prose method-solver" id="climax-e">
+  <p class="eyebrow">05 / CliMax-e · EWMCP</p>
+  <div class="solver-head"><img src="assets/climax-e-icon.svg" alt=""><h2>Charge the edges, then the classes.</h2></div>
+  <h3 class="sub">Objective</h3>
+  <p>The sum of the edge weights of the clique, plus its vertex weights if the file has any. At a node, the budget is β = LB − W(K), where W(K) counts the edges inside K.</p>
+  <h3 class="sub">Bound construction</h3>
+  <p>Adding candidates to K pays for three kinds of weight, and the bound accounts for them in two steps (Sections 4.2 and 5.3).</p>
+  <ul>
+    <li><strong>The edges between the candidates and K.</strong> Each candidate v carries its <em>shifted weight</em> θ(v) = w(v) + Σ<sub>u ∈ K</sub> c(u, v): what v adds to K on its own. It is updated when a vertex enters K.</li>
+    <li><strong>The edges among the candidates.</strong> Each edge between two candidates is charged to its later endpoint in the order in which the vertices are admitted. A class member u brings σ(u) = θ(u) plus, for each earlier class, its heaviest edge into that class. The certificate of v charges each earlier class with the largest σ(u) + c(u, v) over the neighbours u of v in the class, and adds θ(v). It bounds every clique whose last vertex is v, since such a clique takes at most one vertex per class; this certificate corresponds to the child-specific bound of MEWCat.</li>
+  </ul>
+  <p><strong>Vertex weights.</strong> If the file gives vertex weights, w(v) enters θ(v), and through it the certificate and σ: the problem with both weights needs no specific code. In the EWMCP tests of this site, as in the literature, the vertex weights are zero, so θ(v) is the weight of the edges between v and K.</p>
+  <h3 class="sub">Example</h3>
   <figure class="fig-block">
-    <div class="frame"><img src="assets/figures/figu02_node.svg" alt="A node of the search: the clique K is vertex 7, two colour classes {1, 5} and {3} form the pruned set, and vertex 6 is left over as the branching set" loading="lazy"></div>
-    <figcaption><span class="fig-no">FIG. 02</span><span>One step of the search on the example of FIG. 01. The incumbent has 3 vertices and K = {7}, so κ = 2 more vertices would only tie it. Two classes are built, {1, 5} and {3}, and they hold no clique of three vertices. A better clique, four vertices with 7 among them, must therefore use vertex 6: B = {6}.</span></figcaption>
+    <div class="frame"><img src="assets/figures/method_e_bound.svg" alt="Edge weights at the node K = {2}: the candidates 1, 3, 5 have shifted weights 9, 7, 1; vertices 1 and 5 form a class; the certificate of 3 is 7 + 9 + 8 = 24, above the budget 23, so 3 goes to the branching set" width="900" height="720" loading="lazy"></div>
+    <figcaption><span class="fig-no">FIG. 05</span><span>A graph with 7 vertices and 12 edges, whose heaviest clique is {1, 2, 3}, of value 9 + 8 + 7 = 24; the clique {4, 5, 6, 7} has four vertices and value 23, the incumbent. (a) The node K = {2}: its candidates are the neighbours 1, 3 and 5. (b) The edges between K and the candidates give θ(1) = 9, θ(3) = 7 and θ(5) = 1. (c) The edges among the candidates: 1 and 5 form a class, both with certificates within the budget 23; the edge 1–3, of weight 8, is charged to 3 together with σ(1) = 9, and the certificate of 3 is 7 + 9 + 8 = 24 &gt; 23. P = {1, 5}, B = {3}, and branching on 3 finds the optimum.</span></figcaption>
   </figure>
-</section>
-
-<section class="wrap section prose" id="logic" style="padding-top:0">
-  <p class="eyebrow">04 / Colours as logic</p>
-  <h2 style="margin-top:0">When the count is too optimistic.</h2>
-  <p>The colour count assumes that every class can contribute a vertex. Often they cannot all do it at once. CliMax reads each class as a logical clause, "at most one of these vertices is in the clique", and each missing edge as "these two vertices are not both in it". Then it reasons as a satisfiability solver would, with <em>unit propagation</em>: assume a vertex is in the clique, remove from every class the vertices not joined to it, and follow the consequences. If a class ends up empty, the assumption fails.</p>
-  <p>Each such <em>conflict</em> proves that the classes involved cannot all contribute a vertex, so the bound drops by one, and a vertex of B can be moved into P. This is <em>MaxSAT reasoning</em>, and it is where most of the pruning comes from on hard graphs. At a step whose branching set is a single colour class, a <em>filtering</em> phase goes further and removes such vertices from the whole part of the search below that step, not only from the step itself.</p>
-  <figure class="fig-block">
-    <div class="frame"><img src="assets/figures/figu04_propagation.svg" alt="Unit propagation: with two classes {a, b} and {c, d}, vertex v of B is adjacent to a, c and d, and a is adjacent to neither c nor d, so assuming v empties the second class" loading="lazy"></div>
-    <figcaption><span class="fig-no">FIG. 03</span><span>Unit propagation at one step. Assume v is in the clique: b is not joined to v and leaves its class, so a is forced; a is joined to neither c nor d, so the second class empties. No clique with one vertex per class contains v, and v moves from B to P.</span></figcaption>
-  </figure>
+  <h3 class="sub">Bound strengthening</h3>
+  <p>The MaxSAT reasoning of the framework depends on the objective only through the charges, so it applies to the edge certificate unchanged (Sections 4.6 and 5.3, with an example in Section EC.4): the layers are built from the charges σ(u) + c(u, v), and each conflict lowers the certificate by the smallest weight of its layers. In release 2.1.0 it is an option of CliMax-e (<code>--conflict</code>), not enabled by default; Section 9.4 of the paper measures its effect. On graphs of density at least 0.95, CliMax-e can also branch with the degree rule of MEWCat (Section 6.3).</p>
 </section>
 
 <section class="alt">
-<div class="wrap section prose" id="weights">
-  <p class="eyebrow">05 / With weights</p>
-  <h2 style="margin-top:0">Count weights instead of vertices.</h2>
-  <p>With weights, a colour class no longer contributes one vertex but at most the weight of one of its vertices. For vertex weights a class is worth at most its heaviest vertex, and CliMax-v sharpens this by spreading the weight of each vertex over several classes; the pruned set grows as long as the classes together cannot reach the incumbent. For CliMax-e each candidate carries the weight of the edges that join it to the current clique, and the edges among the candidates still have to be paid for. The conflicts of the reasoning step then lower the bound by a weight, not by one.</p>
-  <figure class="fig-block">
-    <div class="frame"><img src="assets/figures/fig02_theta.svg" alt="Edge weights after choosing vertex 2: candidates 1, 5 and 3 with shifted weights 9, 1 and 7, and the edge 1-3 of weight 8 still to be paid" loading="lazy"></div>
-    <figcaption><span class="fig-no">FIG. 04</span><span>Edge weights, on another small example. After choosing vertex 2, the candidates are its neighbours 1, 3 and 5, and each carries the weight θ of its edge to the clique. The edge between 1 and 3 is still to be paid: taking both is worth θ(1) + θ(3) + 8 = 24.</span></figcaption>
-  </figure>
-  <p>The three solvers are one search with three bounds: each bound is written once, and the rest of the machinery serves all three problems.</p>
+<div class="wrap section prose" id="schemes">
+  <p class="eyebrow">06 / Search schemes</p>
+  <h2 style="margin-top:0">Four schemes, common to the three solvers.</h2>
+  <p>A scheme decides which candidates each child sees and in which order the subproblems are solved. The schemes are written once and run with any of the three bounds: a solver is a scheme on a bound (Sections 6 and 7 of the paper). In the code, the upward scheme is called <em>incremental</em> and the downward scheme <em>non-incremental</em>.</p>
+  <p><strong>The root.</strong> The vertices are first sorted in an initial order v<sub>1</sub>, …, v<sub>n</sub> (Section 6.1). Every clique has a last vertex in this order, so the problem splits into one <em>root subproblem</em> per vertex v<sub>i</sub>, with the earlier neighbours of v<sub>i</sub> as candidates. A first prefix of the order whose certificates fit the incumbent is a pruned set of the root, so only the subproblems after it are solved.</p>
+  <ul>
+    <li><strong>Upward</strong> (incremental; Section 6.2). The root subproblems are solved in increasing order, and the child of a branching vertex sees P and the branching vertices before it. Solving small subproblems first gives information that later ones reuse: the Russian-doll bounds, which bound the cliques ending at each vertex, are available for the MCP and the MWCP but not under edge weights. The default scheme of CliMax-u and CliMax-v.</li>
+    <li><strong>Downward</strong> (non-incremental; Section 6.3). The root subproblems are solved from the last one down, and the child of a branching vertex sees P and the branching vertices after it. The large children come first, which tends to find good cliques early. The default scheme of CliMax-e.</li>
+    <li><strong>Bidirectional</strong> (Section 6.4). At a node the two schemes are one decomposition explored in opposite directions, and at the root they solve the same subproblems. The bidirectional scheme runs them at the same time on two threads, from the two ends of the order, sharing the incumbent, and stops when they meet.</li>
+    <li><strong>Parallel</strong> (Section 7). Any number of threads, some of them downward and the others upward, claim the root subproblems through one shared counter, without locks: the upward threads from the front of the order, the downward threads from the back. A thread with nothing left to claim is idle, and a busy thread then hands the rest of one of its branching loops to the idle ones (a <em>frame</em>), claimed sibling by sibling like the root. The incumbent is shared, and so are the Russian-doll bounds for the MCP and the MWCP.</li>
+  </ul>
+  <p>All four are exact: every improving clique is found in exactly one child of every node, and a subproblem closed by any thread stays closed for all (Theorems 1 and 2 of the paper).</p>
 </div>
 </section>
 
-<section class="wrap section prose" id="schemes">
-  <p class="eyebrow">06 / Two ways to search</p>
-  <h2 style="margin-top:0">Upward and downward.</h2>
-  <p>The vertices are first sorted in a fixed order, which puts the densest part of the graph where it helps the bounds most. Then CliMax can walk the search in two ways, and every problem runs under both.</p>
-  <ul>
-    <li>The <strong>upward</strong> scheme solves one subproblem per vertex, the clique ending at that vertex, among its earlier neighbours. Each subproblem inherits bounds from the ones already solved, so many are closed before they start.</li>
-    <li>The <strong>downward</strong> scheme starts from the whole graph and works down, rebuilding the pruned and the branching sets at every step.</li>
-  </ul>
-  <p>Both are exact: in each, every pair of joined vertices is offered to exactly one branch, so no clique is missed. On top of them run two more schemes that use several processor cores: the <strong>bidirectional</strong> scheme runs the two at once, one thread each, until they meet in the middle; the <strong>parallel</strong> scheme lets any number of threads claim branches near the root, and hands work to threads that run out.</p>
-</section>
-
-<section class="wrap section prose" id="bits" style="padding-top:0">
+<section class="wrap section prose" id="bits">
   <p class="eyebrow">07 / Sets as bits</p>
   <h2 style="margin-top:0">One machine word, sixty-four vertices.</h2>
-  <p>Every set of the search, the candidates, the classes, the pruned and the branching sets, is stored as a row of bits, one per vertex. Intersecting the candidates with the neighbours of a vertex is then a single AND over machine words, sixty-four vertices at a time, and the arrays of the search are allocated once, before it starts. This is why CliMax is called bit-parallel.</p>
+  <p>Every set of the search, the candidates, the classes, the pruned and the branching sets, is stored as a row of bits, one per vertex (Section 8.2 and Section EC.8). Intersecting the candidates with the neighbours of a vertex is then a single AND over machine words, sixty-four vertices at a time, and the arrays of the search are allocated once, before it starts.</p>
   <div class="panel">
     <div class="sym">✓</div>
-    <div><h3>Checking is easy, proving is not.</h3><p>Anyone can check a clique: test every pair. The <a href="viewer.html" style="text-decoration:underline;color:var(--red)">viewer</a> does it in your browser for every clique on this site. What the search adds is the proof that no better clique exists, and that is why a clique is marked <em>optimal</em> only when a run of CliMax completed that proof.</p></div>
+    <div><h3>Checking is easy, proving is not.</h3><p>Anyone can check a clique: test every pair. The <a href="viewer.html" style="text-decoration:underline;color:var(--red)">viewer</a> does it in your browser for every clique on this site, and recomputes its value. What the search adds is the proof that no better clique exists, and that is why a clique is marked <em>optimal</em> only when a run of CliMax completed that proof.</p></div>
   </div>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>CliMax, an exact solver suite for maximum clique problems, by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Figures from the CliMax documentation.</p>
-    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+    <p>CliMax: three exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
+    <p>Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo">available with the paper</span>. Code, release 2.1.0: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>. <a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a>.</p>
   </div>
 </footer>
 <script src="data/links.js"></script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gallery — CliMax</title>
+<title>Gallery — CliMax: Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="The 455 benchmark graphs of CliMax, one card each, with the value and the status of the clique under the three problems.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,14 +12,14 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique solvers</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="method.html">Method</a>
       <a href="gallery.html" aria-current="page">Gallery</a>
       <a href="viewer.html">Viewer</a>
       <a href="instances.html">Instances</a>
-      <a class="nav-box" href="paper.html">Paper and code<span>→</span></a>
+      <a class="nav-box" href="paper.html">Paper, code, and reproducibility<span>→</span></a>
     </nav>
   </div>
 </header>
@@ -28,7 +28,7 @@
   <a class="back" href="index.html">← Home</a>
   <p class="eyebrow">Gallery</p>
   <h1>The benchmark graphs, <em>one by one.</em></h1>
-  <p class="lead"><span data-n="graphs">455</span> graphs, each under the three problems. A card gives the value of the best clique on this site and its status: <em>optimal</em> when a CliMax run proved it, <em>best found</em> when the run stopped before it could prove it, <em>not yet on the site</em> when no clique is here yet: those will come from the final campaign.</p>
+  <p class="lead"><span data-n="graphs">455</span> graphs, each under the three problems. A card gives the value of the clique on this site under each problem, and what is known about it. Open a card to check the clique in the viewer.</p>
 </section>
 <section class="wrap section" style="padding-top:44px">
   <div class="filters">
@@ -41,18 +41,26 @@
       <label class="field">Graph<input type="search" id="q" placeholder="e.g. brock" autocomplete="off"></label>
     </div>
   </div>
+  <ul class="status-legend" aria-label="What the marks mean">
+    <li><span class="st checked">checked</span> feasibility and value: checked in your browser, in the viewer, for every clique</li>
+    <li><span class="st optimal">optimal</span> optimality proved by CliMax</li>
+    <li><span class="st best">best found</span> best clique of a run stopped before its proof</li>
+    <li><span class="st known">ref</span> reference value: the known optimum (or best known value), from the literature or an earlier proof</li>
+    <li><span class="st open">not yet on the site</span> no result yet: it will come from the final campaign</li>
+  </ul>
   <div class="cards" id="cards"></div>
   <p class="note" id="gnote"></p>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>CliMax, an exact solver suite for maximum clique problems, by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+    <p>CliMax: three exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
+    <p>Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo">available with the paper</span>. Code, release 2.1.0: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>. <a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a>.</p>
   </div>
 </footer>
 <script src="data/links.js"></script>
 <script src="data/site-data.js"></script>
+<script src="data/local-files.js"></script>
 <script src="data/thumbs.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/gallery.js"></script>

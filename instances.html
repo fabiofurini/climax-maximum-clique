@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Instances — CliMax</title>
+<title>Instances — CliMax: Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="The 455 benchmark graphs of CliMax: DIMACS and BHOSLIB graphs to download, and the 350 random graphs.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
@@ -12,14 +12,14 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique</span></a>
+    <a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">CliMax<span>Exact maximum clique solvers</span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav id="nav" aria-label="Main">
       <a href="method.html">Method</a>
       <a href="gallery.html">Gallery</a>
       <a href="viewer.html">Viewer</a>
       <a href="instances.html" aria-current="page">Instances</a>
-      <a class="nav-box" href="paper.html">Paper and code<span>→</span></a>
+      <a class="nav-box" href="paper.html">Paper, code, and reproducibility<span>→</span></a>
     </nav>
   </div>
 </header>
@@ -28,7 +28,7 @@
   <a class="back" href="index.html">← Home</a>
   <p class="eyebrow">Instances</p>
   <h1>The benchmark, <em>to download.</em></h1>
-  <p class="lead"><span data-n="graphs">455</span> graphs: <span data-n="dimacs">80</span> from the DIMACS challenge, <span data-n="bhoslib">25</span> from BHOSLIB and <span data-n="random">350</span> random graphs. Each graph is used for the three problems, <span data-n="instances">1,365</span> instances in all.</p>
+  <p class="lead"><span data-n="graphs">455</span> graphs: <span data-n="dimacs">80</span> from the DIMACS challenge, <span data-n="bhoslib">25</span> from BHOSLIB and <span data-n="random">350</span> random graphs. Each graph is used for the three problems: <span data-n="instances">1,365</span> graph–problem pairs in all.</p>
   <nav class="toc" aria-label="On this page"><a href="#format">Format and weights</a><a href="#dimacs">DIMACS</a><a href="#bhoslib">BHOSLIB</a><a href="#random">Random graphs</a><a href="#solutions">The cliques</a></nav>
 </section>
 
@@ -61,7 +61,13 @@
   <p class="eyebrow">Random graphs · <span data-n="random">350</span> graphs</p>
   <h2 style="margin-top:0">Erdős–Rényi graphs, ten per combination.</h2>
   <p>Erdős–Rényi graphs G(n, p): every pair of the n vertices is joined with probability p, independently. There are <span data-n="cells">35</span> combinations of n and p, ten graphs each with seeds 1 to 10. Graph <code>er-n&lt;n&gt;-p&lt;100p&gt;-s&lt;seed&gt;</code>, with the seed on two digits, is the graph of that combination and seed: <code>er-n200-p90-s03</code> has 200 vertices, p = 0.9, seed 3.</p>
-  <p>Together they take <span data-n="random-mb">664</span> MB compressed, so they are not served by this site; they will be released with the code and the paper. The manifest <a href="data/random_manifest.csv" style="text-decoration:underline;color:var(--red)">random_manifest.csv</a> gives, for each of the <span data-n="random">350</span> graphs, its n, p, seed, number of edges and the SHA-256 of the uncompressed <code>.clq</code> file. The viewer accepts a file, plain or compressed, and checks the clique of the site on it.</p>
+  <p>Together they take <span data-n="random-mb">664</span> MB compressed, so this site serves only one of them, <a href="instances/random/er-n150-p90-s01.clq.gz" download>er-n150-p90-s01.clq.gz</a>, which the <a href="viewer.html?instance=er-n150-p90-s01&amp;problem=u">viewer</a> loads by itself. For every other random graph the viewer needs a <strong>local copy</strong>: regenerate the file as below and load it, plain or compressed, with the Graph button; the viewer then checks the clique of the site on it. The 350 files will also be released with the code and the paper.</p>
+  <h3>Generator, version and checksums</h3>
+  <p>The graphs are written by the generator <code>generate_random.cpp</code> of the CliMax repository, released with the code: a SplitMix64 stream seeded by the seed, n and p, which decides every pair in turn. The benchmark is frozen at the tag <code>random-benchmark-2026-12-03</code> (3 December 2026). As the script <code>make_random.sh</code> of the repository does, one graph is generated and compressed with</p>
+  <pre class="code">g++ -O2 -std=c++17 generate_random.cpp -o generate_random
+generate_random &lt;n&gt; &lt;p&gt; &lt;seed&gt; &lt;name&gt;.clq        # e.g. generate_random 150 0.9 1 er-n150-p90-s01.clq
+gzip -9 -n -c &lt;name&gt;.clq &gt; &lt;name&gt;.clq.gz           # the compressed form, byte for byte</pre>
+  <p>The manifest <a href="data/random_manifest.csv">random_manifest.csv</a> gives, for each of the <span data-n="random">350</span> graphs, its n, p, seed, number of edges and the SHA-256 of the uncompressed <code>.clq</code> file: <code>sha256sum er-n150-p90-s01.clq</code> must print the value of its row. The file served here was checked this way, and regenerating it with the command above gives the same <code>.clq.gz</code>, byte for byte.</p>
   <details class="help"><summary><span>The <span data-n="cells">35</span> combinations of n and p</span></summary><div><table class="data" id="tCells"></table></div></details>
 </div>
 </section>
@@ -69,17 +75,18 @@
 <section class="wrap section prose" id="solutions">
   <p class="eyebrow">The cliques</p>
   <h2 style="margin-top:0">All the solutions in one file.</h2>
-  <p><a href="data/solutions.csv" style="text-decoration:underline;color:var(--red)">solutions.csv</a> lists, for every graph and problem, the value and the status of the clique on the site (optimal, best found, or open), its vertices, and the known optimal or best value with its status. <a href="data/site-data.json" style="text-decoration:underline;color:var(--red)">site-data.json</a> has the same data, with the sources of the known values, as the pages use it.</p>
+  <p><a href="data/solutions.csv" style="text-decoration:underline;color:var(--red)">solutions.csv</a> lists, for every graph and problem, the value and the status of the clique on the site (optimal: proved by CliMax; best found: not proved; open: no result yet), its vertices, and the reference value (known optimum or best known value) with its status. <a href="data/site-data.json" style="text-decoration:underline;color:var(--red)">site-data.json</a> has the same data, with the sources of the known values, as the pages use it.</p>
 </section>
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p>CliMax, an exact solver suite for maximum clique problems, by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p>Paper: <span data-link="paper">under preparation</span>. Code: <span data-link="code">released with the paper</span>.</p>
+    <p>CliMax: three exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalinvestigacion.consorciomadrono.es/authors/18099" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
+    <p>Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo">available with the paper</span>. Code, release 2.1.0: <span data-link="release" data-link-text="CliMax 2.1.0">available with the paper</span>. <a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a>.</p>
   </div>
 </footer>
 <script src="data/links.js"></script>
 <script src="data/site-data.js"></script>
+<script src="data/local-files.js"></script>
 <script src="assets/site.js"></script>
 <script>
 (() => {
