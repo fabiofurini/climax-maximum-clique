@@ -68,17 +68,16 @@
   </figure>
   <div class="snap">
     <p class="snap-h">Preliminary parallel performance</p>
-    <div class="snap-scroll"><table class="snap-t">
-      <thead><tr><th>Problem</th><th>DIMACS instances</th><th>Speedup with 8 threads</th></tr></thead>
+    <div class="snap-scroll"><table class="snap-t snap-4">
+      <thead><tr><th>Problem</th><th>Graphs</th><th>1 thread</th><th>2 threads, bidirectional</th><th>Parallel</th></tr></thead>
       <tbody>
-        <tr><td data-l="Problem">Unweighted (CliMax-u)</td><td data-l="DIMACS instances"><span class="v"><b>5</b></span></td><td data-l="Speedup with 8 threads"><span class="v"><em>7.00×</em></span></td></tr>
-        <tr><td data-l="Problem">Vertex-weighted (CliMax-v)</td><td data-l="DIMACS instances"><span class="v"><b>6</b></span></td><td data-l="Speedup with 8 threads"><span class="v"><em>7.13×</em></span></td></tr>
-        <tr><td data-l="Problem">Edge-weighted (CliMax-e)</td><td data-l="DIMACS instances"><span class="v"><b>7</b></span></td><td data-l="Speedup with 8 threads"><span class="v"><em>6.34×</em></span></td></tr>
+        <tr><td data-l="Problem">Unweighted (CliMax-u)</td><td data-l="Graphs"><span class="v">245</span></td><td data-l="1 thread"><span class="v"><b>233</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>234</b> proved · <em>2.1×</em></span></td><td data-l="Parallel"><span class="v"><b>236</b> proved · <em>12.5×</em> <small>16 threads</small></span></td></tr>
+        <tr><td data-l="Problem">Vertex-weighted (CliMax-v)</td><td data-l="Graphs"><span class="v">295</span></td><td data-l="1 thread"><span class="v"><b>263</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>265</b> proved · <em>2.1×</em></span></td><td data-l="Parallel"><span class="v"><b>269</b> proved · <em>12.3×</em> <small>24 threads</small></span></td></tr>
+        <tr><td data-l="Problem">Edge-weighted (CliMax-e)</td><td data-l="Graphs"><span class="v">7</span></td><td data-l="1 thread"><span class="v">—</span></td><td data-l="2 threads, bidirectional"><span class="v">—</span></td><td data-l="Parallel"><span class="v"><em>6.3×</em> <small>8 threads</small></span></td></tr>
       </tbody>
     </table></div>
-    <p class="snap-n">Geometric mean of paired wall-clock speedups from 1 to 8 threads on selected DIMACS instances, using the same build and machine. One run per instance and thread count.</p>
+    <p class="snap-n">Proved: optimum proved within 7,200 s. Speedup: geometric mean of the paired wall-clock ratios against one thread, on the graphs proved by all three modes in at least 1 s on one thread (115 for CliMax-u, 120 for CliMax-v). CliMax-u: 80 DIMACS, 140 random and 25 BHOSLIB graphs on one workstation (15 to 18 November 2026); CliMax-v: 80 DIMACS, 190 random and 25 BHOSLIB graphs on one server (29 November to 1 December 2026), from the same initial bound; CliMax-e: selected DIMACS graphs, one run per graph and thread count (3 December 2026). Builds before release 2.1.0; the final campaign will give 1, 2 and 24 threads for the three problems on one machine.</p>
     <p class="snap-n snap-n2">All three solvers proved optimality on 48 of 48 DIMACS instances in both bidirectional and 8-thread parallel mode. <a href="paper.html#protocol">Experimental protocol →</a></p>
-    <!-- preliminary (docs/RESULTS.md, "The threaded schemes after W12", 3 December 2026); replace with the final campaign: 1, 2 and 24 threads for the three problems -->
   </div>
 </section>
 
