@@ -75,7 +75,7 @@
       if (c._drawn !== prob) { c._drawn = prob; requestAnimationFrame(() => drawThumb(c.querySelector('canvas'), T[g.name], prob, {density: g.density})); }
     }
     const famName = FAMILY[fam] + (fam === 'random' && nsel.value ? `, n = ${fmt(+nsel.value)}` : '');
-    count.textContent = list.length ? `${fmt(withK.length)} ${FAMILY[fam]} graph${withK.length === 1 ? '' : 's'} with a clique` + (without.length ? `, ${fmt(without.length)} without` : '') : `No ${famName} graphs match`;
+    count.textContent = list.length ? `${FAMILY[fam]}: ${fmt(list.length)} graph${list.length === 1 ? '' : 's'}` + (without.length ? ` · ${fmt(withK.length)} with a clique on the site, the others listed below` : '') : `No ${famName} graphs match`;
     // empty state
     const empty = list.length === 0;
     $('empty').hidden = !empty;
