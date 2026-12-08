@@ -63,10 +63,36 @@
   </div>
 </section>
 
+<section class="wrap section schemes-home" id="search">
+  <div class="sh-grid">
+    <div class="sh-text">
+      <p class="eyebrow">02 / Search schemes</p>
+      <h2>Bidirectional and <em>parallel</em> search</h2>
+      <p>CliMax can explore the same ordered list of subproblems from both ends. In bidirectional mode, two threads search in opposite directions and share the best clique found so far. In parallel mode, more threads work on separate subproblems, and idle threads can take over work from busy ones.</p>
+      <p class="sh-link"><a href="method.html#schemes">Explore the search schemes <span>→</span></a></p>
+    </div>
+    <figure class="sh-fig"><svg class="bidir" viewBox="0 0 534 210" role="img" aria-labelledby="bdt"><title id="bdt">A row of root subproblems in the initial order. The upward thread starts from the first and moves right, the downward thread starts from the last and moves left; they share the best clique found so far and stop when they meet.</title>
+<defs><marker id="bdar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker></defs>
+<text class="bd-l bd-lu" x="20" y="30">Upward thread</text>
+<line class="bd-a bd-au" x1="20" y1="46" x2="210" y2="46" marker-end="url(#bdar)"/>
+<rect class="bd-up" x="20" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="42.0" y="103.0">S<tspan baseline-shift="sub" font-size="10">1</tspan></text><rect class="bd-up" x="70" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="92.0" y="103.0">S<tspan baseline-shift="sub" font-size="10">2</tspan></text><rect class="bd-up" x="120" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="142.0" y="103.0">S<tspan baseline-shift="sub" font-size="10">3</tspan></text><rect class="bd-open" x="170" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="192.0" y="103.0">S<tspan baseline-shift="sub" font-size="10">4</tspan></text><rect class="bd-open" x="220" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="242.0" y="103.0">…</text><rect class="bd-open" x="270" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="292.0" y="103.0">…</text><rect class="bd-open" x="320" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="342.0" y="103.0">S<tspan baseline-shift="sub" font-size="10">n−3</tspan></text><rect class="bd-down" x="370" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="392.0" y="103.0">S<tspan baseline-shift="sub" font-size="10">n−2</tspan></text><rect class="bd-down" x="420" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="442.0" y="103.0">S<tspan baseline-shift="sub" font-size="10">n−1</tspan></text><rect class="bd-down" x="470" y="78" width="44" height="40" rx="4"/><text class="bd-t" x="492.0" y="103.0">S<tspan baseline-shift="sub" font-size="10">n</tspan></text>
+<line class="bd-a bd-ad" x1="514" y1="146" x2="324" y2="146" marker-end="url(#bdar)"/>
+<text class="bd-l bd-ld" x="514" y="172" text-anchor="end">Downward thread</text>
+<text class="bd-s" x="267.0" y="200" text-anchor="middle">shared incumbent · the search ends where the two threads meet</text>
+</svg>
+      <figcaption>The root subproblems in the initial order, one per vertex.</figcaption>
+      <!-- Performance snapshot, once the results are validated: three rows (Single thread; Bidirectional, 2 threads;
+           Parallel, the actual number of threads), each with the instances solved to optimality within the limit, and the
+           speed-up against CliMax on one thread on the instances solved by all three modes; one line with the benchmark,
+           the machine and the time limit; a link to the full results. -->
+    </figure>
+  </div>
+</section>
+
 <section class="alt">
   <div class="wrap section">
     <div class="section-head">
-      <div><p class="eyebrow">02 / Benchmarks</p><h2>Benchmark graphs, one card each.</h2></div>
+      <div><p class="eyebrow">03 / Benchmarks</p><h2>Benchmark graphs, one card each.</h2></div>
       <p>A few of the <span data-n="graphs">455</span> graphs, with their maximum clique in red. Open a card to check the clique in the viewer.</p>
     </div>
     <div class="cards" id="cards"></div>
@@ -77,7 +103,7 @@
 <section class="wrap section" id="paper">
   <div class="project">
     <div>
-      <p class="eyebrow">03 / Paper, code, and reproducibility</p>
+      <p class="eyebrow">04 / Paper, code, and reproducibility</p>
       <h2>The paper and its <em>material</em></h2>
       <p class="intro">S. Coniglio, F. Furini, J. Laserna and P. San Segundo. <em>CliMax: Three Clique Problems, One Modern Exact Solver.</em> Manuscript, 2026.</p>
       <p><span data-link-row hidden><strong>Paper:</strong> <span data-link="paper" data-link-text="the published paper" data-link-pending="hide"></span>. </span><span data-link-row hidden><strong>Code:</strong> <span data-link="release" data-link-text="CliMax 2.1.0" data-link-pending="hide"></span>, the release that runs the experiments of the paper. </span><span data-pending-note="paper release">The paper, the code (release 2.1.0) and the raw results will be linked here when they are public.</span> Online now: the <a class="inline" href="instances.html">graphs to download</a>, every clique in <a class="inline" href="data/solutions.csv">solutions.csv</a>, and the <a class="inline" href="gallery.html">gallery</a>.</p>
