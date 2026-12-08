@@ -538,3 +538,14 @@ details.help>div{overflow-x:auto}
 .hero-art svg .k5-w text.k,.hero-art svg .k5-c text.k{fill:var(--red);font-weight:700}
 .hero-art svg line{transition:stroke .35s,stroke-width .35s}
 .hero-art svg circle{transition:fill .35s,r .35s}
+/* FIG. 01: tags of the optimal clique by default, the other weights on hover or tap */
+.k5-switch{display:inline-flex;width:auto}
+.hero-art svg .k5-w rect,.hero-art svg .k5-c rect{display:none;fill:var(--paper);stroke:#cfccc0;stroke-width:1}
+.hero-art svg .k5-w text,.hero-art svg .k5-c text{display:none;font-family:var(--sans);font-size:12px;font-weight:600;fill:var(--ink);text-anchor:middle}
+.hero-art svg .k5-w .k,.hero-art svg .k5-c .k,.hero-art svg .k5-w .show,.hero-art svg .k5-c .show{display:inline}
+.hero-art svg .k5-w rect.k,.hero-art svg .k5-c rect.k{fill:var(--red-soft);stroke:var(--red)}
+.hero-art svg .k5-w text.k,.hero-art svg .k5-c text.k{fill:var(--red);font-weight:700}
+.hero-art svg .k5-hit{stroke:transparent;stroke-width:14;cursor:pointer}
+.hero-art svg[data-p=u] .k5-hit{display:none}
+.k5-result{font-family:var(--serif);font-size:20px;color:var(--red);text-align:center;margin:4px 0 14px}
+.hero-art .orbit{padding-bottom:4px}
