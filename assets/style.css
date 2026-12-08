@@ -472,3 +472,24 @@ pre.code{white-space:pre-wrap;word-break:break-word}
 .ex-title{text-align:center;font-size:clamp(28px,3vw,38px);margin:0 0 18px}
 .ex-wrap .hx-block{margin-bottom:26px}
 details.help>div{overflow-x:auto}
+/* home: the branching rule, text and a node of the CliMax-e example */
+.br-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.br-text p:not(.eyebrow){font-size:17px;line-height:1.8;color:var(--muted);max-width:540px}
+.br-text h2{margin-bottom:20px}
+.br-card{margin:0;border:1px solid var(--line);background:var(--paper);padding:26px 28px}
+.br-label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+.br-rows{margin:0;display:grid;gap:8px}
+.br-rows div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:6px}
+.br-rows dt{color:var(--muted);font-size:14px}
+.br-rows dd{margin:0;font-family:var(--serif);font-size:19px;color:var(--ink)}
+.br-rows dd.br-b{color:var(--red)}
+.br-cmp{display:flex;justify-content:center;align-items:baseline;gap:18px;margin:22px 0 2px}
+.br-big{font-family:var(--serif);font-size:56px;line-height:1;color:var(--red)}
+.br-big.br-inc{color:var(--ink)}
+.br-gt{font-family:var(--serif);font-size:40px;color:var(--ink)}
+.br-cmp-lab{display:flex;justify-content:center;gap:58px;font-size:12px;color:var(--muted);margin:0 0 16px}
+.br-card figcaption{font-size:13.5px;line-height:1.65;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+.br-foot{margin-top:34px;font-size:15px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.br-foot a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.br-foot .br-more{white-space:nowrap}
+@media(max-width:900px){.br-grid{grid-template-columns:1fr;gap:28px}.br-card{padding:20px}.br-big{font-size:46px}}
