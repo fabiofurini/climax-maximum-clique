@@ -54,14 +54,12 @@
 </div>
 
 <section class="wrap section schemes-home" id="search">
-  <div class="sh-grid">
-    <div class="sh-text">
-      <p class="eyebrow">01 / Search schemes</p>
-      <h2>Bidirectional and <em>parallel</em> search</h2>
-      <p>CliMax can explore the same ordered list of subproblems from both ends. In bidirectional mode, two threads search in opposite directions and share the best clique found so far. In parallel mode, more threads work on separate subproblems, and idle threads can take over work from busy ones.</p>
-      <p class="sh-link"><a href="method.html#schemes">Explore the search schemes <span>→</span></a></p>
-    </div>
-    <figure class="sh-fig"><svg class="bidir" viewBox="0 0 534 210" role="img" aria-labelledby="bdt"><title id="bdt">A row of root subproblems in the initial order. The upward thread starts from the first and moves right, the downward thread starts from the last and moves left; they share the best clique found so far and stop when they meet.</title>
+  <div class="sh-head">
+    <p class="eyebrow">01 / Search schemes</p>
+    <h2>Bidirectional and <em>parallel</em> search</h2>
+    <p>CliMax can explore the same ordered list of subproblems from both ends: in bidirectional mode, two threads search in opposite directions and share the best clique found so far. In parallel mode, more threads work on separate subproblems, and idle threads can take over work from busy ones.</p>
+  </div>
+  <figure class="sh-fig"><svg class="bidir" viewBox="0 0 534 210" role="img" aria-labelledby="bdt"><title id="bdt">A row of root subproblems in the initial order. The upward thread starts from the first and moves right, the downward thread starts from the last and moves left; they share the best clique found so far and stop when they meet.</title>
 <defs><marker id="bdar-u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#992d43"/></marker><marker id="bdar-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#416b91"/></marker></defs>
 <text class="bd-l bd-lu" x="20" y="30">Upward thread</text>
 <line class="bd-a bd-au" data-m="u" x1="20" y1="46" x2="210" y2="46" marker-end="url(#bdar-u)"/>
@@ -70,27 +68,24 @@
 <text class="bd-l bd-ld" x="514" y="172" text-anchor="end">Downward thread</text>
 <text class="bd-s" x="267.0" y="200" text-anchor="middle">shared incumbent · the search ends where the two threads meet</text>
 </svg>
-      <figcaption>The root subproblems in the initial order, one per vertex.</figcaption>
-      <div class="snap">
-        <p class="snap-h">Performance snapshot · CliMax-v</p>
-        <table class="snap-t">
-          <thead><tr><th>Mode</th><th>Proved optimal</th><th>Speed-up</th></tr></thead>
-          <tbody>
-            <tr><td>Single thread</td><td>263 / 295</td><td>1×</td></tr>
-            <tr><td>Bidirectional (2 threads)</td><td>265 / 295</td><td>2.1×</td></tr>
-            <tr><td>Parallel (24 threads)</td><td>269 / 295</td><td>12.3×</td></tr>
-          </tbody>
-        </table>
-        <p class="snap-n">Vertex-weighted benchmark of 295 graphs (80 DIMACS, 190 random, 25 BHOSLIB), 7,200 s per run, one Linux server, every run from the same initial bound. Speed-up: geometric mean of the time ratios against one thread on the 120 graphs proved by all three modes in at least 1 s on one thread. Campaign of 29 November to 1 December 2026, before release 2.1.0; to be updated with the final campaign. <a href="paper.html">Full results →</a></p>
-      </div>
-    </figure>
+    <figcaption>The root subproblems in the initial order, one per vertex. <a href="method.html#schemes">Explore the search schemes →</a></figcaption>
+  </figure>
+  <div class="snap">
+    <p class="snap-h">Pilot results · vertex-weighted clique</p>
+    <div class="snap-scroll"><table class="snap-t">
+      <thead><tr><th>Solver</th><th>1 thread</th><th>2 threads, bidirectional</th><th>24 threads, parallel</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Solver">CliMax-v</td><td data-l="1 thread"><span class="v"><b>263</b> proved · 1×</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>265</b> proved · <em>2.1×</em></span></td><td data-l="24 threads, parallel"><span class="v"><b>269</b> proved · <em>12.3×</em></span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="snap-n">295 vertex-weighted graphs (80 DIMACS, 190 random, 25 BHOSLIB), 7,200 s per run, one Linux server, every run from the same initial bound. Speed-up against one thread: geometric mean of the time ratios on the 120 graphs proved by all three modes in at least 1 s on one thread. Campaign of 29 November to 1 December 2026, before release 2.1.0; CliMax-u and CliMax-e follow with the final campaign. <a href="paper.html#protocol">Experimental protocol →</a></p>
   </div>
 </section>
 
 <section class="alt">
   <div class="wrap section">
     <div class="section-head">
-      <div><p class="eyebrow">02 / Benchmarks</p><h2>Benchmark graphs, one card each.</h2></div>
+      <div><p class="eyebrow">02 / Benchmarks</p><h2>Unweighted examples</h2></div>
       <p>A few of the <span data-n="graphs">455</span> graphs, with their maximum clique in red. Open a card to check the clique in the viewer.</p>
     </div>
     <div class="cards" id="cards"></div>
