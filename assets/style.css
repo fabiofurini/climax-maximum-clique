@@ -295,7 +295,6 @@ table.data td:first-child{font-family:var(--serif);font-size:16px}
 .strip-inner div span span{font-size:inherit;color:inherit}
 .side .seg button{padding:8px 4px;font-size:12.5px;white-space:nowrap}
 .pinfo{font-weight:400;display:block;margin-top:2px}
-.hero .stamp{bottom:0}
 .tabs{flex-wrap:wrap}
 .prose .eyebrow,.project .eyebrow{color:var(--red);font-size:12px;line-height:1.5}
 .authors li .aff{display:block;font-family:var(--sans);font-size:13px;line-height:1.55;color:var(--muted);margin:2px 0 14px}
@@ -378,3 +377,20 @@ pre.code{white-space:pre-wrap;word-break:break-word}
 .hero-lead+.hero-actions{margin-top:26px}
 .hero-actions+.solvers{margin:30px 0 0}
 .hero-art .after a{text-decoration:underline;text-underline-offset:3px;color:var(--red)}
+/* the example of FIG. 02 (section 01): fixed layout, each objective shows only its own weights */
+.hx-block{margin:0 auto 40px;max-width:560px}
+.hx-wrap{position:relative}
+.hx-wrap .stamp{bottom:0}
+.hx-block .hx{max-width:460px}
+.hx-c rect{fill:var(--bg)}
+.hx .hx-c,.hx .hx-w{display:none}
+.hx[data-p=v] .hx-w,.hx[data-p=e] .hx-c{display:inline}
+.hx .hx-c text{font-size:15px;font-weight:700;fill:var(--ink)}
+.hx .hx-v text.hx-w{font-size:15px;font-weight:700;fill:var(--ink)}
+.hx[data-p=e] .hx-c.ke text{fill:var(--red)}
+.hx-cap{border-top:1px solid var(--line);padding-top:12px;font-size:13.5px;color:var(--muted);line-height:1.7}
+.hx-cap .on{color:var(--red);font-weight:600}
+.hx-cap a{text-decoration:underline;text-underline-offset:3px;color:var(--red)}
+.hx[data-p=v] .hx-v text.hx-w,.hx[data-p=e] .hx-c text{fill:var(--ink);font-size:15px;font-weight:700}
+.hx[data-p=e] .hx-c.ke text{fill:var(--red)}
+.hx-cap a{white-space:nowrap}.hx-block{max-width:600px}
