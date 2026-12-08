@@ -525,3 +525,11 @@ details.help>div{overflow-x:auto}
 .hero-parts strong{color:var(--ink);font-weight:600}
 .hero-parts+.hero-actions{margin-top:28px}
 .snap-lead{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:0 0 14px}
+/* FIG. 01 under the three objectives */
+.k5-switch{display:flex;margin-bottom:10px}
+.k5-switch button{padding:7px 12px;font-size:13.5px}
+.hero-art svg .k5-w,.hero-art svg .k5-c{display:none}
+.hero-art svg[data-p=v] .k5-w,.hero-art svg[data-p=e] .k5-c{display:inline}
+.hero-art svg .k5-w rect,.hero-art svg .k5-c rect{fill:#faf8f4}
+.hero-art svg .k5-w text,.hero-art svg .k5-c text{font-family:var(--sans);font-size:13px;font-weight:700;fill:var(--ink);text-anchor:middle}
+.hero-art svg .k5-w text.k,.hero-art svg .k5-c text.k{fill:var(--red)}
