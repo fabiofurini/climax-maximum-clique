@@ -518,3 +518,4 @@ details.help>div{overflow-x:auto}
 .snap-4{min-width:760px}.snap-4 td:nth-child(n+2),.snap-4 th:nth-child(n+2){text-align:right}.snap-t small{font-size:11.5px;color:var(--muted)}
 @media(max-width:640px){.snap-4{min-width:0}}
 .hero-lead a{color:var(--red);text-decoration:underline;text-underline-offset:3px}
+.snap-4{min-width:680px}
