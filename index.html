@@ -6,7 +6,7 @@
 <title>CliMax — Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="CliMax: three exact branch-and-bound solvers for unweighted, vertex-weighted, and edge-weighted maximum clique problems. The method, the benchmark graphs with their cliques, a viewer that checks each clique in the browser, and the reproducibility material of the paper.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612082059">
+<link rel="stylesheet" href="assets/style.css?v=202612082101">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -120,11 +120,11 @@
     <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.1.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
-<script src="data/links.js?v=202612082059"></script>
-<script src="data/site-data.js?v=202612082059"></script>
-<script src="data/local-files.js?v=202612082059"></script>
-<script src="data/thumbs.js?v=202612082059"></script>
-<script src="assets/site.js?v=202612082059"></script>
+<script src="data/links.js?v=202612082101"></script>
+<script src="data/site-data.js?v=202612082101"></script>
+<script src="data/local-files.js?v=202612082101"></script>
+<script src="data/thumbs.js?v=202612082101"></script>
+<script src="assets/site.js?v=202612082101"></script>
 <script>
 (() => {
   const D = window.CLIMAX_DATA, T = window.CLIMAX_THUMBS;
@@ -156,22 +156,27 @@
   const label = (g, x, y, t, key) => { const r = document.createElementNS(NS, 'rect'), tx = document.createElementNS(NS, 'text'), w = 8 + 8 * String(t).length;
     r.setAttribute('x', x - w / 2); r.setAttribute('y', y - 9); r.setAttribute('width', w); r.setAttribute('height', 17); r.setAttribute('rx', 8);
     tx.setAttribute('x', x); tx.setAttribute('y', y + 4); tx.textContent = t; tx.dataset.key = key; g.appendChild(r); g.appendChild(tx); };
-  // each vertex weight on the first side, from the outward one, whose tag stays clear of every vertex (radius 17) and earlier tag
+  // distance from a point to a segment
+  const sd = (x, y, [x1, y1], [x2, y2]) => { const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - x1 - t * dx, y - y1 - t * dy); };
+  const segs = lines.map(e => ({u: e.u, v: e.v, a: pos[e.u], b: pos[e.v]}));
+  // each vertex weight beside its vertex, on the side farthest from every edge, vertex and other tag
   const vtags = [];
-  for (const v in pos) { const [x, y] = pos[v], a0 = Math.atan2(y - cy, x - cx); let at = null;
-    for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.2, -2.2, Math.PI]) { const a = a0 + da, tx = x + Math.cos(a) * 34, ty = y + Math.sin(a) * 34;
-      if (Object.values(pos).every(([px, py]) => Math.hypot(px - tx, py - ty) > 29) && vtags.every(([qx, qy]) => Math.hypot(qx - tx, qy - ty) > 22)) { at = [tx, ty]; break; } }
-    if (!at) at = [x + Math.cos(a0) * 34, y + Math.sin(a0) * 34];
-    vtags.push(at); label(gv, at[0], at[1], W[v], 'v' + v); }
-  const placed = Object.values(pos).map(p => [p[0], p[1], 20]);
-  const order = lines.slice().sort((a, b) => Math.hypot(pos[a.u][0] - pos[a.v][0], pos[a.u][1] - pos[a.v][1]) - Math.hypot(pos[b.u][0] - pos[b.v][0], pos[b.u][1] - pos[b.v][1]));
-  for (const e of order) {
+  for (const v in pos) { const [x, y] = pos[v]; let best = null;
+    for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, tx = x + Math.cos(a) * 31, ty = y + Math.sin(a) * 31;
+      if (tx < 14 || tx > 486 || ty < 30 || ty > 480) continue;
+      const sc = Math.min(...segs.map(s => sd(tx, ty, s.a, s.b)), ...Object.entries(pos).filter(([w]) => w !== v).map(([, [px, py]]) => Math.hypot(px - tx, py - ty) - 20), ...vtags.map(([qx, qy]) => Math.hypot(qx - tx, qy - ty) - 12));
+      if (!best || sc > best[2]) best = [tx, ty, sc]; }
+    vtags.push(best); label(gv, best[0], best[1], W[v], 'v' + v); }
+  // each edge weight on its own edge, where it is farthest from the other edges, the vertices and the tags placed so far
+  const placed = [];
+  for (const e of lines) {
     const [x1, y1] = pos[e.u], [x2, y2] = pos[e.v]; let best = null;
-    for (const t of [0.5, 0.42, 0.58, 0.35, 0.65, 0.3, 0.7]) {
-      const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t, sc = Math.min(...placed.map(([px, py, r]) => Math.hypot(px - x, py - y) - r));
-      if (!best || sc > best[2] + 0.5) best = [x, y, sc];
+    for (let t = 0.22; t <= 0.781; t += 0.04) {
+      const x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+      const sc = Math.min(...segs.filter(s => !(s.u === e.u && s.v === e.v)).map(s => sd(x, y, s.a, s.b)), ...Object.values(pos).map(([px, py]) => Math.hypot(px - x, py - y) - 20), ...placed.map(([px, py]) => Math.hypot(px - x, py - y) - 12));
+      if (!best || sc > best[2]) best = [x, y, sc];
     }
-    placed.push([best[0], best[1], 11]); label(ge, best[0], best[1], C[e.u + '-' + e.v], 'e' + e.u + '-' + e.v);
+    placed.push(best); label(ge, best[0], best[1], C[e.u + '-' + e.v], 'e' + e.u + '-' + e.v);
   }
   svg.insertBefore(ge, svg.querySelector('g.vtx')); svg.appendChild(gv);
   const tag = key => { const t = svg.querySelector(`text[data-key="${key}"]`); return t ? [t, t.previousSibling] : []; };
