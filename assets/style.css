@@ -562,3 +562,8 @@ details.help>div{overflow-x:auto}
 .k5-result{margin-top:16px}.hero-art svg g.vtx.kv circle{stroke:#7d2236}
 /* FIG. 01: every weight of the selected objective is shown, the optimal clique's in red */
 .hero-art svg .k5-w rect,.hero-art svg .k5-c rect,.hero-art svg .k5-w text,.hero-art svg .k5-c text{display:inline}
+
+/* authors under the page title */
+.hero-authors{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:18px 0 22px}
+.hero-authors a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+@media(max-width:760px){.hero-authors{font-size:17px}}
