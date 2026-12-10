@@ -42,7 +42,7 @@
     <a href="data/solutions.csv"><strong>solutions.csv</strong>one row per graph and problem: value, status, clique, reference value</a>
     <a href="data/site-data.json"><strong>site-data.json</strong>the same data with the sources of the reference values, as the pages read it</a>
   </div>
-  <p style="max-width:860px;margin-top:22px">The results online are a <strong>snapshot of the catalogue</strong>, not the results of the paper: runs of 30 seconds made for this site on 3 December 2026 (<a href="data/runs/climax_30s_2026_12_03.csv">the runs</a>, <a href="data/runs/README.md">how they were made</a>), with the reference values of the literature. Of the <span data-n="instances">1,365</span> graph–problem pairs, <span data-n="optimal">671</span> have a clique proved optimal by CliMax, <span data-n="best">169</span> the best clique of a run stopped before its proof, and <span data-n="open">525</span> no clique yet. The <a href="gallery.html">gallery</a> and the <a href="viewer.html">viewer</a> show them graph by graph, and the viewer checks every clique in the browser.</p>
+  <p style="max-width:860px;margin-top:22px">The results online come from the <strong>final campaign of the paper</strong>: CliMax-u and CliMax-v 2.1.0 and CliMax-e 2.1.1, one run per graph and problem, 3,600 seconds on one thread, completed by the 30-second runs made for this site on 3 December 2026 (<a href="data/runs/climax_30s_2026_12_03.csv">the runs</a>, <a href="data/runs/README.md">how they were made</a>), with the reference values of the literature. Every one of the <span data-n="instances">1,365</span> graph–problem pairs has a clique: <span data-n="optimal">1,193</span> are proved optimal by CliMax and <span data-n="best">172</span> are the best clique of a run stopped at the time limit. The <a href="gallery.html">gallery</a> and the <a href="viewer.html">viewer</a> show them graph by graph, and the viewer checks every clique in the browser.</p>
 </section>
 
 <section class="alt">
@@ -194,9 +194,9 @@ python3 -I paper/analysis/aggregates.py       # every number quoted in the text<
     <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.1.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
-<script src="data/links.js?v=202612082101"></script>
-<script src="data/site-data.js?v=202612082101"></script>
-<script src="assets/site.js?v=202612082101"></script>
+<script src="data/links.js?v=202612101500"></script>
+<script src="data/site-data.js?v=202612101500"></script>
+<script src="assets/site.js?v=202612101500"></script>
 <script>
 document.getElementById('bCite').onclick = async e => {
   const b = e.currentTarget;

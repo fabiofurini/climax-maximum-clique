@@ -102,7 +102,7 @@
       + without.map(g => { const k = g[prob] && g[prob].known; return `<tr><td><a href="viewer.html?instance=${encodeURIComponent(g.name)}&problem=${prob}">${g.name}</a>${g.served ? '' : ' <span class="small muted">(local copy needed)</span>'}</td><td class="num">${fmt(g.n)}</td><td class="num">${fmt(g.m)}</td><td class="num">${k ? fmt(k.value) + (k.status === 'optimum' ? '' : '*') : '—'}</td></tr>`; }).join('') + '</tbody>';
     if (t && without.length && !withK.length) nc.open = true;   // a search that only reaches this list opens it
     const P = D.problems[prob];
-    $('gnote').textContent = `${PINFO[prob].name} (${PINFO[prob].solver}), all families: ${fmt(P.cliques)} cliques on the site, ${fmt(P.optimal)} proved optimal, ${fmt(P.best)} best found and not proved, ${fmt(P.open)} graphs not yet on the site. "ref": the reference value, shown when the clique is not proved optimal (* best known value, optimality not proved). A card draws at most 48 vertices besides the clique and a sample of their edges.`;
+    $('gnote').textContent = `${PINFO[prob].name} (${PINFO[prob].solver}), all families: ${fmt(P.cliques)} cliques on the site, ${fmt(P.optimal)} proved optimal, ${fmt(P.best)} best found and not proved${P.open ? `, ${fmt(P.open)} graphs not yet on the site` : ''}. "ref": the reference value, shown when the clique is not proved optimal (* best known value, optimality not proved). A card draws at most 48 vertices besides the clique and a sample of their edges.`;
     try {
       const u = new URLSearchParams();
       if (fam !== 'dimacs') u.set('family', fam);
