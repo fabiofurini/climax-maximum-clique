@@ -567,3 +567,15 @@ details.help>div{overflow-x:auto}
 .hero-authors{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:18px 0 22px}
 .hero-authors a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 @media(max-width:760px){.hero-authors{font-size:17px}}
+/* 12 Dec 2026: the example under both weights (CliMax-VE): the vertex and the edge weights, the clique of E */
+.hx[data-p=ve] .hx-w,.hx[data-p=ve] .hx-c{display:inline}
+.hx[data-p=ve] .hx-v text.hx-w,.hx[data-p=ve] .hx-c text{fill:var(--ink);font-size:15px;font-weight:700}
+.hx[data-p=ve] .hx-e.ke{stroke:var(--red);stroke-width:4;stroke-linecap:round}
+.hx[data-p=ve] .hx-v.ke circle{fill:var(--red)}
+.hx[data-p=ve] .hx-v.ke text:not(.hx-w){fill:#fff}
+.hx[data-p=ve] .hx-c.ke text{fill:var(--red)}
+/* the viewer's side column: four objectives on two rows */
+.side #prob{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.side #prob button{border-right:1px solid #e1dfd6;border-bottom:1px solid #e1dfd6}
+.side #prob button:nth-child(2n){border-right:0}
+.side #prob button:nth-child(n+3){border-bottom:0}

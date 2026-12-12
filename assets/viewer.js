@@ -10,21 +10,23 @@ let firstView = null;
 function instanceURL(){ if (!st.inst) return; try { history.replaceState(null, '', `?instance=${encodeURIComponent(st.inst.name)}&problem=${st.prob}&view=${st.view}&edges=${st.edges ? 1 : 0}`); } catch (e) {} }   // the view of the page opened without a graph, applied once the default graph is read
 const st = {n: 0, eu: null, ev: null, deg: null, name: '', inst: null, K: [], Ktext: '', Kname: '', prob: 'u', view: 'circle',
   edges: true, hi: -1, x: null, y: null, sample: null, missing: [], bad: 0, cnt: null, info: '', fromThumb: false, example: false};
-// The example "one graph, three objectives" (drawn above the explorer when it is open): explicit weights, a different optimal clique for each objective.
+// The example "one graph, four objectives" (drawn above the explorer when it is open): explicit weights, a different optimal clique for each of
+// the first three objectives; under both weights (ve) the clique of E, value 39.
 // Checked by enumerating its 31 cliques, and by climax-u, climax-v --weights wclq and climax-e --weights explicit.
 const EXAMPLE = {
   n: 7,
   edges: [[1, 2, 1], [1, 3, 3], [1, 4, 2], [1, 5, 9], [1, 6, 9], [2, 3, 3], [2, 4, 5], [2, 5, 5], [2, 7, 6], [3, 4, 5], [3, 7, 4], [4, 6, 8], [5, 6, 7], [5, 7, 1]],
   w: [2, 6, 1, 7, 8, 4, 7],
-  cliques: {u: [1, 2, 3, 4], v: [2, 5, 7], e: [1, 5, 6]},
-  values: {u: 4, v: 21, e: 25},
+  cliques: {u: [1, 2, 3, 4], v: [2, 5, 7], e: [1, 5, 6], ve: [1, 5, 6]},
+  values: {u: 4, v: 21, e: 25, ve: 39},
   count: 31
 };
-// the file of the example for problem p, as the solver reads it: no weights for U, "n i w" lines for V, "e i j c" for E
+// the file of the example for problem p, as the solver reads it: no weights for U, "n i w" lines for V, "e i j c" for E, both for VE
 function exampleText(p){
-  const E = EXAMPLE, head = `c the example of the CliMax viewer: one graph, three objectives\np edge ${E.n} ${E.edges.length}\n`;
+  const E = EXAMPLE, head = `c the example of the CliMax viewer: one graph, four objectives\np edge ${E.n} ${E.edges.length}\n`;
   if (p === 'v') return head + E.w.map((w, i) => `n ${i + 1} ${w}`).join('\n') + '\n' + E.edges.map(([a, b]) => `e ${a} ${b}`).join('\n') + '\n';
   if (p === 'e') return head + E.edges.map(([a, b, c]) => `e ${a} ${b} ${c}`).join('\n') + '\n';
+  if (p === 've') return head + E.w.map((w, i) => `n ${i + 1} ${w}`).join('\n') + '\n' + E.edges.map(([a, b, c]) => `e ${a} ${b} ${c}`).join('\n') + '\n';
   return head + E.edges.map(([a, b]) => `e ${a} ${b}`).join('\n') + '\n';
 }
 
@@ -129,13 +131,13 @@ async function fetchBytes(url, label){
 const fileW = () => st.wsrc === 'file' && (st.fileVW || st.fileEW);
 // every weight and value is a BigInt; Number() of one is taken only for drawing (sizes of vertices and edges)
 const VW = i => fileW() ? (st.fileVW ? st.fileVW[i - 1] || 0n : 0n) : BigInt(vw(i));
-const EW = (a, b) => { if (!fileW()) return BigInt(ew(a, b)); if (!st.fileEW) return 0n; const u = Math.min(a, b) - 1, v = Math.max(a, b) - 1; return st.fileEW.get(u * st.n + v) || 0n; };
+const EW = (a, b) => { if (!fileW()) return BigInt(st.prob === 've' ? ewVE(a, b) : ew(a, b)); if (!st.fileEW) return 0n; const u = Math.min(a, b) - 1, v = Math.max(a, b) - 1; return st.fileEW.get(u * st.n + v) || 0n; };
 const sameValue = (a, b) => a != null && b != null && BigInt(a) === BigInt(b);
 function value(K, p){
   if (p === 'u') return BigInt(K.length);
   let s = 0n;
-  if (p === 'v' || fileW()) for (const i of K) s += VW(i);
-  if (p === 'e') for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) s += EW(K[a], K[b]);
+  if (p === 'v' || p === 've' || fileW()) for (const i of K) s += VW(i);
+  if (p === 'e' || p === 've') for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) s += EW(K[a], K[b]);
   return s;
 }
 
@@ -240,14 +242,14 @@ function draw(){
   if (st.view === 'matrix') drawMatrix(g, W, H); else drawGraph(g, W, H);
 }
 function kStyle(){
-  // the logo's convention: CliMax-v shows weight by the size of a vertex, CliMax-e by the width of an edge
+  // the logo's convention: CliMax-v shows weight by the size of a vertex, CliMax-e by the width of an edge, CliMax-VE both
   const K = st.Kok || [], k = K.length, p = st.prob;
   st.wmaxV = Math.max(1e-9, ...K.slice(0, 100).map(v => Number(VW(v)))); st.wmaxE = 1e-9;
-  if (p === 'e' && k <= 40) for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) st.wmaxE = Math.max(st.wmaxE, Number(EW(K[a], K[b])));
+  if ((p === 'e' || p === 've') && k <= 40) for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) st.wmaxE = Math.max(st.wmaxE, Number(EW(K[a], K[b])));
   const base = k <= 12 ? 9 : k <= 30 ? 6 : k <= 100 ? 4 : 2.5;
   return {
-    r: v => p === 'v' && k <= 100 ? base * (0.55 + 0.9 * Number(VW(v)) / st.wmaxV) : base,
-    w: (a, b) => p === 'e' && k <= 40 ? 0.6 + 4.2 * Number(EW(a, b)) / st.wmaxE : k <= 12 ? 2.6 : k <= 40 ? 1.6 : k <= 150 ? 0.7 : 0.35,
+    r: v => (p === 'v' || p === 've') && k <= 100 ? base * (0.55 + 0.9 * Number(VW(v)) / st.wmaxV) : base,
+    w: (a, b) => (p === 'e' || p === 've') && k <= 40 ? 0.6 + 4.2 * Number(EW(a, b)) / st.wmaxE : k <= 12 ? 2.6 : k <= 40 ? 1.6 : k <= 150 ? 0.7 : 0.35,
     alpha: k <= 150 ? 0.95 : 0.5
   };
 }
@@ -361,7 +363,7 @@ function contrib(v){
   const p = st.prob, K = curK();
   if (p === 'u') return 1n;
   if (p === 'v') return VW(v);
-  let s = 0n; for (const u of K) if (u !== v) s += EW(u, v); return s;
+  let s = p === 've' ? VW(v) : 0n; for (const u of K) if (u !== v) s += EW(u, v); return s;
 }
 function setText(){
   const p = st.prob, K = curK(), k = K.length, pairs = k * (k - 1) / 2;
@@ -373,7 +375,9 @@ function setText(){
   const conv = ' Weights of the benchmark: the convention of the literature for these graphs; CliMax accepts any weights, read from the file.';
   $('pinfo').textContent = p === 'u' ? 'Value: the number of vertices.'
     : fileW() ? (p === 'v' ? 'Value: the sum of the vertex weights of the file.' : 'Value: the sum of the edge weights of the file, plus its vertex weights.')
-    : p === 'v' ? 'Value: the sum of the vertex weights, here w(i) = (i mod 200) + 1.' + conv : 'Value: the sum of the edge weights, here c(i, j) = ((i + j) mod 200) + 1, vertices weighing 0.' + conv;
+    : p === 'v' ? 'Value: the sum of the vertex weights, here w(i) = (i mod 200) + 1.' + conv
+    : p === 've' ? 'Value: the sum of the vertex weights w(i) = (i mod 200) + 1 and of the edge weights c(i, j) = ((i + j) mod 20) + 1, the rule of CliMax-VE (climax-e --weights vertex-edge-dimacs); CliMax accepts any weights, read from the file.'
+    : 'Value: the sum of the edge weights, here c(i, j) = ((i + j) mod 200) + 1, vertices weighing 0.' + conv;
   const f = [['Vertices', st.n ? fmt(st.n) : (st.inst ? fmt(st.inst.n) : '0')], ['Edges', st.n ? fmt(st.eu.length) : (st.inst ? fmt(st.inst.m) : '0')]];
   if (st.K.length) f.push(['Clique vertices', fmt(k)], [p === 'u' ? 'Value (size)' : 'Value (weight)', fmt(val)]);
   if (st.K.length && st.n) f.push(['Pairs checked', fmt(pairs)], ['Missing edges', fmt(st.missing.length + st.bad)]);
@@ -412,7 +416,7 @@ function setText(){
         ? `${statusBadge('optimal')} proved by ${PINFO[p].solver}: no clique of ${PINFO[p].name} value above ${fmt(rec.value)} exists in this graph`
         : `${statusBadge('best')} not proved: the best clique ${PINFO[p].solver} found before its run stopped` + (rec.upper_bound ? `; the run proved the upper bound ${fmt(rec.upper_bound)}` : '')]);
     } else {
-      dl.push(['Result', `${statusBadge('open')} no clique for this graph and problem on the site yet: it will come from the final campaign`]);
+      dl.push(['Result', `${statusBadge('open')} no clique for this graph and problem on the site yet: it will come from ${p === 've' ? 'longer runs of CliMax-VE' : 'the final campaign'}`]);
     }
     if (rec.known) {
       const gap = rec.status === 'best' && rec.value != null && rec.known.value > rec.value ? ` · the clique on this site is ${fmt(rec.known.value - rec.value)} below it` : '';
@@ -434,12 +438,12 @@ function setText(){
     b.innerHTML = `<span class="sw" style="background:${RED};border-radius:50%"></span><span><span class="t"></span><span class="meter"><i></i></span></span><span class="n w"></span>`;
     b.querySelector('.t').textContent = `vertex ${v}` + (st.n ? ` · degree ${fmt(st.deg[v - 1])}` : '');
     b.querySelector('i').style.width = (100 * Number(c) / big) + '%';
-    b.querySelector('.n').textContent = p === 'u' ? '1' : p === 'v' ? `w = ${fmt(c)}` : `Σc = ${fmt(c)}` + (fileW() && st.fileVW ? ` · w = ${fmt(VW(v))}` : '');
+    b.querySelector('.n').textContent = p === 'u' ? '1' : p === 'v' ? `w = ${fmt(c)}` : p === 've' ? `w + Σc = ${fmt(c)}` : `Σc = ${fmt(c)}` + (fileW() && st.fileVW ? ` · w = ${fmt(VW(v))}` : '');
     b.onclick = () => { st.hi = st.hi === v - 1 ? -1 : v - 1; setText(); draw(); };
     box.appendChild(b);
   }
   $('clsInfo').textContent = !k ? 'Load a clique to list its vertices.' :
-    (p === 'u' ? `${fmt(k)} vertices, each counting 1.` : p === 'v' ? `${fmt(k)} vertices with their weights w(i); the value is their sum.` : `${fmt(k)} vertices, each with the sum of the weights of its ${fmt(k - 1)} edges inside the clique. Every edge is counted at both ends, so the edge part of the value is half the total.`)
+    (p === 'u' ? `${fmt(k)} vertices, each counting 1.` : p === 'v' ? `${fmt(k)} vertices with their weights w(i); the value is their sum.` : p === 've' ? `${fmt(k)} vertices, each with its weight w(i) plus the sum of the weights of its ${fmt(k - 1)} edges inside the clique. Every edge is counted at both ends, so the edge part of the value is half the sum of the Σc.` : `${fmt(k)} vertices, each with the sum of the weights of its ${fmt(k - 1)} edges inside the clique. Every edge is counted at both ends, so the edge part of the value is half the total.`)
     + (K.length > show.length ? ` The first ${show.length} are listed.` : '') + ' Select a vertex to highlight it.';
   const mode = $('mode');
   if (st.fromThumb) mode.textContent = `Sample of ${st.thumb ? st.thumb.s.length : 0} vertices`;
@@ -538,7 +542,7 @@ function loadExample(p){
 }
 // the drawing of the example, above the explorer: fixed positions, only the weights of the selected objective,
 // the optimal clique and its value underneath
-const EXOPT = {u: 'Optimal clique {1, 2, 3, 4}: value 4 (four vertices)', v: 'Optimal clique {2, 5, 7}: value 6 + 8 + 7 = 21', e: 'Optimal clique {1, 5, 6}: value 9 + 9 + 7 = 25'};
+const EXOPT = {u: 'Optimal clique {1, 2, 3, 4}: value 4 (four vertices)', v: 'Optimal clique {2, 5, 7}: value 6 + 8 + 7 = 21', e: 'Optimal clique {1, 5, 6}: value 9 + 9 + 7 = 25', ve: 'Optimal clique {1, 5, 6}: value (2 + 8 + 4) + (9 + 9 + 7) = 39'};
 function showExample(p){
   const box = $('exBlock'); if (!box) return;
   box.hidden = !p;
@@ -585,7 +589,7 @@ cv.addEventListener('pointermove', e => {
   if (!st.n || st.fromThumb) return;
   const b = cv.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top;
   let txt = '';
-  const desc = v => `vertex ${v + 1}, degree ${fmt(st.deg[v])}` + (st.inK && st.inK[v] >= 0 ? ', in the clique' : st.cnt && st.Kok && st.Kok.length ? `, ${st.cnt[v]} of ${st.Kok.length} clique vertices adjacent` : '') + (st.prob === 'v' ? `, w = ${fmt(VW(v + 1))}` : '');
+  const desc = v => `vertex ${v + 1}, degree ${fmt(st.deg[v])}` + (st.inK && st.inK[v] >= 0 ? ', in the clique' : st.cnt && st.Kok && st.Kok.length ? `, ${st.cnt[v]} of ${st.Kok.length} clique vertices adjacent` : '') + (st.prob === 'v' || st.prob === 've' ? `, w = ${fmt(VW(v + 1))}` : '');
   if (st.view === 'matrix' && st.mat) {
     const {ox, oy, S} = st.mat, a = Math.floor((mx - ox) / S * st.n), c = Math.floor((my - oy) / S * st.n);
     if (a >= 0 && c >= 0 && a < st.n && c < st.n) txt = `row: vertex ${st.order[c] + 1} · column: vertex ${st.order[a] + 1}`;

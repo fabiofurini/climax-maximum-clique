@@ -5,11 +5,12 @@
 })();
 // integers with thousands separators; BigInt values (the viewer's exact sums) keep every digit
 const fmt = x => (typeof x === 'bigint' ? x : Number(x)).toLocaleString('en-US');
-const PROBLEMS = ['u', 'v', 'e'];
+const PROBLEMS = ['u', 'v', 'e', 've'];
 const PINFO = {
   u: {short: 'U', name: 'MCP', solver: 'CliMax-u', what: 'maximum clique', unit: 'vertices', sym: 'ω'},
   v: {short: 'V', name: 'MWCP', solver: 'CliMax-v', what: 'maximum vertex-weighted clique', unit: 'weight', sym: 'w(K)'},
-  e: {short: 'E', name: 'EWMCP', solver: 'CliMax-e', what: 'maximum edge-weighted clique', unit: 'weight', sym: 'c(K)'}
+  e: {short: 'E', name: 'EWMCP', solver: 'CliMax-e', what: 'maximum edge-weighted clique', unit: 'weight', sym: 'c(K)'},
+  ve: {short: 'VE', name: 'VE-MWCP', solver: 'CliMax-VE', what: 'maximum clique with vertex and edge weights', unit: 'weight', sym: 'w(K) + c(K)'}
 };
 const STATUS = {optimal: 'optimal', best: 'best found', open: 'not yet on the site', checked: 'checked', known: 'ref'};
 // What each mark means, the same wording on every page.
@@ -24,11 +25,15 @@ const FAMILY = {dimacs: 'DIMACS', bhoslib: 'BHOSLIB', random: 'Random'};
 // The weight rules of the benchmark, on one-based labels.
 const vw = i => (i % 200) + 1;
 const ew = (i, j) => ((i + j) % 200) + 1;
+// CliMax-VE, both weights: the vertex rule above and edges ((i + j) mod 20) + 1 (climax-e --weights vertex-edge-dimacs)
+const ewVE = (i, j) => ((i + j) % 20) + 1;
 function cliqueValue(K, p){
   if (p === 'u') return K.length;
   let s = 0;
-  if (p === 'v') { for (const i of K) s += vw(i); return s; }
-  for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) s += ew(K[a], K[b]);
+  if (p === 'v' || p === 've') for (const i of K) s += vw(i);
+  if (p === 'v') return s;
+  const c = p === 've' ? ewVE : ew;
+  for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) s += c(K[a], K[b]);
   return s;
 }
 function statusBadge(s){ return `<span class="st ${s}">${STATUS[s]}</span>`; }

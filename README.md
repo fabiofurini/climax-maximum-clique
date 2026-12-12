@@ -20,10 +20,11 @@ CliMax finds on them, checks every clique in the browser, and gathers the reprod
   bound strengthening, example) and the four search schemes they share (upward, downward, bidirectional,
   parallel). Its figures are `assets/figures/method_*.svg`.
 - [`gallery.html`](gallery.html): one family at a time (tabs DIMACS, BHOSLIB, Random, with a vertex-count menu for
-  the random graphs), 24 cards per page for the graphs with a clique under the selected objective, with its status
+  the random graphs), four objectives (unweighted, vertex weights, edge weights, and both: CliMax-VE, from 30 s runs
+  on the graphs with up to 1,000,000 edges so far), 24 cards per page for the graphs with a clique under the selected objective, with its status
   (*optimal*: proved by CliMax; *best found*: not proved) and the reference value (*ref*) when the clique is not
   proved optimal; the graphs without a clique are in a collapsible list. Everything is kept in the URL:
-  `gallery.html?family=random&n=200&problem=v&density=0.8-1.01&status=optimal&q=er&page=2`.
+  `gallery.html?family=random&n=200&problem=v&density=0.8-1.01&status=optimal&q=er&page=2` (`problem=u`, `v`, `e` or `ve`).
 - [`viewer.html`](viewer.html): draws a graph with its clique, lists the vertices of the clique with their
   weights, checks every pair and computes the value under the problem's weights. It keeps apart what is checked
   in the browser (feasibility and value), what the solver proved (optimality), the reference value and the
