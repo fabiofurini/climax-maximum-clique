@@ -1,11 +1,13 @@
 # CliMax — Exact Solvers for Maximum Clique Problems
 
-Three branch-and-bound solvers for unweighted, vertex-weighted, and edge-weighted maximum clique problems, by
-Stefano Coniglio, Fabio Furini, Javier Laserna and Pablo San Segundo: CliMax-u for the maximum clique problem
-(MCP), CliMax-v for the maximum weight clique problem (MWCP) and CliMax-e for the edge-weighted maximum clique
-problem (EWMCP), with any non-negative integer weights read from the graph file. In the tests on this site the
-weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices,
-c(i, j) = ((i + j) mod 200) + 1 for edges, with vertex weights zero for the EWMCP.
+Branch-and-bound solvers for unweighted, vertex-weighted, edge-weighted, and vertex-and-edge-weighted maximum
+clique problems, by Stefano Coniglio, Fabio Furini, Javier Laserna and Pablo San Segundo: CliMax-u for the maximum
+clique problem (MCP), CliMax-v for the maximum weight clique problem (MWCP), CliMax-e for the edge-weighted maximum
+clique problem (EWMCP) and CliMax-VE for the general problem with weights on both, with any non-negative integer
+weights read from the graph file. In the tests on this site the weights follow the convention of the literature
+for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges, with vertex
+weights zero for the EWMCP; CliMax-VE takes w(i) = (i mod 200) + 1 and c(i, j) = ((i + j) mod 20) + 1, so that
+vertices and edges weigh about the same in an optimal clique.
 
 This is the companion site of the paper *CliMax: Three Clique Problems, One Modern Exact Solver* (manuscript,
 2026). It presents the method, the 455 benchmark graphs (80 DIMACS, 25 BHOSLIB, 350 random) with the cliques

@@ -6,7 +6,7 @@
 <title>Method — CliMax: Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="How CliMax solves maximum clique problems: the common skeleton (partial clique, candidates, incumbent, pruned set and branching set), the bound of each of the three solvers CliMax-u, CliMax-v and CliMax-e with a small example, and the four search schemes they share.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612101200">
+<link rel="stylesheet" href="assets/style.css?v=202612121800">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -35,20 +35,22 @@
 
 <section class="wrap section prose" id="problems" style="padding-top:56px">
   <p class="eyebrow">01 / The problems</p>
-  <h2 style="margin-top:0">Three objectives on one graph.</h2>
+  <h2 style="margin-top:0">Four objectives on one graph.</h2>
   <p>A clique of a graph is a set of vertices joined pairwise by edges. With a weight w(v) ≥ 0 on each vertex and a weight c(u, v) ≥ 0 on each edge, the value of a clique K is</p>
   <p class="formula-line">W(K) = Σ<sub>v ∈ K</sub> w(v) + Σ<sub>{u, v} ⊆ K</sub> c(u, v),</p>
-  <p>the total weight of its vertices and of the edges it contains. The three problems are special cases, and each has its own solver:</p>
+  <p>the total weight of its vertices and of the edges it contains. This is the general problem, solved by <span style="white-space:nowrap">CliMax-VE</span>; the other three are special cases, and each has its own solver:</p>
   <div class="table-scroll"><table class="data">
     <thead><tr><th>Problem</th><th>Solver</th><th>Weights</th><th>Value of a clique K</th></tr></thead>
     <tbody>
       <tr><td>Maximum clique (MCP)</td><td>CliMax-u</td><td>w ≡ 1, c ≡ 0</td><td>its number of vertices</td></tr>
       <tr><td>Maximum weight clique (MWCP)</td><td>CliMax-v</td><td>c ≡ 0</td><td>the sum of the weights of its vertices</td></tr>
       <tr><td>Edge-weighted maximum clique (EWMCP)</td><td>CliMax-e</td><td>w ≡ 0</td><td>the sum of the weights of its edges</td></tr>
+      <tr><td>Vertex- and edge-weighted maximum clique</td><td>CliMax-VE</td><td>any</td><td>the sum of the weights of its vertices and of its edges</td></tr>
     </tbody>
   </table></div>
-  <p>CliMax-e also accepts vertex weights together with the edge weights, and then solves the problem with both. The weights can be any non-negative integers, read from the graph file: a line <code>n i w</code> gives vertex i the weight w, a line <code>e i j c</code> gives the edge between i and j the weight c. In the tests on this site, the weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges, with the vertices numbered from 1, and vertex weights zero for the EWMCP.</p>
-  <p>All three problems are NP-hard: no method is known that is fast on every graph. Exact solvers therefore do not list the cliques. They search, and they cut away large parts of the search with arguments that are cheap to compute and always valid.</p>
+  <p>CliMax-VE is the solver of CliMax-e run with vertex weights as well: its bound starts the value of every candidate at the candidate's own weight, so the general problem needs no other machinery (<code>climax-e --weights vertex-edge-dimacs</code>). The weights can be any non-negative integers, read from the graph file: a line <code>n i w</code> gives vertex i the weight w, a line <code>e i j c</code> gives the edge between i and j the weight c. In the tests on this site, the weights follow the convention of the literature for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges, with the vertices numbered from 1, and vertex weights zero for the EWMCP.</p>
+  <p>With both weights, CliMax-VE takes w(i) = (i mod 200) + 1 and c(i, j) = ((i + j) mod 20) + 1. A clique of k vertices adds k vertex weights but k(k − 1)/2 edge weights: with edge weights up to 200 the vertices give only 3 to 23 % of the value of an optimal clique, which is then most often the clique of the edge weights alone. With edge weights up to 20 they give about half, and the optimal clique is one of neither of the two problems.</p>
+  <p>All four problems are NP-hard: no method is known that is fast on every graph. Exact solvers therefore do not list the cliques. They search, and they cut away large parts of the search with arguments that are cheap to compute and always valid.</p>
 </section>
 
 <section class="alt">
