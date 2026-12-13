@@ -242,7 +242,7 @@ function draw(){
   if (st.view === 'matrix') drawMatrix(g, W, H); else drawGraph(g, W, H);
 }
 function kStyle(){
-  // the logo's convention: CliMax-v shows weight by the size of a vertex, CliMax-e by the width of an edge, CliMax-VE both
+  // the logo's convention: CliMax-v shows weight by the size of a vertex, CliMax-e by the width of an edge, CliMax-ve both
   const K = st.Kok || [], k = K.length, p = st.prob;
   st.wmaxV = Math.max(1e-9, ...K.slice(0, 100).map(v => Number(VW(v)))); st.wmaxE = 1e-9;
   if ((p === 'e' || p === 've') && k <= 40) for (let a = 0; a < k; a++) for (let b = a + 1; b < k; b++) st.wmaxE = Math.max(st.wmaxE, Number(EW(K[a], K[b])));
@@ -376,7 +376,7 @@ function setText(){
   $('pinfo').textContent = p === 'u' ? 'Value: the number of vertices.'
     : fileW() ? (p === 'v' ? 'Value: the sum of the vertex weights of the file.' : 'Value: the sum of the edge weights of the file, plus its vertex weights.')
     : p === 'v' ? 'Value: the sum of the vertex weights, here w(i) = (i mod 200) + 1.' + conv
-    : p === 've' ? 'Value: the sum of the vertex weights w(i) = (i mod 200) + 1 and of the edge weights c(i, j) = ((i + j) mod 20) + 1, the rule of CliMax-VE (climax-e --weights vertex-edge-dimacs); CliMax accepts any weights, read from the file.'
+    : p === 've' ? 'Value: the sum of the vertex weights w(i) = (i mod 200) + 1 and of the edge weights c(i, j) = ((i + j) mod 20) + 1, the rule of CliMax-ve (climax-e --weights vertex-edge-dimacs); CliMax accepts any weights, read from the file.'
     : 'Value: the sum of the edge weights, here c(i, j) = ((i + j) mod 200) + 1, vertices weighing 0.' + conv;
   const f = [['Vertices', st.n ? fmt(st.n) : (st.inst ? fmt(st.inst.n) : '0')], ['Edges', st.n ? fmt(st.eu.length) : (st.inst ? fmt(st.inst.m) : '0')]];
   if (st.K.length) f.push(['Clique vertices', fmt(k)], [p === 'u' ? 'Value (size)' : 'Value (weight)', fmt(val)]);
@@ -416,7 +416,7 @@ function setText(){
         ? `${statusBadge('optimal')} proved by ${PINFO[p].solver}: no clique of ${PINFO[p].name} value above ${fmt(rec.value)} exists in this graph`
         : `${statusBadge('best')} not proved: the best clique ${PINFO[p].solver} found before its run stopped` + (rec.upper_bound ? `; the run proved the upper bound ${fmt(rec.upper_bound)}` : '')]);
     } else {
-      dl.push(['Result', `${statusBadge('open')} no clique for this graph and problem on the site yet: it will come from ${p === 've' ? 'longer runs of CliMax-VE' : 'the final campaign'}`]);
+      dl.push(['Result', `${statusBadge('open')} no clique for this graph and problem on the site yet: it will come from ${p === 've' ? 'longer runs of CliMax-ve' : 'the final campaign'}`]);
     }
     if (rec.known) {
       const gap = rec.status === 'best' && rec.value != null && rec.known.value > rec.value ? ` · the clique on this site is ${fmt(rec.known.value - rec.value)} below it` : '';

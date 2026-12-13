@@ -3,10 +3,10 @@
 Branch-and-bound solvers for unweighted, vertex-weighted, edge-weighted, and vertex-and-edge-weighted maximum
 clique problems, by Stefano Coniglio, Fabio Furini, Javier Laserna and Pablo San Segundo: CliMax-u for the maximum
 clique problem (MCP), CliMax-v for the maximum weight clique problem (MWCP), CliMax-e for the edge-weighted maximum
-clique problem (EWMCP) and CliMax-VE for the general problem with weights on both, with any non-negative integer
+clique problem (EWMCP) and CliMax-ve for the general problem with weights on both, with any non-negative integer
 weights read from the graph file. In the tests on this site the weights follow the convention of the literature
 for these graphs: w(i) = (i mod 200) + 1 for vertices, c(i, j) = ((i + j) mod 200) + 1 for edges, with vertex
-weights zero for the EWMCP; CliMax-VE takes w(i) = (i mod 200) + 1 and c(i, j) = ((i + j) mod 20) + 1, so that
+weights zero for the EWMCP; CliMax-ve takes w(i) = (i mod 200) + 1 and c(i, j) = ((i + j) mod 20) + 1, so that
 vertices and edges weigh about the same in an optimal clique.
 
 This is the companion site of the paper *CliMax: Three Clique Problems, One Modern Exact Solver* (manuscript,
@@ -20,7 +20,7 @@ CliMax finds on them, checks every clique in the browser, and gathers the reprod
   bound strengthening, example) and the four search schemes they share (upward, downward, bidirectional,
   parallel). Its figures are `assets/figures/method_*.svg`.
 - [`gallery.html`](gallery.html): one family at a time (tabs DIMACS, BHOSLIB, Random, with a vertex-count menu for
-  the random graphs), four objectives (unweighted, vertex weights, edge weights, and both: CliMax-VE, from 30 s runs
+  the random graphs), four objectives (unweighted, vertex weights, edge weights, and both: CliMax-ve, from 30 s runs
   on the graphs with up to 1,000,000 edges so far), 24 cards per page for the graphs with a clique under the selected objective, with its status
   (*optimal*: proved by CliMax; *best found*: not proved) and the reference value (*ref*) when the clique is not
   proved optimal; the graphs without a clique are in a collapsible list. Everything is kept in the URL:

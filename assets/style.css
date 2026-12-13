@@ -567,7 +567,7 @@ details.help>div{overflow-x:auto}
 .hero-authors{font-family:var(--serif);font-size:19px;line-height:1.5;color:var(--ink);margin:18px 0 22px}
 .hero-authors a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 @media(max-width:760px){.hero-authors{font-size:17px}}
-/* 12 Dec 2026: the example under both weights (CliMax-VE): the vertex and the edge weights, the clique of E */
+/* 12 Dec 2026: the example under both weights (CliMax-ve): the vertex and the edge weights, the clique of E */
 .hx[data-p=ve] .hx-w,.hx[data-p=ve] .hx-c{display:inline}
 .hx[data-p=ve] .hx-v text.hx-w,.hx[data-p=ve] .hx-c text{fill:var(--ink);font-size:15px;font-weight:700}
 .hx[data-p=ve] .hx-e.ke{stroke:var(--red);stroke-width:4;stroke-linecap:round}

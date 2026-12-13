@@ -10,7 +10,7 @@ const PINFO = {
   u: {short: 'U', name: 'MCP', solver: 'CliMax-u', what: 'maximum clique', unit: 'vertices', sym: 'ω'},
   v: {short: 'V', name: 'MWCP', solver: 'CliMax-v', what: 'maximum vertex-weighted clique', unit: 'weight', sym: 'w(K)'},
   e: {short: 'E', name: 'EWMCP', solver: 'CliMax-e', what: 'maximum edge-weighted clique', unit: 'weight', sym: 'c(K)'},
-  ve: {short: 'VE', name: 'VE-MWCP', solver: 'CliMax-VE', what: 'maximum clique with vertex and edge weights', unit: 'weight', sym: 'w(K) + c(K)'}
+  ve: {short: 'VE', name: 'VE-MWCP', solver: 'CliMax-ve', what: 'maximum clique with vertex and edge weights', unit: 'weight', sym: 'w(K) + c(K)'}
 };
 const STATUS = {optimal: 'optimal', best: 'best found', open: 'not yet on the site', checked: 'checked', known: 'ref'};
 // What each mark means, the same wording on every page.
@@ -25,7 +25,7 @@ const FAMILY = {dimacs: 'DIMACS', bhoslib: 'BHOSLIB', random: 'Random'};
 // The weight rules of the benchmark, on one-based labels.
 const vw = i => (i % 200) + 1;
 const ew = (i, j) => ((i + j) % 200) + 1;
-// CliMax-VE, both weights: the vertex rule above and edges ((i + j) mod 20) + 1 (climax-e --weights vertex-edge-dimacs)
+// CliMax-ve, both weights: the vertex rule above and edges ((i + j) mod 20) + 1 (climax-e --weights vertex-edge-dimacs)
 const ewVE = (i, j) => ((i + j) % 20) + 1;
 function cliqueValue(K, p){
   if (p === 'u') return K.length;

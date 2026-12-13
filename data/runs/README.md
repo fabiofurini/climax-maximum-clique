@@ -11,7 +11,7 @@ The columns are those of the campaign runner (instance, family, n, m, problem, s
 upper_bound, witness_size, solver_seconds, time_limit, exit_status, started_utc, solver_version,
 binary_sha256, command, witness); the site's data script reads every CSV of this folder.
 
-`climax_ve_30s_2026_12_12.csv`: CliMax-VE, the general problem with weights on the vertices and on the edges
+`climax_ve_30s_2026_12_12.csv`: CliMax-ve, the general problem with weights on the vertices and on the edges
 (`climax-e --weights vertex-edge-dimacs`: w(i) = (i mod 200) + 1, c(i, j) = ((i + j) mod 20) + 1 on one-based
 labels), default options otherwise, on 12 December 2026, build 098a9295 (CliMax 2.3.0 and the rule), one run per
 graph, 30 s per run (`--time 30 --time-scope run`), one run per physical core on three performance cores of an

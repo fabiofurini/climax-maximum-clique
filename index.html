@@ -6,7 +6,7 @@
 <title>CliMax — Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="CliMax: exact branch-and-bound solvers for unweighted, vertex-weighted, edge-weighted, and vertex-and-edge-weighted maximum clique problems. The method, the benchmark graphs with their cliques, a viewer that checks each clique in the browser, and the reproducibility material of the paper.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612121930">
+<link rel="stylesheet" href="assets/style.css?v=202612131000">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,7 +29,7 @@
     <p class="eyebrow"><span class="tiny-dot"></span>Exact optimisation · Four problems · One framework</p>
     <h1 class="hero-title">CliMax — <em>Exact Solvers</em> for Maximum Clique Problems</h1>
     <p class="hero-authors"><a href="https://didattica-rubrica.unibg.it/ugov/person/134388" rel="noopener">Stefano Coniglio</a>, <a href="https://fabiofurini.github.io/" rel="noopener">Fabio Furini</a>, <a href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" rel="noopener">Javier Laserna</a>, <a href="https://portalcientifico.upm.es/en/ipublic/researcher/309908" rel="noopener">Pablo San Segundo</a></p>
-    <p class="hero-sub">CliMax is a suite of exact solvers for maximum clique problems: CliMax-u without weights, CliMax-v with vertex weights, CliMax-e with edge weights and CliMax-VE with weights on both, the general problem of which the other three are special cases. Each finds a maximum clique and proves that no better clique exists.</p>
+    <p class="hero-sub">CliMax is a suite of exact solvers for maximum clique problems: CliMax-u without weights, CliMax-v with vertex weights, CliMax-e with edge weights and CliMax-ve with weights on both, the general problem of which the other three are special cases. Each finds a maximum clique and proves that no better clique exists.</p>
     <ul class="hero-parts">
       <li><strong>One search engine</strong>, a branch and bound shared by all the solvers.</li>
       <li><strong>A bound for each objective</strong>, which splits the candidates of every node into a pruned set and a branching set.</li>
@@ -121,11 +121,11 @@
     <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.1.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
-<script src="data/links.js?v=202612121930"></script>
-<script src="data/site-data.js?v=202612121930"></script>
-<script src="data/local-files.js?v=202612121930"></script>
-<script src="data/thumbs.js?v=202612121930"></script>
-<script src="assets/site.js?v=202612121930"></script>
+<script src="data/links.js?v=202612131000"></script>
+<script src="data/site-data.js?v=202612131000"></script>
+<script src="data/local-files.js?v=202612131000"></script>
+<script src="data/thumbs.js?v=202612131000"></script>
+<script src="assets/site.js?v=202612131000"></script>
 <script>
 (() => {
   const D = window.CLIMAX_DATA, T = window.CLIMAX_THUMBS;
@@ -195,7 +195,7 @@
   const CAP = {u: 'The five red vertices are pairwise adjacent, and no six vertices are: ω(G), the clique number of the graph, is 5.',
                v: 'Vertex weights: the heaviest clique, in red, weighs 9 + 9 + 7 = 25. The five vertices of the K5 weigh only 16.',
                e: 'Edge weights: the heaviest clique, in red, has four vertices whose six edges weigh 44. The ten edges of the K5 weigh only 33.',
-               ve: 'Both weights: the heaviest clique, in red, is worth 16 + 44 = 60, the clique of the edge weights. Edges outnumber vertices in a clique, so on one scale they decide: CliMax-VE takes vertex weights up to 200 and edge weights up to 20.'};
+               ve: 'Both weights: the heaviest clique, in red, is worth 16 + 44 = 60, the clique of the edge weights. Edges outnumber vertices in a clique, so on one scale they decide: CliMax-ve takes vertex weights up to 200 and edge weights up to 20.'};
   const set = p => {
     const K = new Set(OPT[p]); svg.dataset.p = p; pinned.clear();
     for (const v in gEl) { const on = K.has(+v), g = gEl[v], c = g.querySelector('circle'); g.classList.toggle('kv', on); g.classList.toggle('ov', !on); c.setAttribute('r', on ? 17 : 13); }
