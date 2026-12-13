@@ -29,14 +29,18 @@ CliMax finds on them, checks every clique in the browser, and gathers the reprod
   weights, checks every pair and computes the value under the problem's weights. It keeps apart what is checked
   in the browser (feasibility and value), what the solver proved (optimality), the reference value and the
   absence of a result. It also reads your own files (DIMACS graph, plain or `.gz`, with its own weights if it has
-  `n i w` and `e i j c` lines; clique as a list of vertex numbers). Links:
-  `viewer.html?instance=NAME&problem=u` (or `v`, `e`) opens a benchmark graph,
-  `viewer.html?example=fig01&problem=v` the example "one graph, three objectives", drawn above the viewer with
+  `n i w` and `e i j c` lines; clique as a list of vertex numbers). The button "Download this clique" writes the
+  clique shown as a text file (comment lines `c` with the graph, the problem, the weights, the value and the
+  status, then `clique: v1 v2 ...`, the format of `climax-u --print-clique`, which the viewer reads back). Links:
+  `viewer.html?instance=NAME&problem=u` (or `v`, `e`, `ve`) opens a benchmark graph,
+  `viewer.html?example=fig01&problem=v` the example "one graph, four objectives", drawn above the viewer with
   only the weights of the selected objective. Weights are read and summed exactly (BigInt); a malformed graph is
   rejected with the line at fault, next to the input, and the previous result is cleared.
 - [`instances.html`](instances.html): the downloads first (graphs, `instances/SHA256SUMS.txt`, the random
   manifest, `solutions.csv`) with the two weight formulas, then the format, the DIMACS and BHOSLIB graphs, and the
-  random graphs with the generator command, its version and the checksums.
+  random graphs with the generator command, its version and the checksums. The tables of the DIMACS and BHOSLIB
+  graphs have a column "Clique" with one link per problem (U, V, E, VE) that downloads the clique of the site in the
+  viewer's text format, written in the browser from `data/site-data.js` (`siteCliqueText` in `assets/site.js`).
 - [`paper.html`](paper.html): paper, code, and reproducibility: the files online now (a snapshot of the
   catalogue), the reference to cite, the material (PDF, release 2.1.0, instances, raw results, protocol, tables),
   the comparison with the baseline of each problem (a slot filled after the final campaign), the protocol and

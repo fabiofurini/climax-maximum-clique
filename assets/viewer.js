@@ -381,6 +381,7 @@ function setText(){
   const f = [['Vertices', st.n ? fmt(st.n) : (st.inst ? fmt(st.inst.n) : '0')], ['Edges', st.n ? fmt(st.eu.length) : (st.inst ? fmt(st.inst.m) : '0')]];
   if (st.K.length) f.push(['Clique vertices', fmt(k)], [p === 'u' ? 'Value (size)' : 'Value (weight)', fmt(val)]);
   if (st.K.length && st.n) f.push(['Pairs checked', fmt(pairs)], ['Missing edges', fmt(st.missing.length + st.bad)]);
+  $('dlRow').hidden = !st.K.length;
   $('figs').innerHTML = f.map(([l, v], i) => `<div class="${i === 5 && v !== '0' ? 'bad' : ''}"><b>${v}</b><span>${l}</span></div>`).join('');
   const rec = st.inst && st.inst[p], recK = rec && rec.clique ? rec.clique.join(' ') : '';
   const isRec = st.inst && recK && !fileW() && recK === [...st.K].sort((a, b) => a - b).join(' ');
@@ -553,6 +554,17 @@ function showExample(p){
 }
 document.querySelectorAll('#hxProb button').forEach(b => b.onclick = () => loadExample(b.dataset.p));
 $('bEx').onclick = () => loadExample(st.prob);
+$('bDl').onclick = () => {
+  if (!st.K.length) return;
+  const p = st.prob, rec = st.inst && st.inst[p];
+  const isRec = st.inst && rec && rec.clique && !fileW() && rec.clique.join(' ') === [...st.K].sort((a, b) => a - b).join(' ');
+  const base = (st.inst ? st.inst.name : (st.name || 'graph').replace(/\.(clq|gz|col|txt|dimacs)$/gi, '')) + `_${p}_clique.txt`;
+  if (isRec) return downloadText(base, siteCliqueText(st.inst, p));
+  const ok = st.n && !st.fromThumb && !st.missing.length && !st.bad;
+  const lines = ok ? [`value: ${fmt(value(st.K, p)).replace(/,/g, '')}`, 'status: a clique, checked in the browser' + (fileW() ? ', weights read from the file' : '')]
+    : ['status: not checked (graph not loaded, or not a clique)'];
+  downloadText(base, cliqueText(st.name || 'not loaded', p, st.K, lines));
+};
 $('bCopy').onclick = async () => {
   if (!st.K.length) return;
   try { await navigator.clipboard.writeText(st.K.join(' ')); $('bCopy').textContent = 'Copied'; } catch { $('bCopy').textContent = 'Copy refused'; }

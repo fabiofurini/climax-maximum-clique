@@ -6,7 +6,7 @@
 <title>Instances — CliMax: Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="The 455 benchmark graphs of CliMax: DIMACS and BHOSLIB graphs to download, and the 350 random graphs.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612131100">
+<link rel="stylesheet" href="assets/style.css?v=202612131330">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -83,6 +83,7 @@ gzip -9 -n -c &lt;name&gt;.clq &gt; &lt;name&gt;.clq.gz           # the compress
   <p class="eyebrow">The cliques</p>
   <h2 style="margin-top:0">All the solutions in one file.</h2>
   <p><a href="data/solutions.csv" style="text-decoration:underline;color:var(--red)">solutions.csv</a> lists, for every graph and problem, the value and the status of the clique on the site (optimal: proved by CliMax; best found: not proved; open: no result yet), its vertices, and the reference value (known optimum or best known value) with its status. <a href="data/site-data.json" style="text-decoration:underline;color:var(--red)">site-data.json</a> has the same data, with the sources of the known values, as the pages use it.</p>
+  <p><strong>One clique at a time.</strong> In the tables of the DIMACS and BHOSLIB graphs, the column "Clique" downloads the clique of the site for each problem (U unweighted, V vertex weights, E edge weights, VE both; grey when the site has none yet) as a small text file: a few lines starting with <code>c</code> give the graph, the problem, the weights, the value and whether the clique is proved optimal, and the line <code>clique: v1 v2 ...</code> lists its vertices, numbered from 1. The viewer loads the file back with its Clique button. For any graph, random ones included, the viewer also has a button "Download this clique" under the result of its check.</p>
 </section>
 </main>
 <footer class="site-footer">
@@ -91,16 +92,20 @@ gzip -9 -n -c &lt;name&gt;.clq &gt; &lt;name&gt;.clq.gz           # the compress
     <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.1.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
-<script src="data/links.js?v=202612131100"></script>
-<script src="data/site-data.js?v=202612131100"></script>
-<script src="data/local-files.js?v=202612131100"></script>
-<script src="assets/site.js?v=202612131100"></script>
+<script src="data/links.js?v=202612131330"></script>
+<script src="data/site-data.js?v=202612131330"></script>
+<script src="data/local-files.js?v=202612131330"></script>
+<script src="assets/site.js?v=202612131330"></script>
 <script>
 (() => {
   const D = window.CLIMAX_DATA; if (!D) return;
-  const head = '<thead><tr><th>Graph</th><th class="num">Vertices</th><th class="num">Edges</th><th class="num">Density</th><th class="num">ω known</th><th>File</th></tr></thead>';
+  const head = '<thead><tr><th>Graph</th><th class="num">Vertices</th><th class="num">Edges</th><th class="num">Density</th><th class="num">ω known</th><th>File</th><th>Clique (.txt)</th></tr></thead>';
+  // one link per problem with a clique on the site: the file is written in the browser from the site's data
+  const dl = g => PROBLEMS.map(p => g[p] && g[p].clique && g[p].clique.length ? `<a href="#" data-dl="${p}" data-g="${g.name}" title="${PINFO[p].name}: value ${fmt(g[p].value)}, ${STATUS[g[p].status]}" style="text-decoration:underline;color:var(--red)">${PINFO[p].short}</a>` : `<span class="muted" title="${PINFO[p].name}: ${STATUS.open}">${PINFO[p].short}</span>`).join(' · ');
+  const byName = new Map(D.graphs.map(g => [g.name, g]));
+  document.addEventListener('click', e => { const a = e.target.closest('a[data-dl]'); if (!a) return; e.preventDefault(); const g = byName.get(a.dataset.g); downloadText(`${g.name}_${a.dataset.dl}_clique.txt`, siteCliqueText(g, a.dataset.dl)); });
   for (const [fam, id] of [['dimacs', 'tDimacs'], ['bhoslib', 'tBhoslib']]) {
-    const rows = D.graphs.filter(g => g.family === fam).map(g => `<tr><td><a href="viewer.html?instance=${encodeURIComponent(g.name)}&problem=u">${g.name}</a></td><td class="num">${fmt(g.n)}</td><td class="num">${fmt(g.m)}</td><td class="num">${g.density.toFixed(3)}</td><td class="num">${g.u && g.u.known ? g.u.known.value + (g.u.known.status === 'optimum' ? '' : '*') : '—'}</td><td><a href="${g.file}" download style="text-decoration:underline;color:var(--red)">${g.name}.clq.gz</a></td></tr>`);
+    const rows = D.graphs.filter(g => g.family === fam).map(g => `<tr><td><a href="viewer.html?instance=${encodeURIComponent(g.name)}&problem=u">${g.name}</a></td><td class="num">${fmt(g.n)}</td><td class="num">${fmt(g.m)}</td><td class="num">${g.density.toFixed(3)}</td><td class="num">${g.u && g.u.known ? g.u.known.value + (g.u.known.status === 'optimum' ? '' : '*') : '—'}</td><td><a href="${g.file}" download style="text-decoration:underline;color:var(--red)">${g.name}.clq.gz</a></td><td>${dl(g)}</td></tr>`);
     document.getElementById(id).innerHTML = head + '<tbody>' + rows.join('') + '</tbody>';
   }
   document.getElementById('tDimacs').insertAdjacentHTML('afterend', '<p class="small muted">* best known value, optimality not proved.</p>');

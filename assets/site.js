@@ -36,6 +36,38 @@ function cliqueValue(K, p){
   for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) s += c(K[a], K[b]);
   return s;
 }
+// A clique as a text file to download: comment lines (c ...) say what it is, the line "clique:" lists its vertices,
+// numbered from 1 as in the DIMACS file (the format of climax-u --print-clique, read back by the viewer).
+const WEIGHT_RULE = {
+  u: 'objective: the number of vertices',
+  v: 'objective: the sum of the vertex weights w(i) = (i mod 200) + 1',
+  e: 'objective: the sum of the edge weights c(i, j) = ((i + j) mod 200) + 1, vertices weighing 0',
+  ve: 'objective: the sum of the vertex weights w(i) = (i mod 200) + 1 and of the edge weights c(i, j) = ((i + j) mod 20) + 1'
+};
+function cliqueText(graph, p, K, lines){
+  return [`c CliMax, https://fabiofurini.github.io/climax-maximum-clique/`,
+    `c graph: ${graph}`,
+    `c problem: ${PINFO[p].name} (${PINFO[p].what}), solver ${PINFO[p].solver}`,
+    `c ${WEIGHT_RULE[p]}`,
+    ...lines.map(l => 'c ' + l),
+    `c vertices of the clique: ${K.length}, numbered from 1`,
+    'clique: ' + K.join(' '), ''].join('\n');
+}
+// The clique of the site for graph g and problem p, as cliqueText writes it; null when the site has none.
+function siteCliqueText(g, p){
+  const r = g[p]; if (!r || !r.clique || !r.clique.length) return null;
+  const lines = [`value: ${r.value}`,
+    r.status === 'optimal' ? `status: optimal, optimality proved by ${PINFO[p].solver}`
+      : `status: best found by ${PINFO[p].solver}, optimality not proved` + (r.upper_bound ? `; upper bound ${r.upper_bound}` : '')];
+  if (r.known) lines.push(`reference value: ${r.known.value} (${r.known.status === 'optimum' ? 'known optimum' : 'best known value'})`);
+  return cliqueText(`${g.name} (${FAMILY[g.family]}, ${g.n} vertices, ${g.m} edges)`, p, r.clique, lines);
+}
+function downloadText(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'})); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
 function statusBadge(s){ return `<span class="st ${s}">${STATUS[s]}</span>`; }
 
 // Card thumbnail: the clique of problem p on an inner circle with all its chords (the K5 of the logo, at the size of
