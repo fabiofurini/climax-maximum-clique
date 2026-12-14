@@ -6,7 +6,7 @@
 <title>Method — CliMax: Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="How CliMax solves maximum clique problems: the common skeleton (partial clique, candidates, incumbent, pruned set and branching set), the bound of each of the three solvers CliMax-u, CliMax-v and CliMax-e with a small example, and the four search schemes they share.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612131330">
+<link rel="stylesheet" href="assets/style.css?v=202612141948">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -90,7 +90,7 @@
     <li><strong>When it does not.</strong> If the propagation ends without an empty class, nothing is proved, and b stays in B: unit propagation is incomplete, and the absence of a conflict does not show that a clique of κ + 1 vertices exists.</li>
   </ul>
   <p>The same test applies to whole classes of B: since each conflict lowers the bound by exactly one, a class of B all of whose vertices fail can move to P at once, as in CliSAT. When B is itself an independent set and P is exactly the κ classes of the colouring, an improving clique must take exactly one vertex from each of the κ + 1 classes, and the <em>filtering</em> phase removes from the whole subtree the vertices that cannot do so. Both rely on sizes being integers and are specific to CliMax-u.</p>
-  <p class="defaults"><strong>In release 2.1.0.</strong> On by default: CliSAT's reasoning on the classes and the vertices of B, and the filtering. Supported: other procedures (unit propagation from each vertex or each class alone) and no reasoning at all (<code>--reasoning</code>).</p>
+  <p class="defaults"><strong>In release 2.4.0.</strong> On by default: CliSAT's reasoning on the classes and the vertices of B, and the filtering. Supported: other procedures (unit propagation from each vertex or each class alone) and no reasoning at all (<code>--reasoning</code>).</p>
   <h3 class="sub">Example</h3>
   <figure class="fig-block">
     <div class="frame"><img src="assets/figures/method_u_graph.svg" alt="A graph on 9 vertices and 20 edges whose maximum clique is the four vertices 1, 3, 7 and 8, drawn in red" width="760" height="470" loading="lazy"></div>
@@ -127,7 +127,7 @@
   </figure>
   <h3 class="sub">Bound strengthening</h3>
   <p>MaxSAT reasoning works with weights too, but a conflict no longer lowers the bound by one. With the weight partition, the pieces are the soft clauses: the vertices of B are forced into the partition one at a time, each conflict found by unit propagation lowers the bound by the smallest weight in it, and a vertex joins P as soon as the bound fits the budget. With the certificate, the charges of each class are cut into nested <em>layers</em>, and a conflict among layers lowers the certificate by the smallest weight in it.</p>
-  <p class="defaults"><strong>In release 2.1.0.</strong> On by default: the weight partition with one MaxSAT pass per node, together with the three-set conflicts found while a vertex is inserted. Supported: the per-vertex certificate (<code>--node-bound certificate</code>), whose layered reasoning (<code>--conflict</code>) is then on by default.</p>
+  <p class="defaults"><strong>In release 2.4.0.</strong> On by default: the weight partition with one MaxSAT pass per node, together with the three-set conflicts found while a vertex is inserted. Supported: the per-vertex certificate (<code>--node-bound certificate</code>), whose layered reasoning (<code>--conflict</code>) is then on by default.</p>
 </div>
 </section>
 
@@ -150,7 +150,7 @@
   </figure>
   <h3 class="sub">Bound strengthening</h3>
   <p>The MaxSAT reasoning of the framework depends on the objective only through the charges, so it applies to the edge certificate unchanged: the layers are built from the charges σ(u) + c(u, v), and each conflict lowers the certificate by the smallest weight of its layers. On graphs of density at least 0.95, CliMax-e can also branch with the degree rule of MEWCat.</p>
-  <p class="defaults"><strong>In release 2.1.0.</strong> Supported, off by default: the MaxSAT reasoning on the edge certificate (<code>--conflict</code>); by default CliMax-e builds its pruned sets with the certificate alone.</p>
+  <p class="defaults"><strong>In release 2.4.0.</strong> Supported, off by default: the MaxSAT reasoning on the edge certificate (<code>--conflict</code>); by default CliMax-e builds its pruned sets with the certificate alone.</p>
 </section>
 
 <section class="alt">
@@ -182,11 +182,11 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p>CliMax: exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted), CliMax-e (edge-weighted) and CliMax-ve (vertex- and edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/309908" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.1.0" data-link-pending="hide"></span></span></p>
+    <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.4.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
-<script src="data/links.js?v=202612131330"></script>
-<script src="data/site-data.js?v=202612131330"></script>
-<script src="assets/site.js?v=202612131330"></script>
+<script src="data/links.js?v=202612141948"></script>
+<script src="data/site-data.js?v=202612141948"></script>
+<script src="assets/site.js?v=202612141948"></script>
 </body>
 </html>

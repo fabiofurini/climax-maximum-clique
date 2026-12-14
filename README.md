@@ -42,7 +42,7 @@ CliMax finds on them, checks every clique in the browser, and gathers the reprod
   graphs have a column "Clique" with one link per problem (U, V, E, VE) that downloads the clique of the site in the
   viewer's text format, written in the browser from `data/site-data.js` (`siteCliqueText` in `assets/site.js`).
 - [`paper.html`](paper.html): paper, code, and reproducibility: the files online now (a snapshot of the
-  catalogue), the reference to cite, the material (PDF, release 2.1.0, instances, raw results, protocol, tables),
+  catalogue), the reference to cite, the material (PDF, release 2.4.0, instances, raw results, protocol, tables),
   the comparison with the baseline of each problem (a slot filled after the final campaign), the protocol and
   the commands.
 - [`instances/`](instances): the DIMACS and BHOSLIB graphs (`.clq.gz`) and one random graph,
@@ -61,7 +61,7 @@ Graph button; the example of the viewer works in both cases).
 ## Links of the paper, the code and the material
 
 The links live in one place, [`data/links.js`](data/links.js): `paper` (journal page or DOI, with an optional
-`paperLabel`), `pdf`, `code` (public repository), `release` (release 2.1.0), `instances` (all 455 graphs),
+`paperLabel`), `pdf`, `code` (public repository), `release` (release 2.4.0), `instances` (all 455 graphs),
 `generator` (the random generator at its tag), `results` (raw results), `protocol` and `tables`. While a value is
 empty, an element `data-link="key"` is hidden (`data-link-pending="hide"`) or keeps its placeholder, and each
 page shows one note (`data-pending-note`) saying that the material is linked when public; once the URL is
