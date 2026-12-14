@@ -6,7 +6,7 @@
 <title>CliMax — Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="CliMax: exact branch-and-bound solvers for unweighted, vertex-weighted, edge-weighted, and vertex-and-edge-weighted maximum clique problems. The method, the benchmark graphs with their cliques, a viewer that checks each clique in the browser, and the reproducibility material of the paper.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612141948">
+<link rel="stylesheet" href="assets/style.css?v=202612141957">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -73,17 +73,18 @@
     <figcaption>Two threads start from opposite ends and share the incumbent. <a href="method.html#schemes">Explore the search schemes →</a></figcaption>
   </figure>
   <div class="snap">
-    <p class="snap-h">Preliminary performance</p>
-    <p class="snap-lead">CliMax-e proved the optimal values of 11 edge-weighted DIMACS instances left open by prior studies, including eight in parallel on 24 threads.</p>
+    <p class="snap-h">Final campaign · one thread</p>
+    <p class="snap-lead">Graphs solved to proven optimality by CliMax 2.4.0 in 3,600 seconds on one thread, on the 455 graphs of the benchmark.</p>
     <div class="snap-scroll"><table class="snap-t snap-4">
-      <thead><tr><th>Problem · 80 DIMACS graphs</th><th>1 thread</th><th>2 threads, bidirectional</th><th>Parallel</th></tr></thead>
+      <thead><tr><th>Problem</th><th>DIMACS</th><th>BHOSLIB</th><th>Random</th><th>All graphs</th></tr></thead>
       <tbody>
-        <tr><td data-l="Problem">Unweighted (CliMax-u)</td><td data-l="1 thread"><span class="v"><b>68</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>69</b> proved · <em>2.63×</em></span></td><td data-l="Parallel"><span class="v"><b>71</b> proved · <em>21.26×</em> <small>16 threads</small></span></td></tr>
-        <tr><td data-l="Problem">Vertex-weighted (CliMax-v)</td><td data-l="1 thread"><span class="v"><b>68</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>70</b> proved · <em>1.75×</em></span></td><td data-l="Parallel"><span class="v"><b>71</b> proved · <em>12.21×</em> <small>24 threads</small></span></td></tr>
-        <tr><td data-l="Problem">Edge-weighted (CliMax-e)</td><td data-l="1 thread"><span class="v"><b>49</b> proved</span></td><td data-l="2 threads, bidirectional"><span class="v"><b>51</b> proved · <em>1.72×</em></span></td><td data-l="Parallel"><span class="v"><b>55</b> proved · <em>8.95×</em> <small>24 threads</small></span></td></tr>
+        <tr><td data-l="Problem">Unweighted (CliMax-u)</td><td data-l="DIMACS"><span class="v"><b>69</b> / 80</span></td><td data-l="BHOSLIB"><span class="v"><b>25</b> / 25</span></td><td data-l="Random"><span class="v"><b>330</b> / 350</span></td><td data-l="All graphs"><span class="v"><b>424</b> / 455</span></td></tr>
+        <tr><td data-l="Problem">Vertex-weighted (CliMax-v)</td><td data-l="DIMACS"><span class="v"><b>68</b> / 80</span></td><td data-l="BHOSLIB"><span class="v"><b>5</b> / 25</span></td><td data-l="Random"><span class="v"><b>349</b> / 350</span></td><td data-l="All graphs"><span class="v"><b>422</b> / 455</span></td></tr>
+        <tr><td data-l="Problem">Edge-weighted (CliMax-e)</td><td data-l="DIMACS"><span class="v"><b>54</b> / 80</span></td><td data-l="BHOSLIB"><span class="v"><b>0</b> / 25</span></td><td data-l="Random"><span class="v"><b>300</b> / 350</span></td><td data-l="All graphs"><span class="v"><b>354</b> / 455</span></td></tr>
       </tbody>
     </table></div>
-    <p class="snap-n">Preliminary runs on 80 DIMACS instances per problem. Time limit: 7,200 s for CliMax-u and CliMax-v, 600 s for CliMax-e. Speedups compare matched wall-clock times against one thread. <a href="paper.html#preliminary">Details →</a></p>
+    <p class="snap-n">One run per graph and problem, one thread per physical core, 3,600 s of wall time including reading the graph, 14 December 2026. Every value comes with a clique checked against the graph. <a href="paper.html#protocol">Protocol →</a></p>
+    <p class="snap-n snap-n2">In parallel (preliminary runs on the 80 DIMACS graphs): 21× faster than one thread for CliMax-u on 16 threads, 12× for CliMax-v and 9× for CliMax-e on 24 threads. CliMax-e also proved the optimal values of 11 edge-weighted DIMACS graphs left open by prior studies. <a href="paper.html#preliminary">Details →</a></p>
   </div>
 </section>
 
@@ -121,11 +122,11 @@
     <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.4.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
-<script src="data/links.js?v=202612141948"></script>
-<script src="data/site-data.js?v=202612141948"></script>
-<script src="data/local-files.js?v=202612141948"></script>
-<script src="data/thumbs.js?v=202612141948"></script>
-<script src="assets/site.js?v=202612141948"></script>
+<script src="data/links.js?v=202612141957"></script>
+<script src="data/site-data.js?v=202612141957"></script>
+<script src="data/local-files.js?v=202612141957"></script>
+<script src="data/thumbs.js?v=202612141957"></script>
+<script src="assets/site.js?v=202612141957"></script>
 <script>
 (() => {
   const D = window.CLIMAX_DATA, T = window.CLIMAX_THUMBS;

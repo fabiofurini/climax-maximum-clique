@@ -6,7 +6,7 @@
 <title>Paper, code, and reproducibility — CliMax: Exact Solvers for Maximum Clique Problems</title>
 <meta name="description" content="The paper that presents CliMax and how to cite it, the code (release 2.4.0, tag v2.4.0) that runs its experiments, the instances, the raw results, the protocol and the commands that regenerate the tables.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612141948">
+<link rel="stylesheet" href="assets/style.css?v=202612141957">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -121,13 +121,13 @@
 </div>
 <div class="wrap section prose" id="preliminary">
   <p class="eyebrow">Preliminary results</p>
-  <h2 style="margin-top:0">The runs behind the home page table.</h2>
-  <p>The table of the home page comes from three campaigns run before release 2.1.0, one per problem, on the 80 DIMACS graphs. The final campaign will replace it with 1, 2 and 24 threads for the three problems on one machine.</p>
+  <h2 style="margin-top:0">The parallel runs behind the home page.</h2>
+  <p>The parallel speedups of the home page come from three campaigns run before release 2.1.0, one per problem, on the 80 DIMACS graphs, with their own time limits. The final campaign will replace them with 2 and 24 threads for the three problems on one machine; its one-thread results are already on the home page.</p>
   <ul>
     <li><strong>CliMax-u</strong>: 7,200 s per run, one thread (upward), bidirectional (2 threads) and parallel (16 threads), on one workstation, 15 to 18 November 2026; repeated runs summarised by their median.</li>
     <li><strong>CliMax-v</strong>: 7,200 s per run, one thread (upward), bidirectional (2 threads) and parallel (24 threads), on one Linux server with 48 physical cores, 29 November to 1 December 2026; every run from the same initial bound; graphs proved in under 100 s run three times (median).</li>
     <li><strong>CliMax-e</strong>: 600 s per run, one thread (downward), bidirectional (2 threads) and parallel (24 threads), on the same server, 13 and 14 October 2026; repeated runs summarised by their median.</li>
-    <li><strong>Speedup</strong>: geometric mean of the ratios of wall-clock times against one thread, on the graphs proved by all three modes in at least 1 s on one thread: 16 for CliMax-u, 29 for CliMax-v, 21 for CliMax-e.</li>
+    <li><strong>Speedup</strong>: geometric mean of the ratios of wall-clock times against one thread, on the graphs proved by all three modes that take at least 1 s on one thread (16 graphs for CliMax-u, 29 for CliMax-v, 21 for CliMax-e): with 2 threads (bidirectional) 2.63×, 1.75× and 1.72×; in parallel 21.26× (16 threads), 12.21× and 8.95× (24 threads). Graphs proved: 68, 68 and 49 on one thread; 69, 70 and 51 bidirectional; 71, 71 and 55 in parallel.</li>
     <li><strong>Correctness</strong>: all three solvers proved the known optimum of 48 of 48 DIMACS instances in both bidirectional and 8-thread parallel mode (release 2.0.0 checks, 3 December 2026); every reported clique is checked against its graph.</li>
   </ul>
   <h3 id="new-optima">Eleven new optimal values (edge weights)</h3>
@@ -194,9 +194,9 @@ python3 -I paper/analysis/aggregates.py       # every number quoted in the text<
     <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.4.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
-<script src="data/links.js?v=202612141948"></script>
-<script src="data/site-data.js?v=202612141948"></script>
-<script src="assets/site.js?v=202612141948"></script>
+<script src="data/links.js?v=202612141957"></script>
+<script src="data/site-data.js?v=202612141957"></script>
+<script src="assets/site.js?v=202612141957"></script>
 <script>
 document.getElementById('bCite').onclick = async e => {
   const b = e.currentTarget;
