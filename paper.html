@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paper, code, and reproducibility — CliMax: Exact Solvers for Maximum Clique Problems</title>
-<meta name="description" content="The paper that presents CliMax and how to cite it, the code (release 2.4.0, tag v2.4.0) that runs its experiments, the instances, the raw results, the protocol and the commands that regenerate the tables.">
+<meta name="description" content="The paper that presents CliMax and how to cite it, the code (release 3.1.0) that runs its experiments, the instances, the raw results, the protocol and the commands that regenerate the tables.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css?v=202612141957">
+<link rel="stylesheet" href="assets/style.css?v=202612171100">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -29,7 +29,7 @@
   <p class="eyebrow">Paper, code, and reproducibility</p>
   <h1>Paper, code, and <em>reproducibility.</em></h1>
   <p class="lead">The paper presents three exact solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted) and CliMax-e (edge-weighted), built on one branch-and-bound framework. This page gives the files online now, the reference to cite, the material that reproduces the experiments, and the comparison with the baselines of each problem.</p>
-  <p class="weights-note" data-pending-note="pdf release results">The paper, the code (release 2.4.0) and the raw results of the final campaign will be linked on this page when they are public. Everything else below can be downloaded now.</p>
+  <p class="weights-note" data-pending-note="pdf release results">The paper, the code (release 3.1.0) and the raw results of the final campaign will be linked on this page when they are public. Everything else below can be downloaded now.</p>
   <nav class="toc" aria-label="On this page"><a href="#data">Online now</a><a href="#cite">How to cite</a><a href="#material">Material</a><a href="#comparison">Comparison</a><a href="#protocol">Protocol</a><a href="#commands">Commands</a><a href="#authors">Authors</a></nav>
 </section>
 
@@ -42,7 +42,7 @@
     <a href="data/solutions.csv"><strong>solutions.csv</strong>one row per graph and problem: value, status, clique, reference value</a>
     <a href="data/site-data.json"><strong>site-data.json</strong>the same data with the sources of the reference values, as the pages read it</a>
   </div>
-  <p style="max-width:860px;margin-top:22px">The results online come from the <strong>final campaign of the paper</strong>: CliMax 2.4.0, one run per graph and problem, 3,600 seconds on one thread, on 14 December 2026, with the earlier runs of the same campaign (releases 2.1.0 and 2.1.1, 9 and 10 December 2026) and the 30-second runs made for this site on 3 December 2026 (<a href="data/runs/climax_30s_2026_12_03.csv">the runs</a>, <a href="data/runs/README.md">how they were made</a>), with the reference values of the literature. Every one of the <span data-n="instances">1,365</span> graph–problem pairs has a clique: <span data-n="optimal">1,200</span> are proved optimal by CliMax and <span data-n="best">165</span> are the best clique of a run stopped at the time limit. The <a href="gallery.html">gallery</a> and the <a href="viewer.html">viewer</a> show them graph by graph, and the viewer checks every clique in the browser.</p>
+  <p style="max-width:860px;margin-top:22px">The results online are <strong>preliminary</strong>: the definitive campaign of the paper runs again from scratch on release 3.1.0, and its results will replace them. They come from the runs of CliMax 2.4.0, one run per graph and problem, 3,600 seconds on one thread, on 14 December 2026, with the earlier runs of the same campaign (releases 2.1.0 and 2.1.1, 9 and 10 December 2026) and the 30-second runs made for this site on 3 December 2026 (<a href="data/runs/climax_30s_2026_12_03.csv">the runs</a>, <a href="data/runs/README.md">how they were made</a>), with the reference values of the literature. Every one of the <span data-n="instances">1,365</span> graph–problem pairs has a clique: <span data-n="optimal">1,200</span> are proved optimal by CliMax and <span data-n="best">165</span> are the best clique of a run stopped at the time limit. The <a href="gallery.html">gallery</a> and the <a href="viewer.html">viewer</a> show them graph by graph, and the viewer checks every clique in the browser.</p>
 </section>
 
 <section class="alt">
@@ -58,7 +58,7 @@
   year   = {2026}
 }</pre>
   <p class="copy"><button class="button secondary" type="button" id="bCite">Copy BibTeX</button></p>
-  <p class="small muted">The software itself, release 2.4.0, can also be cited: <em>CliMax: an exact solver suite for maximum clique problems</em>, version 2.4.0, 14 December 2026, by the same authors (licence GPL-3.0-or-later).</p>
+  <p class="small muted">The software itself can also be cited: <em>CliMax: an exact solver suite for maximum clique problems</em>, version 3.1.0, by the same authors (licence GPL-3.0-or-later).</p>
 </div>
 </section>
 
@@ -70,7 +70,7 @@
     <thead><tr><th>Material</th><th>What it is</th><th>Link</th></tr></thead>
     <tbody>
       <tr><td>Paper (PDF)</td><td>The manuscript with its electronic companion: the framework, the search schemes, the computational study and the results instance by instance.</td><td><span data-link="pdf" data-link-text="PDF" data-link-pending="text"><span class="muted">—</span></span></td></tr>
-      <tr><td>Code: release 2.4.0</td><td>Tag <code>v2.4.0</code>, 14 December 2026: the release that runs the experiments of the paper. Three executables, <code>climax-u</code>, <code>climax-v</code> and <code>climax-e</code>, in C++17.</td><td><span data-link="release" data-link-text="v2.4.0" data-link-pending="text"><span class="muted">—</span></span></td></tr>
+      <tr><td>Code: release 3.1.0</td><td>Tag <code>v3.1.0</code>: the release that runs the experiments of the paper. Three executables, <code>climax-u</code>, <code>climax-v</code> and <code>climax-e</code>, in C++17.</td><td><span data-link="release" data-link-text="v3.1.0" data-link-pending="text"><span class="muted">—</span></span></td></tr>
       <tr><td>Code: repository</td><td>The public repository of CliMax, with its build instructions and licence (GPL-3.0-or-later).</td><td><span data-link="code" data-link-text="repository" data-link-pending="text"><span class="muted">—</span></span></td></tr>
       <tr><td>Instances</td><td>The 455 graphs of the benchmark. The DIMACS and BHOSLIB graphs are on this site; the 350 random graphs come with their generator, its command line and the SHA-256 of every file.</td><td><a class="live-link" href="instances.html">Instances</a> (online now)<span data-link-row hidden><br><span data-link="instances" data-link-text="all 455 graphs" data-link-pending="hide"></span></span></td></tr>
       <tr><td>Raw results</td><td>One row per run of the final campaign, CliMax and the other solvers: configuration, wall time, value, whether it was proved, the clique, and the fingerprint of binary and input.</td><td><span data-link="results" data-link-text="results" data-link-pending="text"><span class="muted">—</span></span></td></tr>
@@ -115,7 +115,7 @@
     <li>the 455 graphs of the benchmark, the same for the three problems, with the weights of the literature: w(i) = (i mod 200) + 1 for the MWCP and c(i, j) = ((i + j) mod 200) + 1 for the EWMCP;</li>
     <li>one thread per run, each run on its own physical core;</li>
     <li>a limit of 3,600 seconds of wall time for the whole process, reading the graph included;</li>
-    <li>CliMax in release 2.4.0, each solver with its default configuration; the other solvers as their authors ship them and, where they accept one, also from the known optimum as initial lower bound;</li>
+    <li>CliMax in release 3.1.0, each solver with its default configuration; the other solvers as their authors ship them and, where they accept one, also from the known optimum as initial lower bound;</li>
     <li>every reported value verified: a value counts only with a printed clique that is checked against the graph and recomputed under the problem's weights.</li>
   </ul>
 </div>
@@ -191,12 +191,12 @@ python3 -I paper/analysis/aggregates.py       # every number quoted in the text<
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p>CliMax: exact branch-and-bound solvers for maximum clique problems, CliMax-u (unweighted), CliMax-v (vertex-weighted), CliMax-e (edge-weighted) and CliMax-ve (vertex- and edge-weighted), by <a class="author" href="https://didattica-rubrica.unibg.it/ugov/person/134388" target="_blank" rel="noopener">S. Coniglio</a>, <a class="author" href="https://fabiofurini.github.io/" target="_blank" rel="noopener">F. Furini</a>, <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/334112" target="_blank" rel="noopener">J. Laserna</a> and <a class="author" href="https://portalcientifico.upm.es/en/ipublic/researcher/309908" target="_blank" rel="noopener">P. San Segundo</a>. Instances: DIMACS (Johnson and Trick 1996), BHOSLIB (Xu), and Erdős–Rényi random graphs.</p>
-    <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 2.4.0" data-link-pending="hide"></span></span></p>
+    <p><a href="paper.html" style="text-decoration:underline;text-underline-offset:3px">Paper, code, and reproducibility</a><span data-link-row hidden> · Paper: <span data-link="paper" data-link-text="Coniglio, Furini, Laserna and San Segundo" data-link-pending="hide"></span></span><span data-link-row hidden> · Code: <span data-link="release" data-link-text="CliMax 3.1.0" data-link-pending="hide"></span></span></p>
   </div>
 </footer>
-<script src="data/links.js?v=202612141957"></script>
-<script src="data/site-data.js?v=202612141957"></script>
-<script src="assets/site.js?v=202612141957"></script>
+<script src="data/links.js?v=202612171100"></script>
+<script src="data/site-data.js?v=202612171100"></script>
+<script src="assets/site.js?v=202612171100"></script>
 <script>
 document.getElementById('bCite').onclick = async e => {
   const b = e.currentTarget;
